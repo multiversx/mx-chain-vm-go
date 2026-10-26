@@ -187,6 +187,12 @@ func (context *VMHooksImpl) BigIntStorageLoadUnsigned(keyOffset executor.MemPtr,
 		return -1
 	}
 
+	err = context.ConsumeCopyGas(bytes)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
 	value := managedType.GetBigIntOrCreate(destinationHandle)
 	value.SetBytes(bytes)
 

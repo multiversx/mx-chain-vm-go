@@ -495,7 +495,7 @@ func (context *VMHooksImpl) GetESDTTokenData(
 		context.FailExecution(err)
 		return -1
 	}
-	err = context.MemStore(attributesOffset, esdtData.TokenMetaData.Attributes)
+	err = context.MemStoreWithCopyGas(attributesOffset, esdtData.TokenMetaData.Attributes)
 	if err != nil {
 		context.FailExecution(err)
 		return -1
@@ -510,7 +510,7 @@ func (context *VMHooksImpl) GetESDTTokenData(
 	royalties.SetUint64(uint64(esdtData.TokenMetaData.Royalties))
 
 	if len(esdtData.TokenMetaData.URIs) > 0 {
-		err = context.MemStore(urisOffset, esdtData.TokenMetaData.URIs[0])
+		err = context.MemStoreWithCopyGas(urisOffset, esdtData.TokenMetaData.URIs[0])
 		if err != nil {
 			context.FailExecution(err)
 			return -1
@@ -1891,7 +1891,7 @@ func (context *VMHooksImpl) GetArgument(id int32, argOffset executor.MemPtr) int
 		return -1
 	}
 
-	err = context.MemStore(argOffset, args[id])
+	err = context.MemStoreWithCopyGas(argOffset, args[id])
 	if err != nil {
 		context.FailExecution(err)
 		return -1
@@ -1914,7 +1914,7 @@ func (context *VMHooksImpl) GetFunction(functionOffset executor.MemPtr) int32 {
 	}
 
 	function := runtime.FunctionName()
-	err = context.MemStore(functionOffset, []byte(function))
+	err = context.MemStoreWithCopyGas(functionOffset, []byte(function))
 	if err != nil {
 		context.FailExecution(err)
 		return -1
@@ -2077,7 +2077,7 @@ func (context *VMHooksImpl) StorageLoadFromAddressWithHost(
 		return -1
 	}
 
-	err = context.MemStore(dataOffset, data)
+	err = context.MemStoreWithCopyGas(dataOffset, data)
 	if err != nil {
 		FailExecution(host, err)
 		return -1
@@ -2133,7 +2133,7 @@ func (context *VMHooksImpl) StorageLoadWithHost(host vmhost.VMHost, keyOffset ex
 		return -1
 	}
 
-	err = context.MemStore(dataOffset, data)
+	err = context.MemStoreWithCopyGas(dataOffset, data)
 	if err != nil {
 		FailExecution(host, err)
 		return -1
@@ -3645,7 +3645,7 @@ func (context *VMHooksImpl) GetReturnData(resultID int32, dataOffset executor.Me
 		return 0
 	}
 
-	err := context.MemStore(dataOffset, result)
+	err := context.MemStoreWithCopyGas(dataOffset, result)
 	if err != nil {
 		context.FailExecution(err)
 		return 0

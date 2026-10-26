@@ -39,5 +39,8 @@ const (
 	// OutputRollbackOnDestContextFlag defines the flag that activates output state rollback on failed destination context calls
 	OutputRollbackOnDestContextFlag core.EnableEpochFlag = "OutputRollbackOnDestContextFlag"
 
+	// FixRawHooksCopyGasLimitsFlag defines the flag that activates per-byte copy gas limits for raw hooks
+	FixRawHooksCopyGasLimitsFlag core.EnableEpochFlag = "FixRawHooksCopyGasLimitsFlag"
+
 	// all new flags must be added to allFlags slice from hostCore/host
 )

@@ -51,6 +51,7 @@ var allFlags = []core.EnableEpochFlag{
 	vmhost.AttributeExtraGasUsageFlag,
 	vmhost.FixCorrectSmallIntAndGasLimitsFlag,
 	vmhost.OutputRollbackOnDestContextFlag,
+	vmhost.FixRawHooksCopyGasLimitsFlag,
 }
 
 // vmHost implements HostContext interface.

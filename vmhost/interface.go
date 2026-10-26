@@ -158,6 +158,7 @@ type RuntimeContext interface {
 	AttributeExtraGasUsage() bool
 	FixCorrectSmallIntAndGasLimits() bool
 	OutputRollbackOnDestContext() bool
+	FixRawHooksCopyGasLimits() bool
 	ComputeCodeHash(code []byte) []byte
 	CleanInstance()
 	UnsetInstance()

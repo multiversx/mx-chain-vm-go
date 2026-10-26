@@ -4,6 +4,7 @@ import (
 	"github.com/multiversx/mx-chain-core-go/core/check"
 	"github.com/multiversx/mx-chain-vm-go/crypto"
 	"github.com/multiversx/mx-chain-vm-go/executor"
+	"github.com/multiversx/mx-chain-vm-go/math"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 )
 
@@ -67,6 +68,30 @@ func (context *VMHooksImpl) MemStore(memPtr executor.MemPtr, data []byte) error 
 	}
 
 	return instance.MemStore(memPtr, data)
+}
+
+// ConsumeCopyGas meters per-byte copy gas under FixRawHooksCopyGasLimitsFlag
+func (context *VMHooksImpl) ConsumeCopyGas(data []byte) error {
+	if check.IfNil(context.host) || context.host.Runtime() == nil {
+		return vmhost.ErrNilInstance
+	}
+	if !context.host.Runtime().FixRawHooksCopyGasLimits() {
+		return nil
+	}
+
+	metering := context.GetMeteringContext()
+	gasToUse := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(len(data)))
+	return metering.UseGasBounded(gasToUse)
+}
+
+// MemStoreWithCopyGas meters copy gas and stores data into WASM linear memory
+func (context *VMHooksImpl) MemStoreWithCopyGas(memPtr executor.MemPtr, data []byte) error {
+	err := context.ConsumeCopyGas(data)
+	if err != nil {
+		return err
+	}
+
+	return context.MemStore(memPtr, data)
 }
 
 // GetVMHost returns the vm Context from the vm context map
