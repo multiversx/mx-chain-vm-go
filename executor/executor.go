@@ -21,8 +21,9 @@ type CompilationOptions struct {
 type Executor interface {
 	check.NilInterfaceChecker
 
-	// SetOpcodeCosts sets gas costs globally inside an executor.
-	SetOpcodeCosts(opcodeCosts *WASMOpcodeCost)
+	// SetInstanceConfig sets the configuration applied to every instance created from now on:
+	// opcode version, opcode costs and start function policy.
+	SetInstanceConfig(instanceConfig InstanceConfig) error
 
 	// FunctionNames return the low-level function names provided to contracts.
 	FunctionNames() vmcommon.FunctionNames

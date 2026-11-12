@@ -15,9 +15,9 @@ type WrapperExecutor struct {
 	WrappedInstances map[string][]executor.Instance
 }
 
-// SetOpcodeCosts wraps the call to the underlying executor.
-func (wexec *WrapperExecutor) SetOpcodeCosts(opcodeCosts *executor.WASMOpcodeCost) {
-	wexec.wrappedExecutor.SetOpcodeCosts(opcodeCosts)
+// SetInstanceConfig wraps the call to the underlying executor.
+func (wexec *WrapperExecutor) SetInstanceConfig(instanceConfig executor.InstanceConfig) error {
+	return wexec.wrappedExecutor.SetInstanceConfig(instanceConfig)
 }
 
 // FunctionNames wraps the call to the underlying executor.

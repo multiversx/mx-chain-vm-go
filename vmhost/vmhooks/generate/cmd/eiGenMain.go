@@ -67,9 +67,9 @@ func main() {
 	writeWasmer2OpcodeCost()
 	writeWASMOpcodeCostFuncHelpers()
 	writeWASMOpcodeCostConfigHelpers()
-	writeOpcodeCostFuncHelpers()
 	writeRustOpcodeCost()
-	writeRustWasmerMeteringHelpers()
+	writeRustCapiOpcodeCost()
+	writeRustWasmerOpcodeCost()
 
 	fmt.Println("Generated code for opcodes and metering helpers.")
 
@@ -197,22 +197,22 @@ func writeWasmer2OpcodeCost() {
 	eapigen.WriteWasmer2OpcodeCost(out)
 }
 
-func writeOpcodeCostFuncHelpers() {
-	out := eapigen.NewEIGenWriter(pathToApiPackage, "generate/cmd/output/extractOpcodeCost.txt")
-	defer out.Close()
-	eapigen.WriteOpcodeCostFuncHelpers(out)
-}
-
 func writeRustOpcodeCost() {
 	out := eapigen.NewEIGenWriter(pathToApiPackage, "generate/cmd/output/opcode_cost.rs")
 	defer out.Close()
 	eapigen.WriteRustOpcodeCost(out)
 }
 
-func writeRustWasmerMeteringHelpers() {
-	out := eapigen.NewEIGenWriter(pathToApiPackage, "generate/cmd/output/wasmer_metering_helpers.rs")
+func writeRustCapiOpcodeCost() {
+	out := eapigen.NewEIGenWriter(pathToApiPackage, "generate/cmd/output/capi_opcode_cost.rs")
 	defer out.Close()
-	eapigen.WriteRustWasmerMeteringHelpers(out)
+	eapigen.WriteRustCapiOpcodeCost(out)
+}
+
+func writeRustWasmerOpcodeCost() {
+	out := eapigen.NewEIGenWriter(pathToApiPackage, "generate/cmd/output/wasmer_opcode_cost.rs")
+	defer out.Close()
+	eapigen.WriteRustWasmerOpcodeCost(out)
 }
 
 func tryCopyFilesToRustExecutorRepo() {
@@ -243,6 +243,10 @@ func tryCopyFilesToRustExecutorRepo() {
 		filepath.Join(rustExecutorPath, "vm-executor/src/opcode_cost.rs"),
 	)
 	copyFile(
+		filepath.Join(pathToApiPackage, "generate/cmd/output/capi_opcode_cost.rs"),
+		filepath.Join(rustExecutorPath, "c-api/src/capi_opcode_cost.rs"),
+	)
+	copyFile(
 		filepath.Join(pathToApiPackage, "generate/cmd/output/capi_vm_hook.rs"),
 		filepath.Join(rustExecutorPath, "c-api/src/capi_vm_hooks.rs"),
 	)
@@ -259,8 +263,8 @@ func tryCopyFilesToRustExecutorRepo() {
 		filepath.Join(rustExecutorPath, "vm-executor-experimental/src/we_imports.rs"),
 	)
 	copyFile(
-		filepath.Join(pathToApiPackage, "generate/cmd/output/wasmer_metering_helpers.rs"),
-		filepath.Join(rustExecutorPath, "vm-executor-wasmer/src/wasmer_metering_helpers.rs"),
+		filepath.Join(pathToApiPackage, "generate/cmd/output/wasmer_opcode_cost.rs"),
+		filepath.Join(rustExecutorPath, "vm-executor-wasmer/src/wasmer_opcode_cost.rs"),
 	)
 }
 

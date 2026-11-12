@@ -55,8 +55,9 @@ func NewExecutorMock(world *worldmock.MockWorld) *ExecutorMock {
 	}
 }
 
-// SetOpcodeCosts should set gas costs, but it does nothing in the case of this mock.
-func (executorMock *ExecutorMock) SetOpcodeCosts(_ *executor.WASMOpcodeCost) {
+// SetInstanceConfig should set the instance config, but it does nothing in the case of this mock.
+func (executorMock *ExecutorMock) SetInstanceConfig(_ executor.InstanceConfig) error {
+	return nil
 }
 
 // FunctionNames mocked method

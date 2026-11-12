@@ -10,6 +10,8 @@ package wasmer2
 import "C"
 import (
 	"unsafe"
+
+	"github.com/multiversx/mx-chain-vm-go/executor"
 )
 
 type cBool C.bool
@@ -25,9 +27,40 @@ type cWasmerInstanceT C.vm_exec_instance_t
 type cWasmerOpcodeCostT C.vm_exec_opcode_cost_t
 type cWasmerResultT C.vm_exec_result_t
 type cWasmerCompilationOptions C.vm_exec_compilation_options_t
+type cWasmerInstanceConfigT C.vm_exec_instance_config_t
 type cWasmerVmHookPointers = C.vm_exec_vm_hook_c_func_pointers
 
 const cWasmerOk = C.VM_EXEC_OK
+
+// toCWasmerCompilationOptions converts field-by-field instead of reinterpreting
+// executor.CompilationOptions as cWasmerCompilationOptions via unsafe.Pointer, so a field
+// renamed, retyped, or removed on either side is caught by the compiler.
+func toCWasmerCompilationOptions(options executor.CompilationOptions) cWasmerCompilationOptions {
+	return cWasmerCompilationOptions{
+		gas_limit:             C.uint64_t(options.GasLimit),
+		unmetered_locals:      C.uint64_t(options.UnmeteredLocals),
+		max_memory_grow:       C.uint64_t(options.MaxMemoryGrow),
+		max_memory_grow_delta: C.uint64_t(options.MaxMemoryGrowDelta),
+		opcode_trace:          C.bool(options.OpcodeTrace),
+		metering:              C.bool(options.Metering),
+		runtime_breakpoints:   C.bool(options.RuntimeBreakpoints),
+	}
+}
+
+// toCWasmerInstanceConfig converts the scalar fields one by one, like toCWasmerCompilationOptions.
+// The cost table is copied as a whole: OpcodeCost is generated with the exact layout of
+// vm_exec_opcode_cost_t, which TestOpcodeCost_LayoutMatchesC verifies.
+func toCWasmerInstanceConfig(
+	opcodeVersion executor.OpcodeVersion,
+	opcodeCost *OpcodeCost,
+	disallowStartFunction bool,
+) cWasmerInstanceConfigT {
+	return cWasmerInstanceConfigT{
+		opcode_cost:             *(*C.vm_exec_opcode_cost_t)(unsafe.Pointer(opcodeCost)),
+		opcode_version:          C.int32_t(opcodeVersion),
+		disallow_start_function: C.bool(disallowStartFunction),
+	}
+}
 
 func cWasmerSetLogLevel(
 	value uint64,
@@ -41,13 +74,13 @@ func cWasmerForceInstallSighandlers() {
 	C.vm_force_sighandler_reinstall()
 }
 
-func cWasmerExecutorSetOpcodeCost(
+func cWasmerExecutorSetInstanceConfig(
 	executor *cWasmerExecutorT,
-	opcodeCost *cWasmerOpcodeCostT,
+	instanceConfig *cWasmerInstanceConfigT,
 ) cWasmerResultT {
-	return (cWasmerResultT)(C.vm_exec_set_opcode_costs(
+	return (cWasmerResultT)(C.vm_exec_set_instance_config(
 		(*C.vm_exec_executor_t)(executor),
-		(*C.vm_exec_opcode_cost_t)(opcodeCost),
+		(*C.vm_exec_instance_config_t)(instanceConfig),
 	))
 }
 
@@ -192,6 +225,12 @@ func cWasmerExecutorContextDataSet(executor *cWasmerExecutorT, vmHooksPtr unsafe
 	C.vm_exec_executor_set_vm_hooks_ptr(
 		(*C.vm_exec_executor_t)(executor),
 		vmHooksPtr,
+	)
+}
+
+func cWasmerExecutorDestroy(executor *cWasmerExecutorT) {
+	C.vm_exec_executor_destroy(
+		(*C.vm_exec_executor_t)(executor),
 	)
 }
 

@@ -1,0 +1,19 @@
+package executor
+
+// InstanceConfig is the executor-wide configuration, applied to every instance the executor
+// creates, whether compiled from bytecode or loaded from a compiled-code cache.
+//
+// It is set on the executor rather than passed per instance, because it is part of what makes
+// an instance valid: an instance produced under one config must not be reused under another.
+type InstanceConfig struct {
+	// OpcodeVersion is the set of opcodes allowed in contracts.
+	OpcodeVersion OpcodeVersion
+
+	// OpcodeCosts is the gas cost of each opcode. Required: an absent table would meter
+	// every opcode at zero.
+	OpcodeCosts *WASMOpcodeCost
+
+	// DisallowStartFunction makes the executor reject contracts that declare a WebAssembly
+	// start function, which would otherwise run as part of instantiation.
+	DisallowStartFunction bool
+}

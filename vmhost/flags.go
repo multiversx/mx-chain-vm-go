@@ -39,5 +39,13 @@ const (
 	// OutputRollbackOnDestContextFlag defines the flag that activates output state rollback on failed destination context calls
 	OutputRollbackOnDestContextFlag core.EnableEpochFlag = "OutputRollbackOnDestContextFlag"
 
+	// OpcodeV1_1Flag defines the flag that switches the executor to opcode version V1_1, which
+	// drops the legacy exception handling and reference type opcodes from the whitelist
+	OpcodeV1_1Flag core.EnableEpochFlag = "OpcodeV1_1Flag"
+
+	// DisallowStartFunctionFlag defines the flag that makes the executor reject contracts that
+	// declare a WebAssembly start function, which would otherwise run during instantiation
+	DisallowStartFunctionFlag core.EnableEpochFlag = "DisallowStartFunctionFlag"
+
 	// all new flags must be added to allFlags slice from hostCore/host
 )
