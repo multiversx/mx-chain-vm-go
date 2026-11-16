@@ -1,5 +1,5 @@
-;; Uses reference types, which the V1 opcode whitelist accepts and the V1_1 one drops.
-;; Used to check that code cached under V1 is not run under V1_1.
+;; Uses reference types, which the V1_0 opcode whitelist accepts and the V1_1 one drops.
+;; Used to check that code cached under V1_0 is not run under V1_1.
 (module
   (type $void (func))
   (memory $mem 2)

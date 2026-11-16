@@ -18,7 +18,7 @@ var ErrFuncNotFound = fmt.Errorf("%w (not found)", ErrInvalidFunction)
 //
 // Rejected rather than defaulted, because an absent table is indistinguishable from one in
 // which every opcode costs zero, and that is a contract running for free. OpcodeVersion needs
-// no such check: its zero value is OpcodeVersionV1, a real choice.
+// no such check: its zero value is OpcodeVersionV1_0, a real choice.
 var ErrNilOpcodeCosts = errors.New("nil WASM opcode costs")
 
 // ErrMemoryBadBounds signals that a certain variable is out of bounds

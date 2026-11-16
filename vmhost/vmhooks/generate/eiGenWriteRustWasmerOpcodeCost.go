@@ -17,17 +17,17 @@ use wasmer::wasmparser::Operator;
 
 pub fn get_opcode_cost(op: &Operator, instance_config: &InstanceConfig) -> Cost {
     match instance_config.opcode_version {
-        OpcodeVersion::V1 => get_opcode_cost_v1(op, &instance_config.opcode_cost),
+        OpcodeVersion::V1_0 => get_opcode_cost_v1_0(op, &instance_config.opcode_cost),
         OpcodeVersion::V1_1 => get_opcode_cost_v1_1(op, &instance_config.opcode_cost),
     }
 }
 
 #[rustfmt::skip]
-fn get_opcode_cost_v1(op: &Operator, opcode_cost: &OpcodeCost) -> Cost {
+fn get_opcode_cost_v1_0(op: &Operator, opcode_cost: &OpcodeCost) -> Cost {
     match op {
 `)
 
-	for _, opcodeName := range allowedOpcodes.AllowedV1 {
+	for _, opcodeName := range allowedOpcodes.AllowedV1_0 {
 		writeOperatorMatchArm(out, opcodeName)
 	}
 

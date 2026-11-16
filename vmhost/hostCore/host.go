@@ -384,7 +384,7 @@ func (host *vmHost) getInstanceSettingsForEpoch(epoch uint32) instanceSettings {
 
 func getInstanceSettings(isFlagEnabled func(flag core.EnableEpochFlag) bool) instanceSettings {
 	settings := instanceSettings{
-		opcodeVersion:         executor.OpcodeVersionV1,
+		opcodeVersion:         executor.OpcodeVersionV1_0,
 		disallowStartFunction: isFlagEnabled(vmhost.DisallowStartFunctionFlag),
 	}
 	if isFlagEnabled(vmhost.OpcodeV1_1Flag) {

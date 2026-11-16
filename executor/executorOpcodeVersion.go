@@ -7,10 +7,10 @@ package executor
 type OpcodeVersion uint32
 
 const (
-	// OpcodeVersionV1 is the original opcode set.
-	OpcodeVersionV1 OpcodeVersion = iota
+	// OpcodeVersionV1_0 is the original opcode set.
+	OpcodeVersionV1_0 OpcodeVersion = iota
 
-	// OpcodeVersionV1_1 is OpcodeVersionV1 without the following opcodes, which no
+	// OpcodeVersionV1_1 is OpcodeVersionV1_0 without the following opcodes, which no
 	// contract built with the current SDK toolchain can emit:
 	//
 	//   - legacy exception handling: Catch, CatchAll, Delegate, Rethrow, Throw, Try, Unwind

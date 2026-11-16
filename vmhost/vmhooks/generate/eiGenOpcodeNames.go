@@ -7,7 +7,7 @@ import (
 
 // OpcodeNames holds the opcode and cost lists that the generator reads from cmd/input.
 type OpcodeNames struct {
-	AllowedV1   []string
+	AllowedV1_0 []string
 	AllowedV1_1 []string
 
 	// AdditionalCosts are executor costs that are not charged per opcode, so they cannot
@@ -38,7 +38,7 @@ func loadOpcodeNamesForVersion(filePath string) []string {
 // LoadOpcodeNames reads all opcode and cost lists from cmd/input.
 func LoadOpcodeNames() *OpcodeNames {
 	return &OpcodeNames{
-		AllowedV1:       loadOpcodeNamesForVersion("generate/cmd/input/wasm_allowed_opcodes_v1.txt"),
+		AllowedV1_0:     loadOpcodeNamesForVersion("generate/cmd/input/wasm_allowed_opcodes_v1_0.txt"),
 		AllowedV1_1:     loadOpcodeNamesForVersion("generate/cmd/input/wasm_allowed_opcodes_v1_1.txt"),
 		AdditionalCosts: loadOpcodeNamesForVersion("generate/cmd/input/wasm_additional_costs.txt"),
 	}
@@ -60,7 +60,7 @@ func (on *OpcodeNames) AllCostNames() []string {
 		costNames = append(costNames, costName)
 	}
 
-	for _, opcodeName := range on.AllowedV1 {
+	for _, opcodeName := range on.AllowedV1_0 {
 		addCost(opcodeName)
 	}
 	for _, opcodeName := range on.AllowedV1_1 {

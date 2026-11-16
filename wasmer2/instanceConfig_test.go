@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-var allOpcodeVersions = []executor.OpcodeVersion{executor.OpcodeVersionV1, executor.OpcodeVersionV1_1}
+var allOpcodeVersions = []executor.OpcodeVersion{executor.OpcodeVersionV1_0, executor.OpcodeVersionV1_1}
 
 func testOpcodeCosts(t *testing.T) *executor.WASMOpcodeCost {
 	gasCostConfig, err := config.CreateGasConfig(config.MakeGasMapForTests())
@@ -103,7 +103,7 @@ var startFunctionCompilationOptions = executor.CompilationOptions{
 
 func newStartFunctionTestExecutor(t *testing.T, disallowStartFunction bool) executor.Executor {
 	exec, err := ExecutorFactory().CreateExecutor(executor.ExecutorFactoryArgs{
-		InstanceConfig: testInstanceConfig(t, executor.OpcodeVersionV1, disallowStartFunction),
+		InstanceConfig: testInstanceConfig(t, executor.OpcodeVersionV1_0, disallowStartFunction),
 	})
 	require.Nil(t, err)
 	return exec

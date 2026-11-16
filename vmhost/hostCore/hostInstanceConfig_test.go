@@ -100,7 +100,7 @@ func TestVMHost_GetInstanceSettingsForCurrentEpoch(t *testing.T) {
 	flags := newInstanceConfigFlags()
 	host, _, _, _, _ := newInstanceConfigTestHost(flags)
 
-	require.Equal(t, instanceSettings{opcodeVersion: executor.OpcodeVersionV1}, host.getInstanceSettingsForCurrentEpoch())
+	require.Equal(t, instanceSettings{opcodeVersion: executor.OpcodeVersionV1_0}, host.getInstanceSettingsForCurrentEpoch())
 
 	flags.set(vmhost.OpcodeV1_1Flag, true)
 	require.Equal(t, instanceSettings{opcodeVersion: executor.OpcodeVersionV1_1}, host.getInstanceSettingsForCurrentEpoch())
@@ -113,7 +113,7 @@ func TestVMHost_GetInstanceSettingsForCurrentEpoch(t *testing.T) {
 
 	flags.set(vmhost.OpcodeV1_1Flag, false)
 	require.Equal(t, instanceSettings{
-		opcodeVersion:         executor.OpcodeVersionV1,
+		opcodeVersion:         executor.OpcodeVersionV1_0,
 		disallowStartFunction: true,
 	}, host.getInstanceSettingsForCurrentEpoch())
 }
