@@ -43,4 +43,4 @@ require (
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
 
-replace github.com/multiversx/mx-chain-vm-common-go => github.com/multiversx/mx-chain-vm-common-go-ghsa-37wj-hm6p-8wm2 v1.7.4-0.20261116154915-48c4f26afd8c
+replace github.com/multiversx/mx-chain-vm-common-go => github.com/multiversx/mx-chain-vm-common-go-ghsa-37wj-hm6p-8wm2 v1.7.4-0.20261116155906-d7496788adfa
