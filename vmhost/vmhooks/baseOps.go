@@ -485,12 +485,12 @@ func (context *VMHooksImpl) GetESDTTokenData(
 		return -1
 	}
 
-	err = context.MemStore(hashOffset, esdtData.TokenMetaData.Hash)
+	err = context.MemStoreWithCopyGas(hashOffset, esdtData.TokenMetaData.Hash)
 	if err != nil {
 		context.FailExecution(err)
 		return -1
 	}
-	err = context.MemStore(nameOffset, esdtData.TokenMetaData.Name)
+	err = context.MemStoreWithCopyGas(nameOffset, esdtData.TokenMetaData.Name)
 	if err != nil {
 		context.FailExecution(err)
 		return -1
@@ -1423,6 +1423,19 @@ func CreateAsyncCallWithTypedArgs(host vmhost.VMHost,
 		return 1
 	}
 
+	if runtime.FixRawHooksCopyGasLimits() {
+		totalCopyLen := math.AddUint64(uint64(len(data)), uint64(len(successFunc)))
+		totalCopyLen = math.AddUint64(totalCopyLen, uint64(len(errorFunc)))
+		copyGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, totalCopyLen)
+		closureGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, uint64(len(callbackClosure)))
+		extraGas := math.AddUint64(copyGas, closureGas)
+		err = metering.UseGasBounded(extraGas)
+		if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+			FailExecution(host, err)
+			return 1
+		}
+	}
+
 	asyncCall := &vmhost.AsyncCall{
 		Status:          vmhost.AsyncCallPending,
 		Destination:     calledSCAddress,
@@ -1485,6 +1498,17 @@ func (context *VMHooksImpl) SetAsyncContextCallback(
 	if err != nil {
 		context.FailExecution(err)
 		return 1
+	}
+
+	if runtime.FixRawHooksCopyGasLimits() {
+		copyGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(len(callbackNameBytes)))
+		persistGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, uint64(len(dataBytes)))
+		extraGas := math.AddUint64(copyGas, persistGas)
+		err = metering.UseGasBounded(extraGas)
+		if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+			FailExecution(host, err)
+			return 1
+		}
 	}
 
 	err = async.SetContextCallback(
@@ -2014,7 +2038,14 @@ func (context *VMHooksImpl) StorageLoadLength(keyOffset executor.MemPtr, keyLeng
 		return -1
 	}
 
-	data, trieDepth, usedCache, err := storage.GetStorageUnmetered(key)
+	var data []byte
+	var trieDepth uint32
+	var usedCache bool
+	if context.GetRuntimeContext().FixRawHooksCopyGasLimits() {
+		data, trieDepth, usedCache, err = storage.GetStorage(key)
+	} else {
+		data, trieDepth, usedCache, err = storage.GetStorageUnmetered(key)
+	}
 	if err != nil {
 		context.FailExecution(err)
 		return -1
@@ -3017,7 +3048,11 @@ func (context *VMHooksImpl) Finish(pointer executor.MemPtr, length executor.MemL
 	metering.StartGasTracing(returnDataName)
 
 	gasToUse := metering.GasSchedule().BaseOpsAPICost.Finish
-	gas := math.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, uint64(length))
+	effectiveLength := uint64(length)
+	if context.GetRuntimeContext().FixRawHooksCopyGasLimits() && effectiveLength == 0 {
+		effectiveLength = 1
+	}
+	gas := math.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, effectiveLength)
 	gasToUse = math.AddUint64(gasToUse, gas)
 	err := metering.UseGasBounded(gasToUse)
 	if err != nil {
@@ -3717,6 +3752,16 @@ func DeleteFromReturnDataWithHost(host vmhost.VMHost, resultID int32) {
 
 	returnData := output.ReturnData()
 	if resultID >= 0 && resultID < int32(len(returnData)) {
+		if host.Runtime().FixRawHooksCopyGasLimits() {
+			shiftedEntries := uint64(len(returnData) - int(resultID) - 1)
+			shiftedBytes := math.MulUint64(shiftedEntries, 24)
+			copyGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, shiftedBytes)
+			err = metering.UseGasBounded(copyGas)
+			if err != nil {
+				FailExecution(host, err)
+				return
+			}
+		}
 		output.RemoveReturnData(uint32(resultID))
 	}
 }

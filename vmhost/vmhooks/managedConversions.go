@@ -162,6 +162,12 @@ func readDestinationValueFunctionArguments(
 	if err != nil {
 		return nil, err
 	}
+	if host.Runtime().FixRawHooksCopyGasLimits() {
+		err = managedType.ConsumeGasForBytes(function)
+		if err != nil {
+			return nil, err
+		}
+	}
 	vmInput.function = string(function)
 
 	return vmInput, nil
@@ -204,6 +210,12 @@ func readDestinationFunctionArguments(
 	function, err := managedType.GetBytes(functionHandle)
 	if err != nil {
 		return nil, err
+	}
+	if host.Runtime().FixRawHooksCopyGasLimits() {
+		err = managedType.ConsumeGasForBytes(function)
+		if err != nil {
+			return nil, err
+		}
 	}
 	vmInput.function = string(function)
 

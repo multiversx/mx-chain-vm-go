@@ -468,6 +468,10 @@ func (context *VMHooksImpl) ManagedGetESDTBalance(addressHandle int32, tokenIDHa
 
 	esdtToken, err := blockchain.GetESDTToken(address, tokenID, uint64(nonce))
 	if err != nil {
+		if context.host.Runtime().FixRawHooksCopyGasLimits() && errors.Is(err, vmhost.ErrNotEnoughGas) {
+			context.FailExecution(err)
+			return
+		}
 		context.FailExecution(vmhost.ErrArgOutOfRange)
 		return
 	}
@@ -528,6 +532,10 @@ func ManagedGetESDTTokenDataWithHost(
 
 	esdtToken, err := blockchain.GetESDTToken(address, tokenID, uint64(nonce))
 	if err != nil {
+		if host.Runtime().FixRawHooksCopyGasLimits() && errors.Is(err, vmhost.ErrNotEnoughGas) {
+			FailExecution(host, err)
+			return
+		}
 		FailExecution(host, vmhost.ErrArgOutOfRange)
 		return
 	}
@@ -618,6 +626,10 @@ func ManagedGetESDTTokenTypeWithHost(
 
 	esdtToken, err := blockchain.GetESDTToken(address, tokenID, uint64(nonce))
 	if err != nil {
+		if host.Runtime().FixRawHooksCopyGasLimits() && errors.Is(err, vmhost.ErrNotEnoughGas) {
+			FailExecution(host, err)
+			return
+		}
 		FailExecution(host, vmhost.ErrArgOutOfRange)
 		return
 	}

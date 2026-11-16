@@ -1331,15 +1331,18 @@ func TestHost_IndirectDeployment_GasDeduction_Finding19(t *testing.T) {
 						Balance(parentAddress, 1000).
 						BalanceDelta(childAddress, 42).
 						Code(childAddress, childCode)
+					expectedParentGas := uint64(16395)
+					expectedChildGas := uint64(590)
 					if flagEnabled {
 						// Under fix: parent's GetCode (5000) and AoT (652) initial costs are preserved
-						verify.GasUsed(parentAddress, 22047).
-							GasRemaining(977363)
-					} else {
-						// Without fix: parent's initial costs were wiped out / overwritten
-						verify.GasUsed(parentAddress, 16395).
-							GasRemaining(983015)
+						expectedParentGas = 22047
 					}
+					if host.Runtime().FixRawHooksCopyGasLimits() {
+						expectedParentGas += 515
+						expectedChildGas = 591
+					}
+					verify.GasUsed(parentAddress, expectedParentGas).
+						GasRemaining(1_000_000 - expectedParentGas - expectedChildGas)
 				})
 		})
 	}
@@ -2043,4 +2046,3 @@ func TestHost_ManagedIsESDTLimitedTransfer_ExtraGasUsage(t *testing.T) {
 		})
 	}
 }
-

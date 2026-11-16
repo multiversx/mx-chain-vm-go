@@ -5,8 +5,10 @@ import (
 	"math/big"
 	"testing"
 
+	"github.com/multiversx/mx-chain-core-go/data/esdt"
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
+	"github.com/multiversx/mx-chain-vm-go/config"
 	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/stretchr/testify/require"
@@ -563,4 +565,142 @@ func TestBlockchainContext_PopSetActiveState_RevertErrorStillPopsStack(t *testin
 	bc.PopSetActiveState()
 	require.Equal(t, 0, len(bc.stateStack))
 	require.Equal(t, []int{200, 100}, revertedSnapshots)
+}
+
+func TestBlockchainContext_GetESDTToken_MetadataGasUnderFlag(t *testing.T) {
+	t.Parallel()
+
+	nftToken := &esdt.ESDigitalToken{
+		Value: big.NewInt(1),
+		TokenMetaData: &esdt.MetaData{
+			Nonce:      1,
+			Name:       make([]byte, 100),
+			Creator:    make([]byte, 32),
+			Hash:       make([]byte, 32),
+			Attributes: make([]byte, 400),
+			URIs:       [][]byte{make([]byte, 200), make([]byte, 236)},
+		},
+	}
+	// Total metadata bytes = 100 + 32 + 32 + 400 + 200 + 236 = 1000 bytes
+	const expectedMetaBytes = uint64(1000)
+	const dataCopyPerByte = uint64(50)
+
+	t.Run("flag disabled charges 0 metadata gas", func(t *testing.T) {
+		t.Parallel()
+
+		hookStub := &contextmock.BlockchainHookStub{
+			GetESDTTokenCalled: func(address []byte, tokenID []byte, nonce uint64) (*esdt.ESDigitalToken, error) {
+				return nftToken, nil
+			},
+		}
+		meteringMock := &contextmock.MeteringContextMock{
+			GasCost: &config.GasCost{
+				BaseOperationCost: config.BaseOperationCost{DataCopyPerByte: dataCopyPerByte},
+			},
+			GasLeftMock: 1_000_000,
+		}
+		runtimeMock := &contextmock.RuntimeContextMock{
+			FixRawHooksCopyGasLimitsFunc: func() bool { return false },
+		}
+		host := &contextmock.VMHostMock{
+			RuntimeContext:  runtimeMock,
+			MeteringContext: meteringMock,
+		}
+		bc, err := NewBlockchainContext(host, hookStub)
+		require.NoError(t, err)
+
+		tok, err := bc.GetESDTToken([]byte("addr"), []byte("NFT-123456"), 1)
+		require.NoError(t, err)
+		require.NotNil(t, tok)
+		require.Equal(t, uint64(1_000_000), meteringMock.GasLeft())
+	})
+
+	t.Run("flag enabled charges DataCopyPerByte over all NFT metadata fields", func(t *testing.T) {
+		t.Parallel()
+
+		hookStub := &contextmock.BlockchainHookStub{
+			GetESDTTokenCalled: func(address []byte, tokenID []byte, nonce uint64) (*esdt.ESDigitalToken, error) {
+				return nftToken, nil
+			},
+		}
+		meteringMock := &contextmock.MeteringContextMock{
+			GasCost: &config.GasCost{
+				BaseOperationCost: config.BaseOperationCost{DataCopyPerByte: dataCopyPerByte},
+			},
+			GasLeftMock: 1_000_000,
+		}
+		runtimeMock := &contextmock.RuntimeContextMock{
+			FixRawHooksCopyGasLimitsFunc: func() bool { return true },
+		}
+		host := &contextmock.VMHostMock{
+			RuntimeContext:  runtimeMock,
+			MeteringContext: meteringMock,
+		}
+		bc, err := NewBlockchainContext(host, hookStub)
+		require.NoError(t, err)
+
+		tok, err := bc.GetESDTToken([]byte("addr"), []byte("NFT-123456"), 1)
+		require.NoError(t, err)
+		require.NotNil(t, tok)
+		require.Equal(t, uint64(1_000_000)-expectedMetaBytes*dataCopyPerByte, meteringMock.GasLeft())
+	})
+
+	t.Run("flag enabled charges 0 extra gas for fungible ESDT without metadata", func(t *testing.T) {
+		t.Parallel()
+
+		hookStub := &contextmock.BlockchainHookStub{
+			GetESDTTokenCalled: func(address []byte, tokenID []byte, nonce uint64) (*esdt.ESDigitalToken, error) {
+				return &esdt.ESDigitalToken{Value: big.NewInt(500)}, nil
+			},
+		}
+		meteringMock := &contextmock.MeteringContextMock{
+			GasCost: &config.GasCost{
+				BaseOperationCost: config.BaseOperationCost{DataCopyPerByte: dataCopyPerByte},
+			},
+			GasLeftMock: 1_000_000,
+		}
+		runtimeMock := &contextmock.RuntimeContextMock{
+			FixRawHooksCopyGasLimitsFunc: func() bool { return true },
+		}
+		host := &contextmock.VMHostMock{
+			RuntimeContext:  runtimeMock,
+			MeteringContext: meteringMock,
+		}
+		bc, err := NewBlockchainContext(host, hookStub)
+		require.NoError(t, err)
+
+		tok, err := bc.GetESDTToken([]byte("addr"), []byte("FUNG-123456"), 0)
+		require.NoError(t, err)
+		require.NotNil(t, tok)
+		require.Equal(t, uint64(1_000_000), meteringMock.GasLeft())
+	})
+
+	t.Run("flag enabled returns ErrNotEnoughGas when metadata exceeds gas left", func(t *testing.T) {
+		t.Parallel()
+
+		hookStub := &contextmock.BlockchainHookStub{
+			GetESDTTokenCalled: func(address []byte, tokenID []byte, nonce uint64) (*esdt.ESDigitalToken, error) {
+				return nftToken, nil
+			},
+		}
+		meteringMock := &contextmock.MeteringContextMock{
+			GasCost: &config.GasCost{
+				BaseOperationCost: config.BaseOperationCost{DataCopyPerByte: dataCopyPerByte},
+			},
+			GasLeftMock: 10_000, // needs 50,000
+		}
+		runtimeMock := &contextmock.RuntimeContextMock{
+			FixRawHooksCopyGasLimitsFunc: func() bool { return true },
+		}
+		host := &contextmock.VMHostMock{
+			RuntimeContext:  runtimeMock,
+			MeteringContext: meteringMock,
+		}
+		bc, err := NewBlockchainContext(host, hookStub)
+		require.NoError(t, err)
+
+		tok, err := bc.GetESDTToken([]byte("addr"), []byte("NFT-123456"), 1)
+		require.Nil(t, tok)
+		require.ErrorIs(t, err, vmhost.ErrNotEnoughGas)
+	})
 }

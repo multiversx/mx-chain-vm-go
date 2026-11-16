@@ -43,6 +43,12 @@ func (context *VMHooksImpl) SmallIntGetUnsignedArgument(id int32) int64 {
 	}
 
 	arg := args[id]
+	err = context.ConsumeCopyGas(arg)
+	if err != nil {
+		context.FailExecution(err)
+		return 1
+	}
+
 	argBigInt := big.NewInt(0).SetBytes(arg)
 	if !argBigInt.IsUint64() {
 		context.FailExecution(vmhost.ErrArgOutOfRange)
@@ -71,6 +77,12 @@ func (context *VMHooksImpl) SmallIntGetSignedArgument(id int32) int64 {
 	}
 
 	arg := args[id]
+	err = context.ConsumeCopyGas(arg)
+	if err != nil {
+		context.FailExecution(err)
+		return 1
+	}
+
 	argBigInt := twos.SetBytes(big.NewInt(0), arg)
 	if !argBigInt.IsInt64() {
 		context.FailExecution(vmhost.ErrArgOutOfRange)
@@ -199,6 +211,12 @@ func (context *VMHooksImpl) SmallIntStorageLoadUnsigned(keyOffset executor.MemPt
 		return -1
 	}
 
+	err = context.ConsumeCopyGas(data)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
 	valueBigInt := big.NewInt(0).SetBytes(data)
 	if !valueBigInt.IsUint64() {
 		context.FailExecution(vmhost.ErrStorageValueOutOfRange)
@@ -231,6 +249,12 @@ func (context *VMHooksImpl) SmallIntStorageLoadSigned(keyOffset executor.MemPtr,
 		int64(trieDepth),
 		metering.GasSchedule().BaseOpsAPICost.Int64StorageLoad,
 		usedCache)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
+	err = context.ConsumeCopyGas(data)
 	if err != nil {
 		context.FailExecution(err)
 		return -1
