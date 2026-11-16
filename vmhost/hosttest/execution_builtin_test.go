@@ -98,10 +98,14 @@ func TestExecution_ExecuteOnDestContext_MockBuiltinFunctions_Claim(t *testing.T)
 			host.SetBuiltInFunctionsContainer(getDummyBuiltinFunctionsContainer())
 		}).
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+			expectedGas := parentGasUsed
+			if host.Runtime().FixRawHooksCopyGasLimits() {
+				expectedGas += 12
+			}
 			verify.Ok().
 				BalanceDelta(test.ParentAddress, 42).
-				GasUsed(test.ParentAddress, parentGasUsed).
-				GasRemaining(test.GasProvided - parentGasUsed).
+				GasUsed(test.ParentAddress, expectedGas).
+				GasRemaining(test.GasProvided - expectedGas).
 				ReturnData([]byte("succ"))
 		})
 }
@@ -123,10 +127,14 @@ func TestExecution_ExecuteOnDestContext_MockBuiltinFunctions_DoSomething(t *test
 			host.SetBuiltInFunctionsContainer(getDummyBuiltinFunctionsContainer())
 		}).
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+			expectedGas := parentGasUsed
+			if host.Runtime().FixRawHooksCopyGasLimits() {
+				expectedGas += 18
+			}
 			verify.Ok().
 				BalanceDelta(test.ParentAddress, big.NewInt(0).Sub(vmhost.One, vmhost.One).Int64()).
-				GasUsed(test.ParentAddress, parentGasUsed).
-				GasRemaining(test.GasProvided - parentGasUsed).
+				GasUsed(test.ParentAddress, expectedGas).
+				GasRemaining(test.GasProvided - expectedGas).
 				ReturnData([]byte("succ"))
 		})
 }

@@ -263,7 +263,7 @@ func (context *VMHooksImpl) BigIntGetExternalBalance(addressOffset executor.MemP
 		return
 	}
 
-	address, err := context.MemLoad(addressOffset, vmhost.AddressLen)
+	address, err := context.MemLoadAddress(addressOffset)
 	if err != nil {
 		context.FailExecution(err)
 		return

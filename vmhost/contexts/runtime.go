@@ -252,7 +252,8 @@ func (context *runtimeContext) makeInstanceFromCompiledCode(gasLimit uint64, new
 }
 
 func (context *runtimeContext) makeInstanceFromContractByteCode(contract []byte, gasLimit uint64, newCode bool) error {
-	if newCode || context.verifyCode {
+	shouldVerifyCode := newCode || (!context.FixRawHooksCopyGasLimits() && context.verifyCode)
+	if shouldVerifyCode {
 		if bytes.HasPrefix(contract, wasmMagicNumber) {
 			err := context.validator.verifyContractBytecode(contract)
 			if err != nil {
@@ -288,7 +289,7 @@ func (context *runtimeContext) makeInstanceFromContractByteCode(contract []byte,
 	codeHash := context.hasher.Compute(string(contract))
 	context.iTracker.SetCodeHash(codeHash)
 
-	if newCode || context.verifyCode {
+	if shouldVerifyCode {
 		err = context.VerifyContractCode()
 		if err != nil {
 			context.iTracker.ForceCleanInstance(true)
@@ -450,6 +451,9 @@ func (context *runtimeContext) PopSetActiveState() {
 	context.callFunction = prevState.callFunction
 	context.readOnly = prevState.readOnly
 	context.verifyCode = prevState.verifyCode
+	if context.FixRawHooksCopyGasLimits() {
+		context.verifyCode = false
+	}
 	context.currentContractCode = prevState.currentContractCode
 }
 

@@ -70,3 +70,27 @@ func TestWrappableError_UnwrapAndErrorsIs(t *testing.T) {
 	emptyErr := &wrappableError{}
 	require.Nil(t, emptyErr.Unwrap())
 }
+
+func TestWrappableError_LinearAppendAndMaxCap(t *testing.T) {
+	t.Parallel()
+
+	baseErr := errors.New("base")
+	wErr := WrapError(baseErr)
+	for i := 0; i < maxWrappedErrors+50; i++ {
+		wErr = wErr.WrapWithMessage("layer")
+	}
+
+	allErrs := wErr.GetAllErrors()
+	require.Len(t, allErrs, maxWrappedErrors)
+	require.Equal(t, baseErr, wErr.GetBaseError())
+
+	// Merging two WrappableErrors also respects maxWrappedErrors
+	w1 := WrapError(errors.New("w1"))
+	w2 := WrapError(errors.New("w2"))
+	for i := 0; i < 200; i++ {
+		w1 = w1.WrapWithMessage("a")
+		w2 = w2.WrapWithMessage("b")
+	}
+	merged := w1.WrapWithError(w2)
+	require.Len(t, merged.GetAllErrors(), maxWrappedErrors)
+}

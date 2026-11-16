@@ -108,6 +108,9 @@ func (context *asyncContext) InitState() {
 	context.totalCallsCounter = 0
 	context.childResults = nil
 	context.callbackParentCall = nil
+	if !check.IfNil(context.host) && context.host.Runtime() != nil && context.host.Runtime().FixRawHooksCopyGasLimits() {
+		context.callType = vm.DirectCall
+	}
 }
 
 // InitStateFromInput initializes the internal state of the AsyncContext with

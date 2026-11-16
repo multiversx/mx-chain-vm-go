@@ -216,3 +216,50 @@ func TestVMHooksImpl_MemStoreWithCopyGas(t *testing.T) {
 		require.ErrorIs(t, err, vmhost.ErrNotEnoughGas)
 	})
 }
+
+func TestVMHooksImpl_MemLoadAddress(t *testing.T) {
+	t.Parallel()
+
+	mem := &mockcontext.MemoryMock{
+		Pages:    1,
+		PageSize: 100,
+		Contents: make([]byte, 100),
+	}
+	expectedAddr := make([]byte, vmhost.AddressLen)
+	for i := range expectedAddr {
+		expectedAddr[i] = byte(i + 1)
+	}
+	copy(mem.Contents[10:42], expectedAddr)
+
+	makeHooks := func(flagEnabled bool) *VMHooksImpl {
+		instance := mockcontext.NewInstanceMock(nil)
+		instance.Memory = mem
+		host := &mockcontext.VMHostMock{
+			RuntimeContext: &mockcontext.RuntimeContextMock{
+				Instance: instance,
+				FixRawHooksCopyGasLimitsFunc: func() bool {
+					return flagEnabled
+				},
+			},
+		}
+		return NewVMHooksImpl(host)
+	}
+
+	t.Run("valid 32-byte address succeeds", func(t *testing.T) {
+		addr, err := makeHooks(true).MemLoadAddress(10)
+		require.NoError(t, err)
+		require.Equal(t, expectedAddr, addr)
+	})
+
+	t.Run("truncated slice near end of memory fails under flag", func(t *testing.T) {
+		addr, err := makeHooks(true).MemLoadAddress(90)
+		require.Nil(t, addr)
+		require.ErrorIs(t, err, vmhost.ErrLengthOfBufferNotCorrect)
+	})
+
+	t.Run("truncated slice near end of memory preserved when flag disabled", func(t *testing.T) {
+		addr, err := makeHooks(false).MemLoadAddress(90)
+		require.NoError(t, err)
+		require.Len(t, addr, 10)
+	})
+}

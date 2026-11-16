@@ -175,6 +175,13 @@ func (context *managedTypesContext) PopBackTransferIfAsyncCallBack(vmInput *vmco
 
 	prevState := context.managedTypesStack[managedTypesStackLen-1]
 	context.managedTypesValues.backTransfers = cloneBackTransfers(prevState.backTransfers)
+	if context.host.Runtime() != nil && context.host.Runtime().FixRawHooksCopyGasLimits() {
+		context.managedTypesStack[managedTypesStackLen-1].backTransfers = backTransfers{
+			ESDTTransfers: make([]*vmcommon.ESDTTransfer, 0),
+			CallValue:     big.NewInt(0),
+			LastIndex:     prevState.backTransfers.LastIndex,
+		}
+	}
 }
 
 // PopSetActiveState removes the latest entry from the state stack and sets it as the current values map

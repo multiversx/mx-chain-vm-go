@@ -1229,15 +1229,19 @@ func TestExecution_ExecuteOnSameContext_Simple(t *testing.T) {
 			WithGasProvided(test.GasProvided).
 			Build()).
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+			expectedCost := executionCost
+			if host.Runtime().FixRawHooksCopyGasLimits() {
+				expectedCost += 938
+			}
 			verify.Ok().
 				// test.ParentAddress
 				BalanceDelta(test.ParentAddress, 0).
-				GasUsed(test.ParentAddress, parentGasUsed+childGasUsed).
+				GasUsed(test.ParentAddress, expectedCost).
 				// test.ChildAddress
 				BalanceDelta(test.ChildAddress, 0).
 				GasUsed(test.ChildAddress, 0).
 				// other
-				GasRemaining(test.GasProvided - executionCost).
+				GasRemaining(test.GasProvided - expectedCost).
 				ReturnData(returnData...)
 		})
 }
@@ -1408,7 +1412,7 @@ func TestExecution_ExecuteOnSameContext_Successful(t *testing.T) {
 			expectedParentGasUsed := uint64(7497)
 			extraCopyGas := uint64(0)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
-				extraCopyGas = 69
+				extraCopyGas = 82
 				expectedParentGasUsed += extraCopyGas
 			}
 			verify.Ok().
@@ -1473,7 +1477,7 @@ func TestExecution_ExecuteOnSameContext_Successful_BigInts(t *testing.T) {
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
 			extraCopyGas := uint64(0)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
-				extraCopyGas = 12
+				extraCopyGas = 33
 			}
 			verify.Ok().
 				// test.ParentAddress
@@ -1546,7 +1550,7 @@ func TestExecution_ExecuteOnSameContext_Recursive_Direct(t *testing.T) {
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
 			expectedGasUsed := uint64(41149)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
-				expectedGasUsed = 41160
+				expectedGasUsed = 41225
 			}
 			verify.Ok().
 				Balance(test.ParentAddress, 1000).
@@ -1649,7 +1653,7 @@ func TestExecution_ExecuteOnSameContext_Recursive_Mutual_Methods(t *testing.T) {
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
 			expectedGasUsed := uint64(45387)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
-				expectedGasUsed = 45399
+				expectedGasUsed = 45495
 			}
 			verify.Ok().
 				Balance(test.ParentAddress, 1000).
@@ -1725,7 +1729,7 @@ func TestExecution_ExecuteOnSameContext_Recursive_Mutual_SCs(t *testing.T) {
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
 			expectedGasUsed := uint64(24570)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
-				expectedGasUsed = 24579
+				expectedGasUsed = 24643
 			}
 			verify.Ok().
 				// test.ParentAddress
@@ -2191,15 +2195,19 @@ func TestExecution_ExecuteOnDestContext_Successful(t *testing.T) {
 			WithGasProvided(test.GasProvided).
 			Build()).
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+			expectedParentGasUsed := uint64(19730)
 			expectedChildExecCost := childExecutionCost
+			extraParentCopyGas := uint64(0)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
+				extraParentCopyGas = 13
+				expectedParentGasUsed += extraParentCopyGas
 				expectedChildExecCost += 16
 			}
 			verify.Ok().
 				// test.ParentAddress
 				Balance(test.ParentAddress, 1000).
 				BalanceDelta(test.ParentAddress, -141).
-				GasUsed(test.ParentAddress, 19730).
+				GasUsed(test.ParentAddress, expectedParentGasUsed).
 				Balance(test.ChildAddress, 1000).
 				BalanceDelta(test.ChildAddress, 99-childTransferValue).
 				GasUsed(test.ChildAddress, test.ChildCompilationCostDestCtx+expectedChildExecCost).
@@ -2208,6 +2216,7 @@ func TestExecution_ExecuteOnDestContext_Successful(t *testing.T) {
 					test.ParentCompilationCostDestCtx-
 					parentGasBeforeExecuteAPI-
 					executeAPICost-
+					extraParentCopyGas-
 					test.ChildCompilationCostDestCtx-
 					expectedChildExecCost-
 					finalCost).
@@ -2257,8 +2266,8 @@ func TestExecution_ExecuteOnDestContext_Successful_ChildReturns(t *testing.T) {
 			expectedChildExecCost := childExecutionCost
 			expectedParentAfterCost := parentGasAfterExecuteAPI
 			if host.Runtime().FixRawHooksCopyGasLimits() {
-				expectedParentGasUsed += 11
-				expectedParentAfterCost += 11
+				expectedParentGasUsed += 24
+				expectedParentAfterCost += 24
 				expectedChildExecCost += 16
 			}
 			verify.Ok().
@@ -2391,22 +2400,27 @@ func TestExecution_ExecuteOnDestContext_Successful_BigInts(t *testing.T) {
 			WithGasProvided(test.GasProvided).
 			Build()).
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+			expectedParentGasUsed := uint64(4366)
+			extraParentCopyGas := uint64(0)
 			expectedChildGasUsed := uint64(2259)
 			expectedChildExecCost := childExecutionCost
 			if host.Runtime().FixRawHooksCopyGasLimits() {
+				extraParentCopyGas = 21
+				expectedParentGasUsed += extraParentCopyGas
 				expectedChildGasUsed += 12
 				expectedChildExecCost += 12
 			}
 			verify.Ok().
 				Balance(test.ParentAddress, 1000).
 				BalanceDelta(test.ParentAddress, -99).
-				GasUsed(test.ParentAddress, 4366).
+				GasUsed(test.ParentAddress, expectedParentGasUsed).
 				BalanceDelta(test.ChildAddress, 99).
 				GasUsed(test.ChildAddress, expectedChildGasUsed).
 				GasRemaining(test.GasProvided-
 					test.ParentCompilationCostDestCtx-
 					parentGasBeforeExecuteAPI-
 					executeAPICost-
+					extraParentCopyGas-
 					test.ChildCompilationCostDestCtx-
 					expectedChildExecCost-
 					finalCost).
@@ -2454,7 +2468,7 @@ func TestExecution_ExecuteOnDestContext_Recursive_Direct(t *testing.T) {
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
 			expectedGasUsed := uint64(45468)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
-				expectedGasUsed = 45481
+				expectedGasUsed = 45559
 			}
 			verify.Ok().
 				Balance(test.ParentAddress, 1000).
@@ -2517,7 +2531,7 @@ func TestExecution_ExecuteOnDestContext_Recursive_Mutual_Methods(t *testing.T) {
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
 			expectedGasUsed := uint64(54023)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
-				expectedGasUsed = 54039
+				expectedGasUsed = 54167
 			}
 			verify.Ok().
 				Balance(test.ParentAddress, 1000).
@@ -2598,8 +2612,8 @@ func TestExecution_ExecuteOnDestContext_Recursive_Mutual_SCs(t *testing.T) {
 			expectedParentGas := uint64(22703)
 			expectedChildGas := uint64(20874)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
-				expectedParentGas = 22710
-				expectedChildGas = 20879
+				expectedParentGas = 22758
+				expectedChildGas = 20927
 			}
 			verify.Ok().
 				// test.ParentAddress

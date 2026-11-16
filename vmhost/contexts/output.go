@@ -81,8 +81,24 @@ func NewVMOutputAccount(address []byte) *vmcommon.OutputAccount {
 	}
 }
 
+const maxFreeHeadersOnPushState = 64
+
 // PushState appends the current vmOutput to the state stack
 func (context *outputContext) PushState() {
+	if !check.IfNil(context.host) && context.host.Runtime() != nil && context.host.Runtime().FixRawHooksCopyGasLimits() && context.host.Metering() != nil {
+		extraHeadersBytes := uint64(0)
+		if len(context.outputState.ReturnData) > maxFreeHeadersOnPushState {
+			extraHeadersBytes = math.AddUint64(extraHeadersBytes, math.MulUint64(uint64(len(context.outputState.ReturnData)-maxFreeHeadersOnPushState), 24))
+		}
+		if len(context.outputState.Logs) > maxFreeHeadersOnPushState {
+			extraHeadersBytes = math.AddUint64(extraHeadersBytes, math.MulUint64(uint64(len(context.outputState.Logs)-maxFreeHeadersOnPushState), 8))
+		}
+		if extraHeadersBytes > 0 {
+			metering := context.host.Metering()
+			copyGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, extraHeadersBytes)
+			_ = metering.UseGasBounded(copyGas)
+		}
+	}
 	newState := newVMOutput()
 	MergeVMOutputs(newState, context.outputState)
 	context.stateStack = append(context.stateStack, newState)
@@ -294,7 +310,11 @@ func cloneByteSlices(slices [][]byte) [][]byte {
 
 // WriteLog creates a new LogEntry and appends it to the logs of the current output state.
 func (context *outputContext) WriteLog(address []byte, topics [][]byte, data [][]byte) {
-	context.WriteLogWithIdentifier(address, topics, data, []byte(context.host.Runtime().FunctionName()))
+	funcName := context.host.Runtime().FunctionName()
+	if context.host.Runtime().FixRawHooksCopyGasLimits() && context.host.IsBuiltinFunctionCall([]byte(funcName)) {
+		return
+	}
+	context.WriteLogWithIdentifier(address, topics, data, []byte(funcName))
 }
 
 // TransferValueOnly will transfer the big.int value and checks if it is possible
@@ -378,9 +398,15 @@ func (context *outputContext) Transfer(
 	input []byte,
 	callType vm.CallType,
 ) error {
-	if context.host.Runtime().FixCorrectSmallIntAndGasLimits() && context.host.Runtime().ReadOnly() {
-		if value.Cmp(vmhost.Zero) > 0 || gasLimit > 0 || len(input) > 0 {
-			return vmhost.ErrInvalidCallOnReadOnlyMode
+	if context.host.Runtime().ReadOnly() {
+		if context.host.Runtime().FixCorrectSmallIntAndGasLimits() {
+			if value.Cmp(vmhost.Zero) > 0 || gasLimit > 0 || len(input) > 0 {
+				return vmhost.ErrInvalidCallOnReadOnlyMode
+			}
+		}
+		if context.host.Runtime().FixRawHooksCopyGasLimits() &&
+			value.Cmp(vmhost.Zero) == 0 && gasLimit == 0 && len(input) == 0 {
+			return nil
 		}
 	}
 

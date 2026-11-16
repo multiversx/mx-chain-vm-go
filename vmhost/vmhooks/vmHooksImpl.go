@@ -36,6 +36,19 @@ func (context *VMHooksImpl) MemLoad(memPtr executor.MemPtr, length executor.MemL
 	return instance.MemLoad(memPtr, length)
 }
 
+// MemLoadAddress loads a fixed-size address from WASM linear memory and rejects truncated slices under FixRawHooksCopyGasLimitsFlag
+func (context *VMHooksImpl) MemLoadAddress(memPtr executor.MemPtr) ([]byte, error) {
+	address, err := context.MemLoad(memPtr, vmhost.AddressLen)
+	if err != nil {
+		return nil, err
+	}
+	if context.host.Runtime().FixRawHooksCopyGasLimits() && len(address) != vmhost.AddressLen {
+		return nil, vmhost.ErrLengthOfBufferNotCorrect
+	}
+
+	return address, nil
+}
+
 // MemLoadMultiple returns multiple byte slices loaded from the WASM memory, starting at the given offset and having the provided lengths.
 func (context *VMHooksImpl) MemLoadMultiple(memPtr executor.MemPtr, lengths []int32) ([][]byte, error) {
 	if len(lengths) == 0 {

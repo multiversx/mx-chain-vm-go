@@ -154,7 +154,7 @@ func (context *storageContext) useExtraGasForKeyIfNeeded(key []byte, usedCache b
 		return nil
 	}
 
-	if !usedCache {
+	if !usedCache || (context.host.Runtime() != nil && context.host.Runtime().FixRawHooksCopyGasLimits()) {
 		gasToUse := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(extraBytes))
 		return metering.UseGasBounded(gasToUse)
 	}
@@ -490,7 +490,7 @@ func (context *storageContext) computeGasForKey(key []byte, usedCache bool) uint
 	metering := context.host.Metering()
 	extraBytes := len(key) - vmhost.AddressLen
 	extraKeyLenGas := uint64(0)
-	if extraBytes > 0 && !usedCache {
+	if extraBytes > 0 && (!usedCache || (context.host.Runtime() != nil && context.host.Runtime().FixRawHooksCopyGasLimits())) {
 		extraKeyLenGas = math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(extraBytes))
 	}
 	return extraKeyLenGas

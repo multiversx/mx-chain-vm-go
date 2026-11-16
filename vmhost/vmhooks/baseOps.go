@@ -216,7 +216,7 @@ func (context *VMHooksImpl) GetShardOfAddress(addressOffset executor.MemPtr) int
 		return -1
 	}
 
-	address, err := context.MemLoad(addressOffset, vmhost.AddressLen)
+	address, err := context.MemLoadAddress(addressOffset)
 	if err != nil {
 		context.FailExecution(err)
 		return -1
@@ -238,7 +238,7 @@ func (context *VMHooksImpl) IsSmartContract(addressOffset executor.MemPtr) int32
 		return -1
 	}
 
-	address, err := context.MemLoad(addressOffset, vmhost.AddressLen)
+	address, err := context.MemLoadAddress(addressOffset)
 	if err != nil {
 		context.FailExecution(err)
 		return -1
@@ -287,7 +287,7 @@ func (context *VMHooksImpl) GetExternalBalance(addressOffset executor.MemPtr, re
 		return
 	}
 
-	address, err := context.MemLoad(addressOffset, vmhost.AddressLen)
+	address, err := context.MemLoadAddress(addressOffset)
 	if err != nil {
 		context.FailExecution(err)
 		return
@@ -341,7 +341,7 @@ func getESDTDataFromBlockchainHook(
 		return nil, err
 	}
 
-	address, err := context.MemLoad(addressOffset, vmhost.AddressLen)
+	address, err := context.MemLoadAddress(addressOffset)
 	if err != nil {
 		return nil, err
 	}
@@ -606,7 +606,7 @@ func (context *VMHooksImpl) TransferValue(
 	}
 
 	sender := runtime.GetContextAddress()
-	dest, err := context.MemLoad(destOffset, vmhost.AddressLen)
+	dest, err := context.MemLoadAddress(destOffset)
 	if err != nil {
 		context.FailExecution(err)
 		return 1
@@ -709,7 +709,7 @@ func (context *VMHooksImpl) extractIndirectContractCallArguments(
 	argumentsLengthOffset executor.MemPtr,
 	dataOffset executor.MemPtr,
 ) (*indirectContractCallArguments, error) {
-	dest, err := context.MemLoad(destOffset, vmhost.AddressLen)
+	dest, err := context.MemLoadAddress(destOffset)
 	if err != nil {
 		return nil, err
 	}
@@ -726,6 +726,10 @@ func (context *VMHooksImpl) extractIndirectContractCallArguments(
 
 	function, err := context.MemLoad(functionOffset, functionLength)
 	if err != nil {
+		return nil, err
+	}
+	err = context.ConsumeCopyGas(function)
+	if err != nil && host.Runtime().UseGasBoundedShouldFailExecution() {
 		return nil, err
 	}
 
@@ -892,6 +896,15 @@ func TransferValueExecuteWithTypedArgs(
 	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
 		FailExecution(host, err)
 		return 1
+	}
+
+	if runtime.FixRawHooksCopyGasLimits() && len(data) > 0 {
+		persistGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, uint64(len(data)))
+		err = metering.UseGasBounded(persistGas)
+		if err != nil && runtime.UseGasBoundedShouldFailExecution() {
+			FailExecution(host, err)
+			return 1
+		}
 	}
 
 	err = output.Transfer(dest, sender, uint64(gasLimit), 0, value, nil, []byte(data), vm.DirectCall)
@@ -1358,7 +1371,7 @@ func (context *VMHooksImpl) CreateAsyncCallWithHost(host vmhost.VMHost,
 	extraGasForCallback int64,
 ) int32 {
 
-	calledSCAddress, err := context.MemLoad(destOffset, vmhost.AddressLen)
+	calledSCAddress, err := context.MemLoadAddress(destOffset)
 	if err != nil {
 		FailExecution(host, err)
 		return 1
@@ -1424,11 +1437,17 @@ func CreateAsyncCallWithTypedArgs(host vmhost.VMHost,
 	}
 
 	if runtime.FixRawHooksCopyGasLimits() {
-		totalCopyLen := math.AddUint64(uint64(len(data)), uint64(len(successFunc)))
-		totalCopyLen = math.AddUint64(totalCopyLen, uint64(len(errorFunc)))
-		copyGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, totalCopyLen)
+		hasCallback := len(successFunc) > 0 || len(errorFunc) > 0
+		var dataGas uint64
+		if hasCallback {
+			dataGas = math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(len(data)))
+		} else {
+			dataGas = math.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, uint64(len(data)))
+		}
+		callbackNamesLen := math.AddUint64(uint64(len(successFunc)), uint64(len(errorFunc)))
+		copyGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, callbackNamesLen)
 		closureGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, uint64(len(callbackClosure)))
-		extraGas := math.AddUint64(copyGas, closureGas)
+		extraGas := math.AddUint64(math.AddUint64(dataGas, copyGas), closureGas)
 		err = metering.UseGasBounded(extraGas)
 		if err != nil && runtime.UseGasBoundedShouldFailExecution() {
 			FailExecution(host, err)
@@ -1578,7 +1597,7 @@ func (context *VMHooksImpl) UpgradeContract(
 		return
 	}
 
-	calledSCAddress, err := context.MemLoad(destOffset, vmhost.AddressLen)
+	calledSCAddress, err := context.MemLoadAddress(destOffset)
 	if err != nil {
 		context.FailExecution(err)
 		return
@@ -1625,7 +1644,7 @@ func (context *VMHooksImpl) UpgradeFromSourceContract(
 		return
 	}
 
-	sourceContractAddress, err := context.MemLoad(sourceContractAddressOffset, vmhost.AddressLen)
+	sourceContractAddress, err := context.MemLoadAddress(sourceContractAddressOffset)
 	if err != nil {
 		FailExecution(host, err)
 		return
@@ -1648,7 +1667,7 @@ func (context *VMHooksImpl) UpgradeFromSourceContract(
 		return
 	}
 
-	calledSCAddress, err := context.MemLoad(destOffset, vmhost.AddressLen)
+	calledSCAddress, err := context.MemLoadAddress(destOffset)
 	if err != nil {
 		FailExecution(host, err)
 		return
@@ -1765,7 +1784,7 @@ func (context *VMHooksImpl) DeleteContract(
 		return
 	}
 
-	calledSCAddress, err := context.MemLoad(destOffset, vmhost.AddressLen)
+	calledSCAddress, err := context.MemLoadAddress(destOffset)
 	if err != nil {
 		FailExecution(host, err)
 		return
@@ -1838,7 +1857,7 @@ func (context *VMHooksImpl) AsyncCall(
 		return
 	}
 
-	calledSCAddress, err := context.MemLoad(destOffset, vmhost.AddressLen)
+	calledSCAddress, err := context.MemLoadAddress(destOffset)
 	if err != nil {
 		context.FailExecution(err)
 		return
@@ -2096,7 +2115,7 @@ func (context *VMHooksImpl) StorageLoadFromAddressWithHost(
 		return -1
 	}
 
-	address, err := context.MemLoad(addressOffset, vmhost.AddressLen)
+	address, err := context.MemLoadAddress(addressOffset)
 	if err != nil {
 		FailExecution(host, err)
 		return -1
@@ -2494,7 +2513,7 @@ func (context *VMHooksImpl) GetCurrentESDTNFTNonce(
 	metering := context.GetMeteringContext()
 	storage := context.GetStorageContext()
 
-	destination, err := context.MemLoad(addressOffset, vmhost.AddressLen)
+	destination, err := context.MemLoadAddress(addressOffset)
 	if err != nil {
 		context.FailExecution(err)
 		return 0
@@ -3529,7 +3548,7 @@ func (context *VMHooksImpl) DeployFromSourceContract(
 		return 1
 	}
 
-	sourceContractAddress, err := context.MemLoad(sourceContractAddressOffset, vmhost.AddressLen)
+	sourceContractAddress, err := context.MemLoadAddress(sourceContractAddressOffset)
 	if err != nil {
 		FailExecution(host, err)
 		return 1

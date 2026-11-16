@@ -26,7 +26,7 @@ func (host *vmHost) doRunSmartContractCreate(input *vmcommon.ContractCreateInput
 		}
 	}()
 
-	_, blockchain, metering, output, runtime, _, storage := host.GetContexts()
+	_, blockchain, metering, output, runtime, async, storage := host.GetContexts()
 
 	var vmOutput *vmcommon.VMOutput
 	defer func() {
@@ -49,6 +49,17 @@ func (host *vmHost) doRunSmartContractCreate(input *vmcommon.ContractCreateInput
 	runtime.SetVMInput(contractCallInput)
 	runtime.SetCodeAddress(address)
 	metering.InitStateFromContractCallInput(&input.VMInput)
+	if runtime.FixRawHooksCopyGasLimits() {
+		asyncInitInput := *contractCallInput
+		if len(asyncInitInput.CurrentTxHash) == 0 {
+			asyncInitInput.CurrentTxHash = bytes.Clone(address)
+		}
+		err = async.InitStateFromInput(&asyncInitInput)
+		if err != nil {
+			vmOutput = output.CreateVMOutputInCaseOfError(err)
+			return vmOutput
+		}
+	}
 
 	output.AddTxValueToAccount(address, input.CallValue)
 	storage.SetAddress(runtime.GetContextAddress())
@@ -123,7 +134,7 @@ func (host *vmHost) doRunSmartContractUpgrade(input *vmcommon.ContractCallInput)
 		}
 	}()
 
-	_, _, metering, output, runtime, _, storage := host.GetContexts()
+	_, _, metering, output, runtime, async, storage := host.GetContexts()
 
 	var vmOutput *vmcommon.VMOutput
 	defer func() {
@@ -141,6 +152,13 @@ func (host *vmHost) doRunSmartContractUpgrade(input *vmcommon.ContractCallInput)
 
 	runtime.InitStateFromContractCallInput(input)
 	metering.InitStateFromContractCallInput(&input.VMInput)
+	if runtime.FixRawHooksCopyGasLimits() {
+		err = async.InitStateFromInput(input)
+		if err != nil {
+			vmOutput = output.CreateVMOutputInCaseOfError(err)
+			return vmOutput
+		}
+	}
 	output.AddTxValueToAccount(input.RecipientAddr, input.CallValue)
 	storage.SetAddress(runtime.GetContextAddress())
 
@@ -335,7 +353,9 @@ func (host *vmHost) ExecuteOnDestContext(input *vmcommon.ContractCallInput) (vmO
 			contexts.MergeVMOutputs(builtinVMOutput, childOutput)
 			vmOutput = builtinVMOutput
 		}
-		host.addNewBackTransfersFromVMOutput(vmOutput, scExecutionInput.CallerAddr, scExecutionInput.RecipientAddr)
+		if scExecutionInput.CallType != vm.AsynchronousCallBack || !host.Runtime().FixRawHooksCopyGasLimits() {
+			host.addNewBackTransfersFromVMOutput(vmOutput, scExecutionInput.CallerAddr, scExecutionInput.RecipientAddr)
+		}
 	}
 
 	if err != nil {
@@ -711,6 +731,15 @@ func (host *vmHost) IsBuiltinFunctionName(functionName string) bool {
 
 // IsBuiltinFunctionCall returns true if the given data contains a call to a protocol builtin function
 func (host *vmHost) IsBuiltinFunctionCall(data []byte) bool {
+	if host.Runtime() != nil && host.Runtime().FixRawHooksCopyGasLimits() {
+		rawName := string(data)
+		if sepIdx := bytes.IndexByte(data, '@'); sepIdx >= 0 {
+			rawName = string(data[:sepIdx])
+		}
+		if _, err := host.builtInFuncContainer.Get(rawName); err == nil {
+			return true
+		}
+	}
 	functionName, _, _ := host.callArgsParser.ParseData(string(data))
 	return host.IsBuiltinFunctionName(functionName)
 }

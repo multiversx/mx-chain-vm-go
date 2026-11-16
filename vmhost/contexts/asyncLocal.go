@@ -2,6 +2,7 @@ package contexts
 
 import (
 	"bytes"
+	"errors"
 	"math/big"
 
 	"github.com/multiversx/mx-chain-core-go/data/vm"
@@ -125,8 +126,25 @@ func (context *asyncContext) executeSyncCallback(
 ) (*vmcommon.VMOutput, bool, error) {
 	callbackInput, err := context.createCallbackInput(asyncCall, destinationVMOutput, gasAccumulated, destinationErr)
 	if err != nil {
-		logAsync.Trace("executeSyncCallback", "error", err)
-		return nil, true, err
+		if context.host.Runtime().FixRawHooksCopyGasLimits() && errors.Is(err, vmhost.ErrNotEnoughGas) {
+			asyncCall.Reject()
+			oogOutput := &vmcommon.VMOutput{
+				ReturnCode:    vmcommon.OutOfGas,
+				ReturnMessage: err.Error(),
+				GasRemaining:  0,
+			}
+			if !asyncCall.HasCallback() {
+				context.host.Metering().RestoreGas(asyncCall.GasLocked)
+				return oogOutput, true, nil
+			}
+			callbackInput, err = context.createCallbackInput(asyncCall, oogOutput, gasAccumulated, err)
+			if err != nil {
+				return oogOutput, true, nil
+			}
+		} else {
+			logAsync.Trace("executeSyncCallback", "error", err)
+			return nil, true, err
+		}
 	}
 
 	logAsync.Trace("executeSyncCallback",

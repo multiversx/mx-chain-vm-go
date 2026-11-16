@@ -74,6 +74,11 @@ func (context *blockchainContext) GetBalance(address []byte) []byte {
 // GetBalanceBigInt returns the balance of the account at the given address as a big.Int.
 // If there is no account at that address, 0 will be returned.
 func (context *blockchainContext) GetBalanceBigInt(address []byte) *big.Int {
+	if !check.IfNil(context.host) && context.host.Runtime() != nil && context.host.Runtime().FixRawHooksCopyGasLimits() {
+		if len(context.host.Runtime().GetContextAddress()) == vmhost.AddressLen && len(address) != vmhost.AddressLen {
+			return big.NewInt(0)
+		}
+	}
 	outputAccount, isNew := context.host.Output().GetOutputAccount(address)
 	if !isNew {
 		isBarnardActive := context.host.EnableEpochsHandler().IsFlagEnabled(vmhost.FixGetBalanceFlag)
