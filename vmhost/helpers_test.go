@@ -102,12 +102,29 @@ func TestWrappableError_LinearAppendAndMaxCap(t *testing.T) {
 	require.Contains(t, p.Error(), "leaf")
 	require.NotContains(t, p.Error(), "mutated-child")
 
-	// Typed-nil *wrappableError must never panic across WrapError, WrapWithError, Error, Is, or getters
+	// Typed-nil *wrappableError must never panic and must return untyped nil on nil wraps
 	var typedNil *wrappableError
 	require.Nil(t, WrapError(typedNil))
+	require.Nil(t, typedNil.WrapWithError(nil))
+	require.Nil(t, typedNil.WrapWithError(typedNil))
+	require.Nil(t, typedNil.Unwrap())
+	require.Nil(t, typedNil.GetBaseError())
+	require.Nil(t, typedNil.GetLastError())
+	allErrs, allInfo := typedNil.GetAllErrorsAndOtherInfo()
+	require.Nil(t, allErrs)
+	require.Nil(t, allInfo)
 	require.Equal(t, "", typedNil.Error())
 	require.False(t, typedNil.Is(errors.New("ok")))
 	require.Nil(t, typedNil.GetAllErrors())
+
+	fromTypedNil := typedNil.WrapWithError(errors.New("wrapped"))
+	require.Contains(t, fromTypedNil.Error(), "helpers_test.go:")
+	require.Len(t, fromTypedNil.GetAllErrors(), 1)
+	fromTypedNilFlat := typedNil.WrapWithError(WrapError(errors.New("a")).WrapWithError(errors.New("b")))
+	require.Len(t, fromTypedNilFlat.GetAllErrors(), 2)
+	require.Contains(t, typedNil.WrapWithMessage("msg").Error(), "msg")
+	require.Contains(t, typedNil.WrapWithStackTrace().Error(), "helpers_test.go:")
+
 	safeWrapped := WrapError(errors.New("ok")).WrapWithError(typedNil)
 	require.Len(t, safeWrapped.GetAllErrors(), 1)
 	require.Contains(t, safeWrapped.Error(), "ok")

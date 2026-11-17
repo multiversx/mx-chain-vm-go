@@ -117,14 +117,12 @@ func (werr *wrappableError) GetAllErrorsAndOtherInfo() ([]error, []string) {
 
 const maxWrappedErrors = 256
 
-func (werr *wrappableError) wrapWithErrorWithSkipLevels(err error, skipStackLevels int, otherInfo ...string) *wrappableError {
+func (werr *wrappableError) wrapWithErrorWithSkipLevels(err error, skipStackLevels int, otherInfo ...string) WrappableError {
 	if werr == nil {
 		if err == nil || isTypedNilWrappableError(err) {
 			return nil
 		}
-		return &wrappableError{
-			errsWithLocation: []errorWithLocation{createErrorWithLocation(err, skipStackLevels+1, otherInfo...)},
-		}
+		werr = &wrappableError{}
 	}
 	if err == nil || isTypedNilWrappableError(err) {
 		newErrs := make([]errorWithLocation, len(werr.errsWithLocation))
