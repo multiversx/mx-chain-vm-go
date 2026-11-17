@@ -1258,6 +1258,17 @@ func TestVerifier_MalformedOutputTransferData(t *testing.T) {
 
 	err := v.Verify(input, output)
 	require.ErrorIs(t, err, verifier.ErrMalformedOutputTransferData)
+
+	// Under FixRawHooksCopyGasLimits, non-parseable data or bare built-in names are treated as non-ESDT data
+	inputFix := createBaseInput()
+	inputFix.FixRawHooksCopyGasLimits = true
+	require.NoError(t, v.Verify(inputFix, output))
+
+	accBare := createValidAccount(createValidAddress(96))
+	accBare.OutputTransfers = []vmcommon.OutputTransfer{
+		{Data: []byte("ESDTTransfer")},
+	}
+	require.NoError(t, v.Verify(inputFix, createBaseVMOutput(accBare)))
 }
 
 func TestVerifier_EGLDInMultiTransferIgnored(t *testing.T) {
@@ -2414,4 +2425,3 @@ func BenchmarkOutputVerifier_Verify_MultiAccount(b *testing.B) {
 		_ = v.Verify(input, output)
 	}
 }
-

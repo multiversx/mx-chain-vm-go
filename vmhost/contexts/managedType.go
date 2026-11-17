@@ -175,7 +175,7 @@ func (context *managedTypesContext) PopBackTransferIfAsyncCallBack(vmInput *vmco
 
 	prevState := context.managedTypesStack[managedTypesStackLen-1]
 	context.managedTypesValues.backTransfers = cloneBackTransfers(prevState.backTransfers)
-	if context.host.Runtime() != nil && context.host.Runtime().FixRawHooksCopyGasLimits() {
+	if isFixRawHooksCopyGasLimitsEnabled(context.host) {
 		context.managedTypesStack[managedTypesStackLen-1].backTransfers = backTransfers{
 			ESDTTransfers: make([]*vmcommon.ESDTTransfer, 0),
 			CallValue:     big.NewInt(0),

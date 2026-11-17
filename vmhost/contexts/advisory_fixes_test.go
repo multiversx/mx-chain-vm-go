@@ -129,6 +129,24 @@ func TestStorageContext_ExtraKeyGasOnCachedAccess(t *testing.T) {
 			if flagEnabled {
 				require.Equal(t, expectedExtraKeyGas, setCachedGas)
 				require.Equal(t, expectedExtraKeyGas, getCachedGas)
+
+				// GetStorageFromAddress on cached key also charges extraBytes before returning
+				gasBeforeFromAddr := mockMetering.GasLeft()
+				_, _, usedCacheFromAddr, errFromAddr := storageCtx.GetStorageFromAddress(addr, bigKey)
+				require.NoError(t, errFromAddr)
+				require.True(t, usedCacheFromAddr)
+				require.Equal(t, expectedExtraKeyGas, gasBeforeFromAddr-mockMetering.GasLeft())
+
+				// Insufficient gas fails OOG before trie lookup on GetStorageFromAddress
+				mockMetering.GasLeftMock = expectedExtraKeyGas - 1
+				trieCalled := false
+				bcHook.GetStorageDataCalled = func(_, _ []byte) ([]byte, uint32, error) {
+					trieCalled = true
+					return nil, 0, nil
+				}
+				_, _, _, errOOG := storageCtx.GetStorageFromAddress(addr, bytes.Repeat([]byte{0xCD}, vmhost.AddressLen+68))
+				require.ErrorIs(t, errOOG, vmhost.ErrNotEnoughGas)
+				require.False(t, trieCalled)
 			} else {
 				require.Equal(t, uint64(0), setCachedGas)
 				require.Equal(t, uint64(0), getCachedGas)
@@ -350,4 +368,99 @@ func TestManagedTypesContext_PopBackTransferIfAsyncCallBack_MoveSemantics(t *tes
 			}
 		})
 	}
+}
+
+func TestOutputContext_PushState_OutOfGasFailsExecution(t *testing.T) {
+	t.Parallel()
+
+	const dataCopyCost = uint64(2)
+	metering := &contextmock.MeteringContextMock{
+		GasCost: &config.GasCost{
+			BaseOperationCost: config.BaseOperationCost{DataCopyPerByte: dataCopyCost},
+		},
+		GasLeftMock: 10,
+	}
+	var failErr error
+	var rt vmhost.RuntimeContext = &contextmock.RuntimeContextMock{
+		VMInput:                      &vmcommon.ContractCallInput{},
+		FixRawHooksCopyGasLimitsFunc: func() bool { return true },
+	}
+	runtimeWrapper := contextmock.NewRuntimeContextWrapper(&rt)
+	runtimeWrapper.FailExecutionFunc = func(err error) {
+		failErr = err
+	}
+
+	host := &contextmock.VMHostMock{
+		RuntimeContext:  runtimeWrapper,
+		MeteringContext: metering,
+	}
+	out, err := NewOutputContext(host)
+	require.NoError(t, err)
+
+	for i := 0; i < maxFreeHeadersOnPushState+10; i++ {
+		out.Finish([]byte{1})
+	}
+
+	errPush := out.PushStateChecked()
+	require.ErrorIs(t, errPush, vmhost.ErrNotEnoughGas)
+	require.Equal(t, uint64(10), metering.GasLeft())
+	require.Equal(t, 0, len(out.stateStack))
+	require.Nil(t, failErr)
+
+	out.PushState()
+	require.ErrorIs(t, failErr, vmhost.ErrNotEnoughGas)
+	require.Equal(t, uint64(10), metering.GasLeft())
+	require.Equal(t, 0, len(out.stateStack))
+}
+
+func TestOutputContext_Transfer_ReadOnlyRejectsAsyncEmptyTransfer(t *testing.T) {
+	t.Parallel()
+
+	sender := bytes.Repeat([]byte{0x01}, vmhost.AddressLen)
+	dest := bytes.Repeat([]byte{0x02}, vmhost.AddressLen)
+
+	mockWorld := worldmock.NewMockWorld()
+	mockWorld.AcctMap.PutAccount(&worldmock.Account{
+		Address: sender,
+		Balance: big.NewInt(100),
+	})
+	mockWorld.AcctMap.PutAccount(&worldmock.Account{
+		Address: dest,
+		Balance: big.NewInt(0),
+	})
+
+	rt := &contextmock.RuntimeContextMock{
+		ReadOnlyFlag:                       true,
+		FixCorrectSmallIntAndGasLimitsFunc: func() bool { return true },
+		FixRawHooksCopyGasLimitsFunc:       func() bool { return true },
+		VMInput:                            &vmcommon.ContractCallInput{},
+	}
+	host := &contextmock.VMHostMock{
+		RuntimeContext:           rt,
+		EnableEpochsHandlerField: &worldmock.EnableEpochsHandlerStub{},
+	}
+	out, err := NewOutputContext(host)
+	require.NoError(t, err)
+	host.OutputContext = out
+	bc, err := NewBlockchainContext(host, mockWorld)
+	require.NoError(t, err)
+	host.BlockchainContext = bc
+
+	// Direct 0/0/empty call still allowed as no-op under ReadOnly
+	err = out.Transfer(dest, sender, 0, 0, big.NewInt(0), nil, nil, vm.DirectCall)
+	require.NoError(t, err)
+
+	// Non-zero gasLocked under ReadOnly must be rejected even with 0/0/empty
+	err = out.Transfer(dest, sender, 0, 1, big.NewInt(0), nil, nil, vm.DirectCall)
+	require.ErrorIs(t, err, vmhost.ErrInvalidCallOnReadOnlyMode)
+
+	// AsynchronousCall and AsynchronousCallBack or non-empty asyncData under ReadOnly must be rejected as ErrInvalidCallOnReadOnlyMode
+	err = out.Transfer(dest, sender, 0, 0, big.NewInt(0), nil, nil, vm.AsynchronousCall)
+	require.ErrorIs(t, err, vmhost.ErrInvalidCallOnReadOnlyMode)
+	err = out.Transfer(dest, sender, 0, 0, big.NewInt(0), []byte("async"), nil, vm.DirectCall)
+	require.ErrorIs(t, err, vmhost.ErrInvalidCallOnReadOnlyMode)
+	err = out.Transfer(dest, sender, 0, 0, big.NewInt(0), []byte("cb"), nil, vm.AsynchronousCallBack)
+	require.ErrorIs(t, err, vmhost.ErrInvalidCallOnReadOnlyMode)
+	destOut, exists := out.outputState.OutputAccounts[string(dest)]
+	require.True(t, !exists || len(destOut.OutputTransfers) == 0)
 }

@@ -718,6 +718,7 @@ func (host *vmHost) createVerificationInputForCall(input *vmcommon.ContractCallI
 	if len(input.CallerAddr) != verifier.AddressLen || len(input.RecipientAddr) != verifier.AddressLen {
 		vInput.AllowCustomAddressLength = true
 	}
+	vInput.FixRawHooksCopyGasLimits = host.Runtime().FixRawHooksCopyGasLimits()
 	return vInput
 }
 
@@ -726,5 +727,6 @@ func (host *vmHost) createVerificationInputForCreate(input *vmcommon.ContractCre
 	if len(input.CallerAddr) != verifier.AddressLen {
 		vInput.AllowCustomAddressLength = true
 	}
+	vInput.FixRawHooksCopyGasLimits = host.Runtime().FixRawHooksCopyGasLimits()
 	return vInput
 }

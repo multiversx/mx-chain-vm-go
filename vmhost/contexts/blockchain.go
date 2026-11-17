@@ -74,7 +74,7 @@ func (context *blockchainContext) GetBalance(address []byte) []byte {
 // GetBalanceBigInt returns the balance of the account at the given address as a big.Int.
 // If there is no account at that address, 0 will be returned.
 func (context *blockchainContext) GetBalanceBigInt(address []byte) *big.Int {
-	if !check.IfNil(context.host) && context.host.Runtime() != nil && context.host.Runtime().FixRawHooksCopyGasLimits() {
+	if isFixRawHooksCopyGasLimitsEnabled(context.host) {
 		if len(context.host.Runtime().GetContextAddress()) == vmhost.AddressLen && len(address) != vmhost.AddressLen {
 			return big.NewInt(0)
 		}
@@ -148,7 +148,7 @@ func (context *blockchainContext) GetESDTToken(address []byte, tokenID []byte, n
 	if token.TokenMetaData == nil {
 		token.TokenMetaData = &esdt.MetaData{}
 	}
-	if !check.IfNil(context.host) && context.host.Runtime() != nil && context.host.Runtime().FixRawHooksCopyGasLimits() {
+	if isFixRawHooksCopyGasLimitsEnabled(context.host) {
 		metaBytesLen := computeESDTMetadataBytesLen(token.TokenMetaData)
 		if metaBytesLen > 0 && context.host.Metering() != nil {
 			metering := context.host.Metering()

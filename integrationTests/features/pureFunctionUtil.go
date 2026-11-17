@@ -46,7 +46,11 @@ func newPureFunctionExecutor() (*pureFunctionExecutor, error) {
 
 	blockGasLimit := uint64(10000000)
 	gasSchedule := config.MakeGasMapForTests()
-	esdtTransferParser, _ := parsers.NewESDTTransferParser(worldmock.WorldMarshalizer)
+	enableEpochsHandler := worldmock.EnableEpochsHandlerStubNoFlags()
+	esdtTransferParser, err := parsers.NewESDTTransferParserWithEnableEpochs(worldmock.WorldMarshalizer, enableEpochsHandler)
+	if err != nil {
+		return nil, err
+	}
 	vm, err := hostCore.NewVMHost(
 		world,
 		&vmhost.VMHostParameters{
@@ -58,7 +62,7 @@ func newPureFunctionExecutor() (*pureFunctionExecutor, error) {
 			ProtectedKeyPrefix:        []byte("E" + "L" + "R" + "O" + "N" + "D"),
 			ESDTTransferParser:        esdtTransferParser,
 			EpochNotifier:             &mock.EpochNotifierStub{},
-			EnableEpochsHandler:       worldmock.EnableEpochsHandlerStubNoFlags(),
+			EnableEpochsHandler:       enableEpochsHandler,
 			WasmerSIGSEGVPassthrough:  false,
 			Hasher:                    defaultHasher,
 			MapOpcodeAddressIsAllowed: map[string]map[string]struct{}{},

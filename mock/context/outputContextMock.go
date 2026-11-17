@@ -64,6 +64,11 @@ func (o *OutputContextMock) NewVMOutputAccountFromMockAccount(account *worldmock
 func (o *OutputContextMock) PushState() {
 }
 
+// PushStateChecked mocked method
+func (o *OutputContextMock) PushStateChecked() error {
+	return nil
+}
+
 // PopSetActiveState mocked method
 func (o *OutputContextMock) PopSetActiveState() {
 }

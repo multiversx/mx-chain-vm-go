@@ -169,24 +169,46 @@ func TestExecution_DeployWASM_WrongMethods(t *testing.T) {
 		})
 }
 
+func enableEpochsForRawHooksToggle(fixEnabled bool) vmcommon.EnableEpochsHandler {
+	base := worldmock.EnableEpochsHandlerStubAllFlags()
+	if fixEnabled {
+		return base
+	}
+	return &worldmock.EnableEpochsHandlerStub{
+		IsFlagEnabledCalled: func(flag core.EnableEpochFlag) bool {
+			if flag == vmhost.FixRawHooksCopyGasLimitsFlag {
+				return false
+			}
+			return base.IsFlagEnabled(flag)
+		},
+	}
+}
+
 func TestExecution_DeployWASM_Successful(t *testing.T) {
-	input := test.CreateTestContractCreateInputBuilder().
-		WithGasProvided(1000).
-		WithContractCode(test.GetTestSCCode("init-correct", "../../")).
-		WithCallValue(88).
-		WithArguments([]byte{0}).
-		Build()
-	test.BuildInstanceCreatorTest(t).
-		WithInput(input).
-		WithAddress(newAddress).
-		AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
-			verify.Ok().
-				ReturnData([]byte("init successful")).
-				GasRemaining(409).
-				Nonce([]byte("caller"), 24).
-				Code(newAddress, input.ContractCode).
-				BalanceDelta(newAddress, 88)
-		})
+	for _, fixEnabled := range []bool{false, true} {
+		expectedGasRemaining := uint64(410)
+		if fixEnabled {
+			expectedGasRemaining = 409
+		}
+		input := test.CreateTestContractCreateInputBuilder().
+			WithGasProvided(1000).
+			WithContractCode(test.GetTestSCCode("init-correct", "../../")).
+			WithCallValue(88).
+			WithArguments([]byte{0}).
+			Build()
+		test.BuildInstanceCreatorTest(t).
+			WithEnableEpochsHandler(enableEpochsForRawHooksToggle(fixEnabled)).
+			WithInput(input).
+			WithAddress(newAddress).
+			AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+				verify.Ok().
+					ReturnData([]byte("init successful")).
+					GasRemaining(expectedGasRemaining).
+					Nonce([]byte("caller"), 24).
+					Code(newAddress, input.ContractCode).
+					BalanceDelta(newAddress, 88)
+			})
+	}
 }
 
 func TestExecution_DeployWASM_Popcnt(t *testing.T) {
@@ -445,52 +467,58 @@ func TestExecution_Deploy_DisallowFloatingPoint(t *testing.T) {
 }
 
 func TestExecution_DeployWASM_GasValidation(t *testing.T) {
-	var gasProvided uint64
-	gasUsedByDeployment := uint64(591)
+	for _, fixEnabled := range []bool{false, true} {
+		var gasProvided uint64
+		gasUsedByDeployment := uint64(590)
+		if fixEnabled {
+			gasUsedByDeployment = 591
+		}
 
-	inputBuilder := test.CreateTestContractCreateInputBuilder().
-		WithContractCode(test.GetTestSCCode("init-correct", "../../")).
-		WithCallValue(88).
-		WithArguments([]byte{0})
+		inputBuilder := test.CreateTestContractCreateInputBuilder().
+			WithContractCode(test.GetTestSCCode("init-correct", "../../")).
+			WithCallValue(88).
+			WithArguments([]byte{0})
 
-	testCase := test.BuildInstanceCreatorTest(t).
-		WithAddress(newAddress)
+		testCase := test.BuildInstanceCreatorTest(t).
+			WithEnableEpochsHandler(enableEpochsForRawHooksToggle(fixEnabled)).
+			WithAddress(newAddress)
 
-	gasProvided = math.MaxUint64
-	inputBuilder.WithGasProvided(gasProvided)
-	testCase.WithInput(inputBuilder.Build())
-	_, _, err := testCase.RunTest(true)
-	require.ErrorIs(t, err, vmhost.ErrInvalidGasProvided)
+		gasProvided = math.MaxUint64
+		inputBuilder.WithGasProvided(gasProvided)
+		testCase.WithInput(inputBuilder.Build())
+		_, _, err := testCase.RunTest(true)
+		require.ErrorIs(t, err, vmhost.ErrInvalidGasProvided)
 
-	gasProvided = math.MaxInt64 + 1
-	inputBuilder.WithGasProvided(gasProvided)
-	testCase.WithInput(inputBuilder.Build())
-	_, _, err = testCase.RunTest(true)
-	require.ErrorIs(t, err, vmhost.ErrInvalidGasProvided)
+		gasProvided = math.MaxInt64 + 1
+		inputBuilder.WithGasProvided(gasProvided)
+		testCase.WithInput(inputBuilder.Build())
+		_, _, err = testCase.RunTest(true)
+		require.ErrorIs(t, err, vmhost.ErrInvalidGasProvided)
 
-	gasProvided = math.MaxInt64
-	input := inputBuilder.WithGasProvided(gasProvided).Build()
-	testCase.WithInput(input)
-	testCase.AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
-		verify.Ok().
-			ReturnData([]byte("init successful")).
-			GasRemaining(gasProvided-gasUsedByDeployment).
-			Nonce([]byte("caller"), 24).
-			Code(newAddress, input.ContractCode).
-			BalanceDelta(newAddress, 88)
-	})
+		gasProvided = math.MaxInt64
+		input := inputBuilder.WithGasProvided(gasProvided).Build()
+		testCase.WithInput(input)
+		testCase.AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+			verify.Ok().
+				ReturnData([]byte("init successful")).
+				GasRemaining(gasProvided-gasUsedByDeployment).
+				Nonce([]byte("caller"), 24).
+				Code(newAddress, input.ContractCode).
+				BalanceDelta(newAddress, 88)
+		})
 
-	gasProvided = uint64(1000)
-	input = inputBuilder.WithGasProvided(gasProvided).Build()
-	testCase.WithInput(input)
-	testCase.AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
-		verify.Ok().
-			ReturnData([]byte("init successful")).
-			GasRemaining(gasProvided-gasUsedByDeployment).
-			Nonce([]byte("caller"), 24).
-			Code(newAddress, input.ContractCode).
-			BalanceDelta(newAddress, 88)
-	})
+		gasProvided = uint64(1000)
+		input = inputBuilder.WithGasProvided(gasProvided).Build()
+		testCase.WithInput(input)
+		testCase.AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+			verify.Ok().
+				ReturnData([]byte("init successful")).
+				GasRemaining(gasProvided-gasUsedByDeployment).
+				Nonce([]byte("caller"), 24).
+				Code(newAddress, input.ContractCode).
+				BalanceDelta(newAddress, 88)
+		})
+	}
 }
 
 func TestExecution_SingleContract_GasValidation(t *testing.T) {
@@ -2786,47 +2814,55 @@ func TestExecution_AsyncCall_GasLimitConsumed_NoGasLeftForAsyncSave(t *testing.T
 	parentCode := test.GetTestSCCode("async-call-parent", "../../")
 	childCode := test.GetTestSCCode("async-call-child", "../../")
 
-	test.BuildInstanceCallTest(t).
-		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(parentCode).
-				WithBalance(1000),
-			test.CreateInstanceContract(test.ChildAddress).
-				WithCode(childCode).
-				WithBalance(1000),
-		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
-			WithFunction(parentPerformAsyncCall).
-			WithGasProvided(103963).
-			WithArguments([]byte{0}).
-			Build()).
-		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
-			stubBlockchainHook.GetUserAccountCalled = func(scAddress []byte) (vmcommon.UserAccountHandler, error) {
-				if bytes.Equal(scAddress, test.ParentAddress) {
-					return &contextmock.StubAccount{
-						Address: test.ParentAddress,
-						Balance: big.NewInt(1000),
-					}, nil
+	for _, fixEnabled := range []bool{false, true} {
+		gasProvided := uint64(103945)
+		if fixEnabled {
+			gasProvided = 103963
+		}
+
+		test.BuildInstanceCallTest(t).
+			WithEnableEpochsHandler(enableEpochsForRawHooksToggle(fixEnabled)).
+			WithContracts(
+				test.CreateInstanceContract(test.ParentAddress).
+					WithCode(parentCode).
+					WithBalance(1000),
+				test.CreateInstanceContract(test.ChildAddress).
+					WithCode(childCode).
+					WithBalance(1000),
+			).
+			WithInput(test.CreateTestContractCallInputBuilder().
+				WithRecipientAddr(test.ParentAddress).
+				WithFunction(parentPerformAsyncCall).
+				WithGasProvided(gasProvided).
+				WithArguments([]byte{0}).
+				Build()).
+			WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+				stubBlockchainHook.GetUserAccountCalled = func(scAddress []byte) (vmcommon.UserAccountHandler, error) {
+					if bytes.Equal(scAddress, test.ParentAddress) {
+						return &contextmock.StubAccount{
+							Address: test.ParentAddress,
+							Balance: big.NewInt(1000),
+						}, nil
+					}
+					return nil, test.ErrAccountNotFound
 				}
-				return nil, test.ErrAccountNotFound
-			}
-			stubBlockchainHook.GetCodeCalled = func(account vmcommon.UserAccountHandler) []byte {
-				if bytes.Equal(test.ParentAddress, account.AddressBytes()) {
-					return parentCode
+				stubBlockchainHook.GetCodeCalled = func(account vmcommon.UserAccountHandler) []byte {
+					if bytes.Equal(test.ParentAddress, account.AddressBytes()) {
+						return parentCode
+					}
+					return nil
 				}
-				return nil
-			}
-			stubBlockchainHook.GetShardOfAddressCalled = func(address []byte) uint32 {
-				if bytes.Equal(address, test.ParentAddress) {
-					return 0
+				stubBlockchainHook.GetShardOfAddressCalled = func(address []byte) uint32 {
+					if bytes.Equal(address, test.ParentAddress) {
+						return 0
+					}
+					return 1
 				}
-				return 1
-			}
-		}).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
-			verify.Ok() // no async save is done for legacy
-		})
+			}).
+			AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+				verify.Ok() // no async save is done for legacy
+			})
+	}
 }
 
 func TestExecution_AsyncCall_GasLimitConsumed_Ok(t *testing.T) {

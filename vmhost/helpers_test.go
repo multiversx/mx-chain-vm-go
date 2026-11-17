@@ -93,4 +93,23 @@ func TestWrappableError_LinearAppendAndMaxCap(t *testing.T) {
 	}
 	merged := w1.WrapWithError(w2)
 	require.Len(t, merged.GetAllErrors(), maxWrappedErrors)
+
+	// 3-index slice cap on Unwrap isolates parent from downstream WrapWithMessage calls
+	p := WrapError(errors.New("root")).WrapWithMessage("mid").WrapWithMessage("leaf")
+	unwrapped := p.Unwrap().(WrappableError)
+	_ = unwrapped.WrapWithMessage("mutated-child")
+	require.Len(t, p.GetAllErrors(), 3)
+	require.Contains(t, p.Error(), "leaf")
+	require.NotContains(t, p.Error(), "mutated-child")
+
+	// Typed-nil *wrappableError must never panic across WrapError, WrapWithError, Error, Is, or getters
+	var typedNil *wrappableError
+	require.Nil(t, WrapError(typedNil))
+	require.Equal(t, "", typedNil.Error())
+	require.False(t, typedNil.Is(errors.New("ok")))
+	require.Nil(t, typedNil.GetAllErrors())
+	safeWrapped := WrapError(errors.New("ok")).WrapWithError(typedNil)
+	require.Len(t, safeWrapped.GetAllErrors(), 1)
+	require.Contains(t, safeWrapped.Error(), "ok")
+	require.True(t, errors.Is(safeWrapped, safeWrapped.GetBaseError()))
 }

@@ -49,6 +49,14 @@ func (context *VMHooksImpl) SmallIntGetUnsignedArgument(id int32) int64 {
 		return 1
 	}
 
+	if len(arg) <= 8 {
+		var u uint64
+		for _, b := range arg {
+			u = (u << 8) | uint64(b)
+		}
+		return int64(u)
+	}
+
 	argBigInt := big.NewInt(0).SetBytes(arg)
 	if !argBigInt.IsUint64() {
 		context.FailExecution(vmhost.ErrArgOutOfRange)
@@ -81,6 +89,20 @@ func (context *VMHooksImpl) SmallIntGetSignedArgument(id int32) int64 {
 	if err != nil {
 		context.FailExecution(err)
 		return 1
+	}
+
+	if len(arg) == 0 {
+		return 0
+	}
+	if len(arg) <= 8 {
+		var u uint64
+		if arg[0]&0x80 != 0 {
+			u = ^uint64(0)
+		}
+		for _, b := range arg {
+			u = (u << 8) | uint64(b)
+		}
+		return int64(u)
 	}
 
 	argBigInt := twos.SetBytes(big.NewInt(0), arg)

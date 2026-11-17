@@ -384,6 +384,10 @@ func ManagedBufferSetByteSliceWithTypedArgs(host vmhost.VMHost, mBufferHandle in
 		return 1
 	}
 
+	if dataLength == 0 && host.Runtime().FixRawHooksCopyGasLimits() {
+		return 0
+	}
+
 	start := int(startingPosition)
 	length := int(dataLength)
 

@@ -86,6 +86,7 @@ type VerificationInput struct {
 	IsReadOnly               bool
 	AllowCustomAddressLength bool
 	DisjointDeletedAccounts  bool
+	FixRawHooksCopyGasLimits bool
 }
 
 // TokenKey uniquely identifies a token (fungible or NFT/SFT)
@@ -514,7 +515,7 @@ func (v *vmOutputVerifier) verifyTokenConservation(input *VerificationInput, out
 			continue
 		}
 		for _, outTransfer := range acc.OutputTransfers {
-			extracted, err := v.extractESDTTransfersFromData(outTransfer.Data)
+			extracted, err := v.extractESDTTransfersFromData(outTransfer.Data, input.FixRawHooksCopyGasLimits)
 			if err != nil {
 				return err
 			}
@@ -574,7 +575,7 @@ func hasMatchingTransferValueOnlyLog(logs []*vmcommon.LogEntry, destAddr []byte)
 	return false
 }
 
-func (v *vmOutputVerifier) extractESDTTransfersFromData(data []byte) ([]transferRecord, error) {
+func (v *vmOutputVerifier) extractESDTTransfersFromData(data []byte, skipUnparseable bool) ([]transferRecord, error) {
 	results := make([]transferRecord, 0)
 	if len(data) == 0 {
 		return results, nil
@@ -587,9 +588,18 @@ func (v *vmOutputVerifier) extractESDTTransfersFromData(data []byte) ([]transfer
 		if strData == core.BuiltInFunctionESDTTransfer ||
 			strData == core.BuiltInFunctionESDTNFTTransfer ||
 			strData == core.BuiltInFunctionMultiESDTNFTTransfer {
+			if skipUnparseable {
+				return results, nil
+			}
 			return nil, fmt.Errorf("%w: missing arguments for %s", ErrMalformedOutputTransferData, strData)
 		}
 		return results, nil
+	}
+
+	if skipUnparseable {
+		if _, _, errParse := v.callArgsParser.ParseData(strData); errParse != nil {
+			return results, nil
+		}
 	}
 
 	parts := strings.Split(strData, "@")
@@ -598,6 +608,9 @@ func (v *vmOutputVerifier) extractESDTTransfersFromData(data []byte) ([]transfer
 	switch fn {
 	case core.BuiltInFunctionESDTTransfer:
 		if len(parts) < 3 {
+			if skipUnparseable {
+				return results, nil
+			}
 			return nil, fmt.Errorf("%w: insufficient arguments for ESDTTransfer", ErrMalformedOutputTransferData)
 		}
 		tokenBytes, err := hex.DecodeString(parts[1])
@@ -624,6 +637,9 @@ func (v *vmOutputVerifier) extractESDTTransfersFromData(data []byte) ([]transfer
 
 	case core.BuiltInFunctionESDTNFTTransfer:
 		if len(parts) < 4 {
+			if skipUnparseable {
+				return results, nil
+			}
 			return nil, fmt.Errorf("%w: insufficient arguments for ESDTNFTTransfer", ErrMalformedOutputTransferData)
 		}
 		tokenBytes, err := hex.DecodeString(parts[1])
@@ -658,6 +674,9 @@ func (v *vmOutputVerifier) extractESDTTransfersFromData(data []byte) ([]transfer
 
 	case core.BuiltInFunctionMultiESDTNFTTransfer:
 		if len(parts) < 3 {
+			if skipUnparseable {
+				return results, nil
+			}
 			return nil, fmt.Errorf("%w: insufficient arguments for MultiESDTNFTTransfer", ErrMalformedOutputTransferData)
 		}
 		firstArg, err := hex.DecodeString(parts[1])

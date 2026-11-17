@@ -83,8 +83,7 @@ func (context *VMHooksImpl) MemStore(memPtr executor.MemPtr, data []byte) error 
 	return instance.MemStore(memPtr, data)
 }
 
-// ConsumeCopyGas meters per-byte copy gas under FixRawHooksCopyGasLimitsFlag
-func (context *VMHooksImpl) ConsumeCopyGas(data []byte) error {
+func (context *VMHooksImpl) consumeDataCopyGas(numBytes uint64) error {
 	if check.IfNil(context.host) || context.host.Runtime() == nil {
 		return vmhost.ErrNilInstance
 	}
@@ -93,8 +92,26 @@ func (context *VMHooksImpl) ConsumeCopyGas(data []byte) error {
 	}
 
 	metering := context.GetMeteringContext()
-	gasToUse := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(len(data)))
+	if metering == nil {
+		return vmhost.ErrNilVMHost
+	}
+	gasToUse := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, numBytes)
 	return metering.UseGasBounded(gasToUse)
+}
+
+// ConsumeCopyGas meters per-byte copy gas under FixRawHooksCopyGasLimitsFlag
+func (context *VMHooksImpl) ConsumeCopyGas(data []byte) error {
+	return context.consumeDataCopyGas(uint64(len(data)))
+}
+
+// MemLoadWithCopyGas meters copy gas and loads bytes from WASM linear memory
+func (context *VMHooksImpl) MemLoadWithCopyGas(memPtr executor.MemPtr, length executor.MemLength) ([]byte, error) {
+	if length > 0 {
+		if err := context.consumeDataCopyGas(uint64(length)); err != nil {
+			return nil, err
+		}
+	}
+	return context.MemLoad(memPtr, length)
 }
 
 // MemStoreWithCopyGas meters copy gas and stores data into WASM linear memory

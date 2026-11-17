@@ -237,6 +237,7 @@ type ManagedTypesContext interface {
 // OutputContext defines the functionality needed for interacting with the output context
 type OutputContext interface {
 	StateStack
+	PushStateChecked() error
 	PopMergeActiveState()
 	CensorVMOutput()
 	AddToActiveState(rightOutput *vmcommon.VMOutput)

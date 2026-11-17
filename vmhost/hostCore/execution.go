@@ -26,7 +26,7 @@ func (host *vmHost) doRunSmartContractCreate(input *vmcommon.ContractCreateInput
 		}
 	}()
 
-	_, blockchain, metering, output, runtime, async, storage := host.GetContexts()
+	_, blockchain, metering, output, runtime, _, storage := host.GetContexts()
 
 	var vmOutput *vmcommon.VMOutput
 	defer func() {
@@ -49,16 +49,10 @@ func (host *vmHost) doRunSmartContractCreate(input *vmcommon.ContractCreateInput
 	runtime.SetVMInput(contractCallInput)
 	runtime.SetCodeAddress(address)
 	metering.InitStateFromContractCallInput(&input.VMInput)
-	if runtime.FixRawHooksCopyGasLimits() {
-		asyncInitInput := *contractCallInput
-		if len(asyncInitInput.CurrentTxHash) == 0 {
-			asyncInitInput.CurrentTxHash = bytes.Clone(address)
-		}
-		err = async.InitStateFromInput(&asyncInitInput)
-		if err != nil {
-			vmOutput = output.CreateVMOutputInCaseOfError(err)
-			return vmOutput
-		}
+	err = host.initAsyncStateForDeployment(contractCallInput, address)
+	if err != nil {
+		vmOutput = output.CreateVMOutputInCaseOfError(err)
+		return vmOutput
 	}
 
 	output.AddTxValueToAccount(address, input.CallValue)
@@ -134,7 +128,7 @@ func (host *vmHost) doRunSmartContractUpgrade(input *vmcommon.ContractCallInput)
 		}
 	}()
 
-	_, _, metering, output, runtime, async, storage := host.GetContexts()
+	_, _, metering, output, runtime, _, storage := host.GetContexts()
 
 	var vmOutput *vmcommon.VMOutput
 	defer func() {
@@ -152,12 +146,10 @@ func (host *vmHost) doRunSmartContractUpgrade(input *vmcommon.ContractCallInput)
 
 	runtime.InitStateFromContractCallInput(input)
 	metering.InitStateFromContractCallInput(&input.VMInput)
-	if runtime.FixRawHooksCopyGasLimits() {
-		err = async.InitStateFromInput(input)
-		if err != nil {
-			vmOutput = output.CreateVMOutputInCaseOfError(err)
-			return vmOutput
-		}
+	err = host.initAsyncStateForDeployment(input, input.RecipientAddr)
+	if err != nil {
+		vmOutput = output.CreateVMOutputInCaseOfError(err)
+		return vmOutput
 	}
 	output.AddTxValueToAccount(input.RecipientAddr, input.CallValue)
 	storage.SetAddress(runtime.GetContextAddress())
@@ -323,7 +315,11 @@ func (host *vmHost) ExecuteOnDestContext(input *vmcommon.ContractCallInput) (vmO
 
 	blockchain.PushState()
 	if isOutputRollbackEnabled {
-		output.PushState()
+		if pushErr := output.PushStateChecked(); pushErr != nil {
+			blockchain.PopSetActiveState()
+			host.Runtime().FailExecution(pushErr)
+			return nil, true, pushErr
+		}
 	}
 
 	var builtinVMOutput *vmcommon.VMOutput
@@ -353,7 +349,8 @@ func (host *vmHost) ExecuteOnDestContext(input *vmcommon.ContractCallInput) (vmO
 			contexts.MergeVMOutputs(builtinVMOutput, childOutput)
 			vmOutput = builtinVMOutput
 		}
-		if scExecutionInput.CallType != vm.AsynchronousCallBack || !host.Runtime().FixRawHooksCopyGasLimits() {
+		if scExecutionInput.CallType != vm.AsynchronousCallBack ||
+			(host.Runtime() != nil && !host.Runtime().FixRawHooksCopyGasLimits()) {
 			host.addNewBackTransfersFromVMOutput(vmOutput, scExecutionInput.CallerAddr, scExecutionInput.RecipientAddr)
 		}
 	}
@@ -497,9 +494,13 @@ func (host *vmHost) executeOnDestContextNoBuiltinFunction(input *vmcommon.Contra
 
 	managedTypes.PushState()
 	managedTypes.InitState()
-	managedTypes.PopBackTransferIfAsyncCallBack(input)
 
-	output.PushState()
+	if pushErr := output.PushStateChecked(); pushErr != nil {
+		managedTypes.PopSetActiveState()
+		runtime.FailExecution(pushErr)
+		return nil, true, pushErr
+	}
+	managedTypes.PopBackTransferIfAsyncCallBack(input)
 	output.CensorVMOutput()
 
 	copyTxHashesFromContext(runtime, input)
@@ -633,7 +634,11 @@ func (host *vmHost) ExecuteOnSameContext(input *vmcommon.ContractCallInput) erro
 	// by ExecuteOnSameContext())
 	managedTypes.PushState()
 	managedTypes.InitState()
-	output.PushState()
+	if pushErr := output.PushStateChecked(); pushErr != nil {
+		managedTypes.PopSetActiveState()
+		runtime.FailExecution(pushErr)
+		return pushErr
+	}
 
 	librarySCAddress := make([]byte, len(input.RecipientAddr))
 	copy(librarySCAddress, input.RecipientAddr)
@@ -697,6 +702,17 @@ func (host *vmHost) finishExecuteOnSameContext(executeErr error) {
 	runtime.PopSetActiveState()
 	// Restore remaining gas to the caller (parent) Wasmer instance
 	metering.RestoreGas(vmOutput.GasRemaining)
+}
+
+func (host *vmHost) initAsyncStateForDeployment(asyncInput *vmcommon.ContractCallInput, fallbackHash []byte) error {
+	if !host.Runtime().FixRawHooksCopyGasLimits() {
+		return nil
+	}
+	asyncInitInput := *asyncInput
+	if len(asyncInitInput.CurrentTxHash) == 0 && len(fallbackHash) > 0 {
+		asyncInitInput.CurrentTxHash = bytes.Clone(fallbackHash)
+	}
+	return host.Async().InitStateFromInput(&asyncInitInput)
 }
 
 func (host *vmHost) isInitFunctionBeingCalled() bool {

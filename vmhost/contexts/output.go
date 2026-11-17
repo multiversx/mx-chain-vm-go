@@ -83,25 +83,53 @@ func NewVMOutputAccount(address []byte) *vmcommon.OutputAccount {
 
 const maxFreeHeadersOnPushState = 64
 
+func isFixRawHooksCopyGasLimitsEnabled(host vmhost.VMHost) bool {
+	return !check.IfNil(host) &&
+		host.Runtime() != nil &&
+		host.Runtime().FixRawHooksCopyGasLimits()
+}
+
+func (context *outputContext) chargeHeaderCopyGasOnPushState() error {
+	if !isFixRawHooksCopyGasLimitsEnabled(context.host) || context.host.Metering() == nil {
+		return nil
+	}
+
+	extraHeadersBytes := uint64(0)
+	if len(context.outputState.ReturnData) > maxFreeHeadersOnPushState {
+		extraHeadersBytes = math.AddUint64(extraHeadersBytes, math.MulUint64(uint64(len(context.outputState.ReturnData)-maxFreeHeadersOnPushState), 24))
+	}
+	if len(context.outputState.Logs) > maxFreeHeadersOnPushState {
+		extraHeadersBytes = math.AddUint64(extraHeadersBytes, math.MulUint64(uint64(len(context.outputState.Logs)-maxFreeHeadersOnPushState), 8))
+	}
+	if extraHeadersBytes == 0 {
+		return nil
+	}
+
+	metering := context.host.Metering()
+	copyGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, extraHeadersBytes)
+	return metering.UseGasBounded(copyGas)
+}
+
 // PushState appends the current vmOutput to the state stack
 func (context *outputContext) PushState() {
-	if !check.IfNil(context.host) && context.host.Runtime() != nil && context.host.Runtime().FixRawHooksCopyGasLimits() && context.host.Metering() != nil {
-		extraHeadersBytes := uint64(0)
-		if len(context.outputState.ReturnData) > maxFreeHeadersOnPushState {
-			extraHeadersBytes = math.AddUint64(extraHeadersBytes, math.MulUint64(uint64(len(context.outputState.ReturnData)-maxFreeHeadersOnPushState), 24))
-		}
-		if len(context.outputState.Logs) > maxFreeHeadersOnPushState {
-			extraHeadersBytes = math.AddUint64(extraHeadersBytes, math.MulUint64(uint64(len(context.outputState.Logs)-maxFreeHeadersOnPushState), 8))
-		}
-		if extraHeadersBytes > 0 {
-			metering := context.host.Metering()
-			copyGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, extraHeadersBytes)
-			_ = metering.UseGasBounded(copyGas)
-		}
+	if err := context.chargeHeaderCopyGasOnPushState(); err != nil {
+		context.host.Runtime().FailExecution(err)
+		return
 	}
 	newState := newVMOutput()
 	MergeVMOutputs(newState, context.outputState)
 	context.stateStack = append(context.stateStack, newState)
+}
+
+// PushStateChecked meters header-copy gas before snapshotting and returns an error without mutating or pushing on OOG.
+func (context *outputContext) PushStateChecked() error {
+	if err := context.chargeHeaderCopyGasOnPushState(); err != nil {
+		return err
+	}
+	newState := newVMOutput()
+	MergeVMOutputs(newState, context.outputState)
+	context.stateStack = append(context.stateStack, newState)
+	return nil
 }
 
 // PopSetActiveState removes the latest entry from the state stack and sets it as the current vm output
@@ -311,7 +339,7 @@ func cloneByteSlices(slices [][]byte) [][]byte {
 // WriteLog creates a new LogEntry and appends it to the logs of the current output state.
 func (context *outputContext) WriteLog(address []byte, topics [][]byte, data [][]byte) {
 	funcName := context.host.Runtime().FunctionName()
-	if context.host.Runtime().FixRawHooksCopyGasLimits() && context.host.IsBuiltinFunctionCall([]byte(funcName)) {
+	if isFixRawHooksCopyGasLimitsEnabled(context.host) && context.host.IsBuiltinFunctionCall([]byte(funcName)) {
 		return
 	}
 	context.WriteLogWithIdentifier(address, topics, data, []byte(funcName))
@@ -404,9 +432,13 @@ func (context *outputContext) Transfer(
 				return vmhost.ErrInvalidCallOnReadOnlyMode
 			}
 		}
-		if context.host.Runtime().FixRawHooksCopyGasLimits() &&
-			value.Cmp(vmhost.Zero) == 0 && gasLimit == 0 && len(input) == 0 {
-			return nil
+		if isFixRawHooksCopyGasLimitsEnabled(context.host) {
+			if gasLocked > 0 || len(asyncData) > 0 || callType == vm.AsynchronousCall || callType == vm.AsynchronousCallBack {
+				return vmhost.ErrInvalidCallOnReadOnlyMode
+			}
+			if value.Cmp(vmhost.Zero) == 0 && gasLimit == 0 && len(input) == 0 {
+				return nil
+			}
 		}
 	}
 

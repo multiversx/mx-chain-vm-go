@@ -14,6 +14,7 @@ var _ vmhost.OutputContext = (*OutputContextStub)(nil)
 type OutputContextStub struct {
 	InitStateCalled                   func()
 	PushStateCalled                   func()
+	PushStateCheckedCalled            func() error
 	PopSetActiveStateCalled           func()
 	PopMergeActiveStateCalled         func()
 	PopDiscardCalled                  func()
@@ -72,6 +73,14 @@ func (o *OutputContextStub) PushState() {
 	if o.PushStateCalled != nil {
 		o.PushStateCalled()
 	}
+}
+
+// PushStateChecked mocked method
+func (o *OutputContextStub) PushStateChecked() error {
+	if o.PushStateCheckedCalled != nil {
+		return o.PushStateCheckedCalled()
+	}
+	return nil
 }
 
 // PopSetActiveState mocked method
