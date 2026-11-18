@@ -24,6 +24,12 @@ func testInstanceConfig(t *testing.T, opcodeVersion executor.OpcodeVersion, disa
 	}
 }
 
+func testInstanceConfigRefParams(t *testing.T, disallowRefParams bool) executor.InstanceConfig {
+	config := testInstanceConfig(t, executor.OpcodeVersionV1_0, false)
+	config.DisallowRefParams = disallowRefParams
+	return config
+}
+
 func TestWasmer2Executor_SetInstanceConfig(t *testing.T) {
 	wasmerExecutor, err := CreateExecutor()
 	require.Nil(t, err)
@@ -143,5 +149,54 @@ func TestWasmer2Executor_StartFunction(t *testing.T) {
 		instance, err = disallowingExec.NewInstanceFromCompiledCodeWithOptions(compiledCode, startFunctionCompilationOptions)
 		require.NotNil(t, err)
 		require.Nil(t, instance)
+	})
+}
+
+// importWithExternrefParam imports env.bigIntNew declared with an externref parameter. The
+// compiler panics on a reference-typed import signature.
+var importWithExternrefParam = []byte{
+	0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, // magic and version
+	0x01, 0x08, 0x02, 0x60, 0x00, 0x00, 0x60, 0x01, 0x6f, 0x00, // types: () -> (), (externref) -> ()
+	0x02, 0x11, 0x01, 0x03, 'e', 'n', 'v', 0x09, 'b', 'i', 'g', 'I', 'n', 't', 'N', 'e', 'w', 0x00, 0x01, // import
+	0x03, 0x02, 0x01, 0x00, // function 1 has type 0
+	0x05, 0x03, 0x01, 0x00, 0x02, // one memory
+	0x07, 0x11, 0x02, 0x06, 'm', 'e', 'm', 'o', 'r', 'y', 0x02, 0x00, 0x04, 'i', 'n', 'i', 't', 0x00, 0x01, // exports
+	0x0a, 0x04, 0x01, 0x02, 0x00, 0x0b, // code
+}
+
+func TestWasmer2Executor_RefParams(t *testing.T) {
+	t.Run("disallowed: rejected before compilation", func(t *testing.T) {
+		exec, err := ExecutorFactory().CreateExecutor(executor.ExecutorFactoryArgs{
+			InstanceConfig: testInstanceConfigRefParams(t, true),
+		})
+		require.Nil(t, err)
+
+		instance, err := exec.NewInstanceWithOptions(importWithExternrefParam, startFunctionCompilationOptions)
+		require.NotNil(t, err)
+		require.Contains(t, err.Error(), "reference types in function signatures are not allowed")
+		require.Nil(t, instance)
+	})
+
+	t.Run("allowed: the compiler failure is contained and reported as an error", func(t *testing.T) {
+		exec, err := ExecutorFactory().CreateExecutor(executor.ExecutorFactoryArgs{
+			InstanceConfig: testInstanceConfigRefParams(t, false),
+		})
+		require.Nil(t, err)
+
+		instance, err := exec.NewInstanceWithOptions(importWithExternrefParam, startFunctionCompilationOptions)
+		require.NotNil(t, err)
+		require.Nil(t, instance)
+		require.NotContains(t, err.Error(), "reference types in function signatures are not allowed")
+	})
+
+	t.Run("disallowed: contracts without reference types are unaffected", func(t *testing.T) {
+		exec, err := ExecutorFactory().CreateExecutor(executor.ExecutorFactoryArgs{
+			InstanceConfig: testInstanceConfigRefParams(t, true),
+		})
+		require.Nil(t, err)
+
+		instance, err := exec.NewInstanceWithOptions(startFunctionWritesMemory, startFunctionCompilationOptions)
+		require.Nil(t, err)
+		instance.Clean()
 	})
 }

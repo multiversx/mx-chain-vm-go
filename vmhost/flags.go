@@ -47,5 +47,10 @@ const (
 	// declare a WebAssembly start function, which would otherwise run during instantiation
 	DisallowStartFunctionFlag core.EnableEpochFlag = "DisallowStartFunctionFlag"
 
+	// DisallowRefParamsFlag defines the flag that makes the executor reject contracts with
+	// reference-typed (funcref, externref) parameters or results in function or import
+	// signatures, which the compiler cannot handle
+	DisallowRefParamsFlag core.EnableEpochFlag = "DisallowRefParamsFlag"
+
 	// all new flags must be added to allFlags slice from hostCore/host
 )

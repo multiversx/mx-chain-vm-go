@@ -65,6 +65,21 @@ func TestDisallowStartFunctionActivation(t *testing.T) {
 	})
 }
 
+// Without the flag the contract reaches the compiler, which cannot handle the reference-typed
+// import and fails (the executor contains the panic); with it, the executor refuses the contract
+// before compiling it. Either way the deploy ends up failed, so only the flag-on result is the
+// precise ContractInvalid.
+func TestDisallowRefParamsActivation(t *testing.T) {
+	code := testcommon.GetTestSCCode("ref-params", "../../")
+
+	deployWithFlag(t, code, vmhost.DisallowRefParamsFlag, false, func(verify *testcommon.VMOutputVerifier) {
+		verify.ReturnCode(vmcommon.ContractInvalid)
+	})
+	deployWithFlag(t, code, vmhost.DisallowRefParamsFlag, true, func(verify *testcommon.VMOutputVerifier) {
+		verify.ContractInvalid()
+	})
+}
+
 // Each case is a contract that runs while its flag is off, and must be refused once it is on.
 var instanceSettingsCases = []struct {
 	name     string

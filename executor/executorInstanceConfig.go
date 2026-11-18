@@ -16,4 +16,9 @@ type InstanceConfig struct {
 	// DisallowStartFunction makes the executor reject contracts that declare a WebAssembly
 	// start function, which would otherwise run as part of instantiation.
 	DisallowStartFunction bool
+
+	// DisallowRefParams makes the executor reject contracts where a function or import
+	// signature has a reference-typed (funcref, externref) parameter or result. The compiler
+	// cannot handle those and panics, so the check runs before compilation.
+	DisallowRefParams bool
 }

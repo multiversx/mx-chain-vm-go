@@ -53,6 +53,7 @@ var allFlags = []core.EnableEpochFlag{
 	vmhost.OutputRollbackOnDestContextFlag,
 	vmhost.OpcodeV1_1Flag,
 	vmhost.DisallowStartFunctionFlag,
+	vmhost.DisallowRefParamsFlag,
 }
 
 // vmHost implements HostContext interface.
@@ -370,6 +371,7 @@ func (host *vmHost) ClearContextStateStack() {
 type instanceSettings struct {
 	opcodeVersion         executor.OpcodeVersion
 	disallowStartFunction bool
+	disallowRefParams     bool
 }
 
 func (host *vmHost) getInstanceSettingsForCurrentEpoch() instanceSettings {
@@ -386,6 +388,7 @@ func getInstanceSettings(isFlagEnabled func(flag core.EnableEpochFlag) bool) ins
 	settings := instanceSettings{
 		opcodeVersion:         executor.OpcodeVersionV1_0,
 		disallowStartFunction: isFlagEnabled(vmhost.DisallowStartFunctionFlag),
+		disallowRefParams:     isFlagEnabled(vmhost.DisallowRefParamsFlag),
 	}
 	if isFlagEnabled(vmhost.OpcodeV1_1Flag) {
 		settings.opcodeVersion = executor.OpcodeVersionV1_1
@@ -407,6 +410,7 @@ func makeInstanceConfig(
 		OpcodeVersion:         settings.opcodeVersion,
 		OpcodeCosts:           gasCostConfig.WASMOpcodeCost,
 		DisallowStartFunction: settings.disallowStartFunction,
+		DisallowRefParams:     settings.disallowRefParams,
 	}, nil
 }
 

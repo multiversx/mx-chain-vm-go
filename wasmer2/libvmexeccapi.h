@@ -480,6 +480,7 @@ typedef struct vm_exec_instance_config_t {
   struct vm_exec_opcode_cost_t opcode_cost;
   int32_t opcode_version;
   bool disallow_start_function;
+  bool disallow_ref_params;
 } vm_exec_instance_config_t;
 
 /**

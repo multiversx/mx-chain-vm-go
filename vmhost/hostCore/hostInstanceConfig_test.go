@@ -116,12 +116,20 @@ func TestVMHost_GetInstanceSettingsForCurrentEpoch(t *testing.T) {
 		opcodeVersion:         executor.OpcodeVersionV1_0,
 		disallowStartFunction: true,
 	}, host.getInstanceSettingsForCurrentEpoch())
+
+	flags.set(vmhost.DisallowRefParamsFlag, true)
+	require.Equal(t, instanceSettings{
+		opcodeVersion:         executor.OpcodeVersionV1_0,
+		disallowStartFunction: true,
+		disallowRefParams:     true,
+	}, host.getInstanceSettingsForCurrentEpoch())
 }
 
 func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 	settings := instanceSettings{
 		opcodeVersion:         executor.OpcodeVersionV1_1,
 		disallowStartFunction: true,
+		disallowRefParams:     true,
 	}
 
 	t.Run("success clears caches", func(t *testing.T) {
@@ -132,6 +140,7 @@ func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 		require.Nil(t, err)
 		require.Equal(t, executor.OpcodeVersionV1_1, exec.config.OpcodeVersion)
 		require.True(t, exec.config.DisallowStartFunction)
+		require.True(t, exec.config.DisallowRefParams)
 		require.NotNil(t, exec.config.OpcodeCosts)
 		require.Equal(t, settings, host.instanceSettings)
 		require.Equal(t, schedule, host.gasSchedule)
@@ -163,7 +172,7 @@ func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 }
 
 func TestVMHost_ReconfigureInstanceSettings(t *testing.T) {
-	for _, flag := range []core.EnableEpochFlag{vmhost.OpcodeV1_1Flag, vmhost.DisallowStartFunctionFlag} {
+	for _, flag := range []core.EnableEpochFlag{vmhost.OpcodeV1_1Flag, vmhost.DisallowStartFunctionFlag, vmhost.DisallowRefParamsFlag} {
 		t.Run(string(flag), func(t *testing.T) {
 			flags := newInstanceConfigFlags()
 			host, exec, runtime, _, blockchain := newInstanceConfigTestHost(flags)
@@ -205,6 +214,18 @@ func TestVMHost_EpochConfirmedUsesTheConfirmedEpoch(t *testing.T) {
 	host.EpochConfirmed(5, 0)
 	require.Equal(t, 1, exec.calls)
 	require.True(t, exec.config.DisallowStartFunction)
+}
+
+func TestVMHost_EpochConfirmedPassesDisallowRefParams(t *testing.T) {
+	flags := newInstanceConfigFlags()
+	host, exec, _, _, _ := newInstanceConfigTestHost(flags)
+	host.gasSchedule = config.MakeGasMapForTests()
+
+	flags.inEpoch[vmhost.DisallowRefParamsFlag] = true
+
+	host.EpochConfirmed(5, 0)
+	require.Equal(t, 1, exec.calls)
+	require.True(t, exec.config.DisallowRefParams)
 }
 
 func TestVMHost_GasScheduleChange(t *testing.T) {
