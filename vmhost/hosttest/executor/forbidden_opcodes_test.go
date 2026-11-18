@@ -1,4 +1,4 @@
-package hostCoretest
+package executortest
 
 import (
 	"fmt"
@@ -111,7 +111,7 @@ func TestForbiddenOps_FloatingPoints(t *testing.T) {
 			WithGasProvided(1000).
 			WithCallValue(88).
 			WithArguments([]byte{2}).
-			WithContractCode(testcommon.GetTestSCCode("num-with-fp", "../../")).
+			WithContractCode(testcommon.GetTestSCCode("num-with-fp", "../../../")).
 			Build()).
 		WithAddress(newAddress).
 		AndAssertResults(func(_ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
@@ -123,7 +123,7 @@ func TestBarnardOpcodesActivation(t *testing.T) {
 	testcommon.BuildInstanceCreatorTest(t).
 		WithInput(testcommon.CreateTestContractCreateInputBuilder().
 			WithGasProvided(100000000).
-			WithContractCode(testcommon.GetTestSCCode("new-blockchain-hooks", "../../")).
+			WithContractCode(testcommon.GetTestSCCode("new-blockchain-hooks", "../../../")).
 			Build()).
 		WithEnableEpochsHandler(&worldmock.EnableEpochsHandlerStub{
 			IsFlagEnabledCalled: func(flag core.EnableEpochFlag) bool {

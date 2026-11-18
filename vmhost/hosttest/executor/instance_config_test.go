@@ -1,4 +1,4 @@
-package hostCoretest
+package executortest
 
 import (
 	"testing"
