@@ -1,6 +1,6 @@
 ;; Regression fixture for warm-instance reuse: after Instance::reset the
 ;; static-memory guard region must still be in place and the memory base
-;; must not move. Build with: wat2wasm memory-reset.wat -o output/memory-reset.wasm
+;; must not move. Assembled by the tests (GetTestSCCodeFromWat), no .wasm is kept.
 (module
   (memory (export "memory") 1 20)
   (data (i32.const 0) "\01\02\03\04")

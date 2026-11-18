@@ -293,3 +293,12 @@ func cGoString(string *cChar) string {
 func cGoStringN(string *cChar, length cInt) string {
 	return C.GoStringN((*C.char)(string), (C.int)(length))
 }
+
+func cWasmerWatToWasm(wat *uint8, watLen cInt, dest *uint8, destLen cInt) cInt {
+	return (cInt)(C.vm_wat_to_wasm(
+		(*C.uint8_t)(wat),
+		(C.int)(watLen),
+		(*C.uint8_t)(dest),
+		(C.int)(destLen),
+	))
+}

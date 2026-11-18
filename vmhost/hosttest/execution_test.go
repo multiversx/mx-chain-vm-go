@@ -195,7 +195,7 @@ func TestExecution_DeployWASM_Popcnt(t *testing.T) {
 			WithGasProvided(1000).
 			WithCallValue(88).
 			WithArguments().
-			WithContractCode(test.GetTestSCCode("init-simple-popcnt", "../../")).
+			WithContractCode(test.GetTestSCCodeFromWat("init-simple-popcnt", "../../")).
 			Build()).
 		WithAddress(newAddress).
 		AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {

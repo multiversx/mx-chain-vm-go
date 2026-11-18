@@ -2,9 +2,6 @@ package hostCoretest
 
 import (
 	"fmt"
-	"os"
-	"os/exec"
-	"path/filepath"
 	"testing"
 
 	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
@@ -36,20 +33,7 @@ const noTableWat = `(module
 `
 
 func compileWat(t *testing.T, wat string) []byte {
-	wat2wasm, err := exec.LookPath("wat2wasm")
-	if err != nil {
-		t.Skip("wat2wasm not found in PATH")
-	}
-
-	dir := t.TempDir()
-	watPath := filepath.Join(dir, "contract.wat")
-	wasmPath := filepath.Join(dir, "contract.wasm")
-	require.NoError(t, os.WriteFile(watPath, []byte(wat), 0644))
-
-	output, err := exec.Command(wat2wasm, watPath, "-o", wasmPath).CombinedOutput()
-	require.NoError(t, err, string(output))
-
-	wasm, err := os.ReadFile(wasmPath)
+	wasm, err := testcommon.WatToWasm([]byte(wat))
 	require.NoError(t, err)
 	return wasm
 }

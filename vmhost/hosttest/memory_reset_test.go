@@ -47,7 +47,7 @@ func TestExecution_WarmInstance_ResetKeepsMemoryBase(t *testing.T) {
 	testCase := test.BuildInstanceCallTest(t).
 		WithContracts(
 			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("memory-reset", "../../")))
+				WithCode(test.GetTestSCCodeFromWat("memory-reset", "../../")))
 
 	makeInput := func(function string) *vmcommon.ContractCallInput {
 		return test.CreateTestContractCallInputBuilder().

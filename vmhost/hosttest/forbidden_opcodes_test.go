@@ -20,7 +20,7 @@ func TestForbiddenOps_BulkAndSIMD(t *testing.T) {
 		testCase := testcommon.BuildInstanceCallTest(t).
 			WithContracts(
 				testcommon.CreateInstanceContract(testcommon.ParentAddress).
-					WithCode(testcommon.GetTestSCCodeModule("forbidden-opcodes/"+moduleName, moduleName, "../../"))).
+					WithCode(testcommon.GetTestSCCodeModuleFromWat("forbidden-opcodes/"+moduleName, moduleName, "../../"))).
 			WithInput(testcommon.CreateTestContractCallInputBuilder().
 				WithGasProvided(100000).
 				WithFunction("main").

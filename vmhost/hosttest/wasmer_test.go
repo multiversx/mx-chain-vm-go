@@ -20,7 +20,7 @@ func TestWASMGlobals_NoGlobals(t *testing.T) {
 	test.BuildInstanceCallTest(t).
 		WithContracts(
 			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModule("wasmbacking/noglobals", "noglobals", "../../"))).
+				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/noglobals", "noglobals", "../../"))).
 		WithInput(test.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("getnumber").
@@ -38,7 +38,7 @@ func TestWASMGlobals_SingleMutable(t *testing.T) {
 	test.BuildInstanceCallTest(t).
 		WithContracts(
 			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModule("wasmbacking/single-mutable", "single-mutable", "../../"))).
+				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/single-mutable", "single-mutable", "../../"))).
 		WithInput(test.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("getglobal").
@@ -54,7 +54,7 @@ func TestWASMGlobals_ImportedGlobal(t *testing.T) {
 	test.BuildInstanceCallTest(t).
 		WithContracts(
 			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModule("wasmbacking/imported-global", "imported-global", "../../"))).
+				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/imported-global", "imported-global", "../../"))).
 		WithInput(test.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("get_imported_global").
@@ -68,7 +68,7 @@ func TestWASMGlobals_MultipleMutables_WithReset(t *testing.T) {
 	testCase := test.BuildInstanceCallTest(t).
 		WithContracts(
 			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModule("wasmbacking/multiple-mutable", "multiple-mutable", "../../"))).
+				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/multiple-mutable", "multiple-mutable", "../../"))).
 		WithInput(test.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("increment_globals").
@@ -91,7 +91,7 @@ func TestWASMGlobals_SingleImmutable(t *testing.T) {
 	test.BuildInstanceCallTest(t).
 		WithContracts(
 			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModule("wasmbacking/single-immutable", "single-immutable", "../../"))).
+				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/single-immutable", "single-immutable", "../../"))).
 		WithInput(test.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("getglobal").
@@ -105,7 +105,7 @@ func TestWasmMemories_DeployWithoutMemory(t *testing.T) {
 	test.BuildInstanceCreatorTest(t).
 		WithInput(test.CreateTestContractCreateInputBuilder().
 			WithGasProvided(1000).
-			WithContractCode(test.GetTestSCCodeModule("wasmbacking/memoryless", "memoryless", "../../")).
+			WithContractCode(test.GetTestSCCodeModuleFromWat("wasmbacking/memoryless", "memoryless", "../../")).
 			Build()).
 		WithAddress(newAddress).
 		AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
@@ -117,7 +117,7 @@ func TestWASMMemories_NoPages(t *testing.T) {
 	test.BuildInstanceCallTest(t).
 		WithContracts(
 			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModule("wasmbacking/mem-no-pages", "mem-no-pages", "../../"))).
+				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/mem-no-pages", "mem-no-pages", "../../"))).
 		WithInput(test.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("main").
@@ -131,7 +131,7 @@ func TestWASMMemories_NoMaxPages(t *testing.T) {
 	test.BuildInstanceCallTest(t).
 		WithContracts(
 			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModule("wasmbacking/mem-no-max-pages", "mem-no-max-pages", "../../"))).
+				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/mem-no-max-pages", "mem-no-max-pages", "../../"))).
 		WithInput(test.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("main").
@@ -145,7 +145,7 @@ func TestWASMMemories_SinglePage(t *testing.T) {
 	test.BuildInstanceCallTest(t).
 		WithContracts(
 			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModule("wasmbacking/mem-single-page", "mem-single-page", "../../"))).
+				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/mem-single-page", "mem-single-page", "../../"))).
 		WithInput(test.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("main").
@@ -159,7 +159,7 @@ func TestWASMMemories_MultiplePages(t *testing.T) {
 	test.BuildInstanceCallTest(t).
 		WithContracts(
 			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModule("wasmbacking/mem-multiple-pages", "mem-multiple-pages", "../../"))).
+				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/mem-multiple-pages", "mem-multiple-pages", "../../"))).
 		WithInput(test.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("main").
@@ -173,7 +173,7 @@ func TestWASMMemories_MultipleMaxPages(t *testing.T) {
 	test.BuildInstanceCallTest(t).
 		WithContracts(
 			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModule("wasmbacking/mem-multiple-max-pages", "mem-multiple-max-pages", "../../"))).
+				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/mem-multiple-max-pages", "mem-multiple-max-pages", "../../"))).
 		WithInput(test.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("main").
@@ -187,7 +187,7 @@ func TestWASMMemories_ExceededPages(t *testing.T) {
 	test.BuildInstanceCallTest(t).
 		WithContracts(
 			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModule("wasmbacking/mem-exceeded-pages", "mem-exceeded-pages", "../../"))).
+				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/mem-exceeded-pages", "mem-exceeded-pages", "../../"))).
 		WithInput(test.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("main").
@@ -201,7 +201,7 @@ func TestWASMMemories_ExceededMaxPages(t *testing.T) {
 	test.BuildInstanceCallTest(t).
 		WithContracts(
 			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModule("wasmbacking/mem-exceeded-max-pages", "mem-exceeded-max-pages", "../../"))).
+				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/mem-exceeded-max-pages", "mem-exceeded-max-pages", "../../"))).
 		WithInput(test.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("main").
@@ -215,7 +215,7 @@ func TestWASMMemories_MinPagesGreaterThanMaxPages(t *testing.T) {
 	test.BuildInstanceCallTest(t).
 		WithContracts(
 			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModule("wasmbacking/mem-min-pages-greater-than-max-pages", "mem-min-pages-greater-than-max-pages", "../../"))).
+				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/mem-min-pages-greater-than-max-pages", "mem-min-pages-greater-than-max-pages", "../../"))).
 		WithInput(test.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("main").
@@ -229,7 +229,7 @@ func TestWASMMemories_MultipleMemories(t *testing.T) {
 	test.BuildInstanceCallTest(t).
 		WithContracts(
 			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModule("wasmbacking/multiple-memories", "multiple-memories", "../../"))).
+				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/multiple-memories", "multiple-memories", "../../"))).
 		WithInput(test.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("main").
@@ -243,7 +243,7 @@ func TestWASMMemories_ResetContent(t *testing.T) {
 	testCase := test.BuildInstanceCallTest(t).
 		WithContracts(
 			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModule("wasmbacking/mem-content", "mem-content", "../../"))).
+				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/mem-content", "mem-content", "../../"))).
 		WithInput(test.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("main").
@@ -269,7 +269,7 @@ func TestWASMMemories_ResetDataInitializers(t *testing.T) {
 	testCase := test.BuildInstanceCallTest(t).
 		WithContracts(
 			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModule("wasmbacking/mem-data-initializer", "mem-data-initializer", "../../"))).
+				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/mem-data-initializer", "mem-data-initializer", "../../"))).
 		WithInput(test.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("main").
@@ -297,7 +297,7 @@ func TestWASMMemories_WithGrow(t *testing.T) {
 	testCase := test.BuildInstanceCallTest(t).
 		WithContracts(
 			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModule("wasmbacking/mem-grow", "mem-grow", "../../"))).
+				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/mem-grow", "mem-grow", "../../"))).
 		WithInput(test.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("main").
@@ -356,7 +356,7 @@ func TestWASMMiddleware_GlobalsUnreachable(t *testing.T) {
 	test.BuildInstanceCallTest(t).
 		WithContracts(
 			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModule("wasmbacking/middleware-globals", "middleware-globals", "../../"))).
+				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/middleware-globals", "middleware-globals", "../../"))).
 		WithInput(test.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("getglobal").

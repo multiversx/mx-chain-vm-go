@@ -22,7 +22,9 @@ func memoryBase(t *testing.T, instance executor.Instance) uintptr {
 }
 
 func newMemoryResetInstance(t *testing.T) executor.Instance {
-	code, err := os.ReadFile(filepath.Join("..", "test", "contracts", "memory-reset", "output", "memory-reset.wasm"))
+	wat, err := os.ReadFile(filepath.Join("..", "test", "contracts", "memory-reset", "output", "memory-reset.wat"))
+	require.Nil(t, err)
+	code, err := WatToWasm(wat)
 	require.Nil(t, err)
 
 	gasCostConfig, err := config.CreateGasConfig(config.MakeGasMapForTests())

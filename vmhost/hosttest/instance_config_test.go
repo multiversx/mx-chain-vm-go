@@ -44,7 +44,7 @@ func deployWithFlag(t *testing.T, code []byte, flag core.EnableEpochFlag, enable
 }
 
 func TestOpcodeV1_1Activation(t *testing.T) {
-	code := testcommon.GetTestSCCode("ref-types", "../../")
+	code := testcommon.GetTestSCCodeFromWat("ref-types", "../../")
 
 	deployWithFlag(t, code, vmhost.OpcodeV1_1Flag, false, func(verify *testcommon.VMOutputVerifier) {
 		verify.Ok()
@@ -55,7 +55,7 @@ func TestOpcodeV1_1Activation(t *testing.T) {
 }
 
 func TestDisallowStartFunctionActivation(t *testing.T) {
-	code := testcommon.GetTestSCCode("start-function", "../../")
+	code := testcommon.GetTestSCCodeFromWat("start-function", "../../")
 
 	deployWithFlag(t, code, vmhost.DisallowStartFunctionFlag, false, func(verify *testcommon.VMOutputVerifier) {
 		verify.Ok()
@@ -70,7 +70,7 @@ func TestDisallowStartFunctionActivation(t *testing.T) {
 // before compiling it. Either way the deploy ends up failed, so only the flag-on result is the
 // precise ContractInvalid.
 func TestDisallowRefParamsActivation(t *testing.T) {
-	code := testcommon.GetTestSCCode("ref-params", "../../")
+	code := testcommon.GetTestSCCodeFromWat("ref-params", "../../")
 
 	deployWithFlag(t, code, vmhost.DisallowRefParamsFlag, false, func(verify *testcommon.VMOutputVerifier) {
 		verify.ReturnCode(vmcommon.ContractInvalid)
@@ -112,7 +112,7 @@ func TestInstanceSettings_EpochChangeInvalidatesCaches(t *testing.T) {
 			world.AcctMap.CreateSmartContractAccount(
 				testcommon.ParentAddress,
 				scAddress,
-				testcommon.GetTestSCCode(tc.contract, "../../"),
+				testcommon.GetTestSCCodeFromWat(tc.contract, "../../"),
 				world)
 
 			flagEnabled := false
@@ -154,7 +154,7 @@ func TestInstanceSettings_RecreatedHostDoesNotTrustRetainedCompiledCode(t *testi
 			world.AcctMap.CreateSmartContractAccount(
 				testcommon.ParentAddress,
 				scAddress,
-				testcommon.GetTestSCCode(tc.contract, "../../"),
+				testcommon.GetTestSCCodeFromWat(tc.contract, "../../"),
 				world)
 
 			buildHost := func(flagEnabled bool) vmhost.VMHost {

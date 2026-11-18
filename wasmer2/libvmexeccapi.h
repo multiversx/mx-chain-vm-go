@@ -800,3 +800,18 @@ enum vm_exec_result_t vm_exec_instance_set_points_used(const struct vm_exec_inst
  * C API function, works with raw object pointers.
  */
 uint64_t vm_exec_instance_get_points_used(const struct vm_exec_instance_t *instance_ptr);
+
+/**
+ * Assembles WebAssembly text format (WAT) into a binary module, for tests and tooling.
+ *
+ * Parsing only, the output is not validated.
+ *
+ * Writes the binary into `dest_buffer` and returns its length. If the buffer is too small,
+ * nothing is written and the required length is returned, so the caller can retry with a
+ * bigger buffer. Returns `-1` on error, see `vm_exec_last_error_message`.
+ *
+ * # Safety
+ *
+ * C API function, works with raw pointers.
+ */
+int vm_wat_to_wasm(const uint8_t *wat_ptr, int wat_len, uint8_t *dest_buffer, int dest_buffer_len);
