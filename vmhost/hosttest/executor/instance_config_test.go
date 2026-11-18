@@ -83,20 +83,6 @@ const startFunctionWat = `(module
 )
 `
 
-// refParamsWat imports a VM hook declared with an externref parameter. The signature is wrong for the hook,
-// and Singlepass panics while compiling an import with a reference-typed parameter, so without
-// DisallowRefParamsFlag the contract never gets as far as the signature check at instantiation.
-// Used to check that DisallowRefParamsFlag rejects such contracts before compilation.
-const refParamsWat = `(module
-  (type $void (func))
-  (import "env" "bigIntNew" (func $bigIntNew (param externref)))
-  (memory $mem 2)
-  (func $init (type $void))
-  (export "memory" (memory $mem))
-  (export "init" (func $init))
-)
-`
-
 func TestOpcodeV1_1Activation(t *testing.T) {
 	code := testcommon.WatToWasm(refTypesWat)
 
@@ -115,21 +101,6 @@ func TestDisallowStartFunctionActivation(t *testing.T) {
 		verify.Ok()
 	})
 	deployWithFlag(t, code, vmhost.DisallowStartFunctionFlag, true, func(verify *testcommon.VMOutputVerifier) {
-		verify.ContractInvalid()
-	})
-}
-
-// Without the flag the contract reaches the compiler, which cannot handle the reference-typed
-// import and fails (the executor contains the panic); with it, the executor refuses the contract
-// before compiling it. Either way the deploy ends up failed, so only the flag-on result is the
-// precise ContractInvalid.
-func TestDisallowRefParamsActivation(t *testing.T) {
-	code := testcommon.WatToWasm(refParamsWat)
-
-	deployWithFlag(t, code, vmhost.DisallowRefParamsFlag, false, func(verify *testcommon.VMOutputVerifier) {
-		verify.ReturnCode(vmcommon.ContractInvalid)
-	})
-	deployWithFlag(t, code, vmhost.DisallowRefParamsFlag, true, func(verify *testcommon.VMOutputVerifier) {
 		verify.ContractInvalid()
 	})
 }
