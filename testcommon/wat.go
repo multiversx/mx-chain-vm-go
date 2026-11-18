@@ -10,9 +10,13 @@ import (
 
 // WatToWasm assembles WebAssembly text format into a binary module, using the executor.
 // It only parses; it does not validate, so deliberately invalid modules
-// (used by some tests) assemble fine.
-func WatToWasm(wat []byte) ([]byte, error) {
-	return wasmer2.WatToWasm(wat)
+// (used by some tests) assemble fine. Panics on error, since it is meant for tests.
+func WatToWasm(wat string) []byte {
+	code, err := wasmer2.WatToWasm([]byte(wat))
+	if err != nil {
+		panic(fmt.Sprintf("WatToWasm(): %v", err))
+	}
+	return code
 }
 
 // GetSCCodeFromWat assembles a WebAssembly text file into a binary module.
@@ -22,11 +26,7 @@ func GetSCCodeFromWat(fileName string) []byte {
 	if err != nil {
 		panic(fmt.Sprintf("GetSCCodeFromWat(): %s: %v", fileName, err))
 	}
-	code, err := WatToWasm(wat)
-	if err != nil {
-		panic(fmt.Sprintf("GetSCCodeFromWat(): %s: %v", fileName, err))
-	}
-	return code
+	return WatToWasm(string(wat))
 }
 
 // GetTestSCCodeFromWat assembles the WAT source of a testing contract,

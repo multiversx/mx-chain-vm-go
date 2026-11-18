@@ -6,7 +6,6 @@ import (
 
 	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
-	"github.com/stretchr/testify/require"
 )
 
 // must match maxAllowedTableElements in vmhost/contexts/validator.go
@@ -32,14 +31,8 @@ const noTableWat = `(module
 )
 `
 
-func compileWat(t *testing.T, wat string) []byte {
-	wasm, err := testcommon.WatToWasm([]byte(wat))
-	require.NoError(t, err)
-	return wasm
-}
-
 func deployWatContract(t *testing.T, wat string, assertResults func(*contextmock.BlockchainHookStub, *testcommon.VMOutputVerifier)) {
-	code := compileWat(t, wat)
+	code := testcommon.WatToWasm(wat)
 
 	testcommon.BuildInstanceCreatorTest(t).
 		WithInput(testcommon.CreateTestContractCreateInputBuilder().

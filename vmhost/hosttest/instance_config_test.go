@@ -43,8 +43,62 @@ func deployWithFlag(t *testing.T, code []byte, flag core.EnableEpochFlag, enable
 		})
 }
 
+// refTypesWat uses reference types, which the V1_0 opcode whitelist accepts and the V1_1 one drops.
+// Used to check that code cached under V1_0 is not run under V1_1.
+const refTypesWat = `(module
+  (type $void (func))
+  (memory $mem 2)
+  (func $init (type $void))
+  (func $isNull (type $void)
+    (drop (ref.is_null (ref.null func)))
+  )
+  (export "memory" (memory $mem))
+  (export "init" (func $init))
+  (export "isNull" (func $isNull))
+)
+`
+
+// startFunctionWat declares a WebAssembly start function, which the engine runs as part of instantiation,
+// before any exported function can be called. The start function sets a global that the
+// "get" endpoint returns: a cold instance runs the start function, a reused (warm) one does
+// not, so with the start function allowed the same call can return different results.
+// Used to check that DisallowStartFunctionFlag rejects such contracts, also from caches.
+const startFunctionWat = `(module
+  (type $void (func))
+  (import "env" "bigIntNew" (func $bigIntNew (param i64) (result i32)))
+  (import "env" "bigIntFinishUnsigned" (func $bigIntFinishUnsigned (param i32)))
+  (global $marker (mut i64) (i64.const 0))
+  (memory $mem 2)
+  (func $start (type $void)
+    (global.set $marker (i64.const 42))
+  )
+  (start $start)
+  (func $init (type $void))
+  (func $get (type $void)
+    (call $bigIntFinishUnsigned (call $bigIntNew (global.get $marker)))
+  )
+  (export "memory" (memory $mem))
+  (export "init" (func $init))
+  (export "get" (func $get))
+)
+`
+
+// refParamsWat imports a VM hook declared with an externref parameter. The signature is wrong for the hook,
+// and Singlepass panics while compiling an import with a reference-typed parameter, so without
+// DisallowRefParamsFlag the contract never gets as far as the signature check at instantiation.
+// Used to check that DisallowRefParamsFlag rejects such contracts before compilation.
+const refParamsWat = `(module
+  (type $void (func))
+  (import "env" "bigIntNew" (func $bigIntNew (param externref)))
+  (memory $mem 2)
+  (func $init (type $void))
+  (export "memory" (memory $mem))
+  (export "init" (func $init))
+)
+`
+
 func TestOpcodeV1_1Activation(t *testing.T) {
-	code := testcommon.GetTestSCCodeFromWat("ref-types", "../../")
+	code := testcommon.WatToWasm(refTypesWat)
 
 	deployWithFlag(t, code, vmhost.OpcodeV1_1Flag, false, func(verify *testcommon.VMOutputVerifier) {
 		verify.Ok()
@@ -55,7 +109,7 @@ func TestOpcodeV1_1Activation(t *testing.T) {
 }
 
 func TestDisallowStartFunctionActivation(t *testing.T) {
-	code := testcommon.GetTestSCCodeFromWat("start-function", "../../")
+	code := testcommon.WatToWasm(startFunctionWat)
 
 	deployWithFlag(t, code, vmhost.DisallowStartFunctionFlag, false, func(verify *testcommon.VMOutputVerifier) {
 		verify.Ok()
@@ -70,7 +124,7 @@ func TestDisallowStartFunctionActivation(t *testing.T) {
 // before compiling it. Either way the deploy ends up failed, so only the flag-on result is the
 // precise ContractInvalid.
 func TestDisallowRefParamsActivation(t *testing.T) {
-	code := testcommon.GetTestSCCodeFromWat("ref-params", "../../")
+	code := testcommon.WatToWasm(refParamsWat)
 
 	deployWithFlag(t, code, vmhost.DisallowRefParamsFlag, false, func(verify *testcommon.VMOutputVerifier) {
 		verify.ReturnCode(vmcommon.ContractInvalid)
@@ -83,12 +137,12 @@ func TestDisallowRefParamsActivation(t *testing.T) {
 // Each case is a contract that runs while its flag is off, and must be refused once it is on.
 var instanceSettingsCases = []struct {
 	name     string
-	contract string
+	wat      string
 	function string
 	flag     core.EnableEpochFlag
 }{
-	{name: "opcode version", contract: "ref-types", function: "isNull", flag: vmhost.OpcodeV1_1Flag},
-	{name: "start function", contract: "start-function", function: "get", flag: vmhost.DisallowStartFunctionFlag},
+	{name: "opcode version", wat: refTypesWat, function: "isNull", flag: vmhost.OpcodeV1_1Flag},
+	{name: "start function", wat: startFunctionWat, function: "get", flag: vmhost.DisallowStartFunctionFlag},
 }
 
 func instanceSettingsCaseInput(scAddress []byte, function string) *vmcommon.ContractCallInput {
@@ -108,11 +162,11 @@ func TestInstanceSettings_EpochChangeInvalidatesCaches(t *testing.T) {
 	for _, tc := range instanceSettingsCases {
 		t.Run(tc.name, func(t *testing.T) {
 			world := worldmock.NewMockWorld()
-			scAddress := testcommon.MakeTestSCAddress(tc.contract)
+			scAddress := testcommon.MakeTestSCAddress(tc.name)
 			world.AcctMap.CreateSmartContractAccount(
 				testcommon.ParentAddress,
 				scAddress,
-				testcommon.GetTestSCCodeFromWat(tc.contract, "../../"),
+				testcommon.WatToWasm(tc.wat),
 				world)
 
 			flagEnabled := false
@@ -150,11 +204,11 @@ func TestInstanceSettings_RecreatedHostDoesNotTrustRetainedCompiledCode(t *testi
 	for _, tc := range instanceSettingsCases {
 		t.Run(tc.name, func(t *testing.T) {
 			world := worldmock.NewMockWorld()
-			scAddress := testcommon.MakeTestSCAddress(tc.contract)
+			scAddress := testcommon.MakeTestSCAddress(tc.name)
 			world.AcctMap.CreateSmartContractAccount(
 				testcommon.ParentAddress,
 				scAddress,
-				testcommon.GetTestSCCodeFromWat(tc.contract, "../../"),
+				testcommon.WatToWasm(tc.wat),
 				world)
 
 			buildHost := func(flagEnabled bool) vmhost.VMHost {
