@@ -48,8 +48,7 @@ func TestStackModelV1Activation(t *testing.T) {
 	t.Run("flag on: over the limit", func(t *testing.T) {
 		code := testcommon.WatToWasm(fmt.Sprintf(recursiveInitWatTemplate, levelsOverTheLimit))
 		deployWithFlag(t, code, vmhost.StackModelV1Flag, true, func(verify *testcommon.VMOutputVerifier) {
-			// like the memory limit, the stack limit keeps the generic return message
-			verify.ExecutionFailed().ReturnMessage(vmhost.ErrExecutionFailed.Error())
+			verify.ExecutionFailed().ReturnMessage(vmhost.ErrStackLimit.Error())
 		})
 	})
 }

@@ -631,9 +631,8 @@ func (context *outputContext) resolveReturnMessageFromError(err error) string {
 	if errors.Is(err, vmhost.ErrSignalError) {
 		return context.ReturnMessage()
 	}
-	if errors.Is(err, vmhost.ErrMemoryLimit) || errors.Is(err, vmhost.ErrStackLimit) {
-		// ErrMemoryLimit and ErrStackLimit will still produce the 'execution failed' message,
-		// the one that a runaway recursion produced before the stack limit existed.
+	if errors.Is(err, vmhost.ErrMemoryLimit) {
+		// ErrMemoryLimit will still produce the 'execution failed' message.
 		return vmhost.ErrExecutionFailed.Error()
 	}
 	if len(context.outputState.ReturnMessage) > 0 {
