@@ -22,7 +22,7 @@ type InstanceConfig struct {
 	// cannot handle those and panics, so the check runs before compilation.
 	DisallowRefParams bool
 
-	// StackModelVersion selects the stack model. When it is not StackModelDisabled, every
+	// StackModelVersion selects the stack model. When it is not StackModelUnconstrained, every
 	// wasm call is counted, and the instance traps when the estimated stack frames exceed the
 	// budget of the model, so that the reachable call depth no longer depends on the platform.
 	// The budget also bounds the depth, since every frame weighs at least the base weight.

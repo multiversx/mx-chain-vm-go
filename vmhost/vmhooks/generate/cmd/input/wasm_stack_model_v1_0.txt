@@ -1,6 +1,6 @@
 # Stack model, version 1.0: the stack effect of every operator that is allowed in some opcode
 # version, and the constants of the frame weight model. Input of the generator of
-# wasmer_stack_weight.rs (see PLAN-stack-tracking.md). The executor is given only the version
+# stack_model_versions.rs and wasmer_stack_effects.rs (see PLAN-stack-tracking.md). The executor is given only the version
 # (InstanceConfig.stack_model_version); the model itself is generated code, so every node has the
 # same one. A change to any line below is a new version: add a new file, do not edit this one once
 # it is released.

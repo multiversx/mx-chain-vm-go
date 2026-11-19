@@ -9,9 +9,9 @@ package executor
 type StackModelVersion uint32
 
 const (
-	// StackModelDisabled turns stack tracking off: wasm calls are limited only by the native
+	// StackModelUnconstrained turns stack tracking off: wasm calls are limited only by the native
 	// thread stack, which differs between platforms.
-	StackModelDisabled StackModelVersion = iota
+	StackModelUnconstrained StackModelVersion = iota
 
 	// StackModelV1_0 is the first model, measured on Singlepass (arm64 and x86_64).
 	StackModelV1_0
