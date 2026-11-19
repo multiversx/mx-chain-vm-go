@@ -1,0 +1,153 @@
+# Stack model, version 1.0: the stack effect of every operator that is allowed in some opcode
+# version, and the constants of the frame weight model. Input of the generator of
+# wasmer_stack_weight.rs (see PLAN-stack-tracking.md). The executor is given only the version
+# (InstanceConfig.stack_model_version); the model itself is generated code, so every node has the
+# same one. A change to any line below is a new version: add a new file, do not edit this one once
+# it is released.
+#
+# The weight of a function F is: FRAME_BASE + FRAME_PER_PARAM * params + FRAME_PER_LOCAL * locals
+# + FRAME_PER_VALUE * hmax, hmax being the highest operand-stack height of F in reachable code.
+# The constants are the larger of the arm64 and x86_64 measurements of Singlepass (the
+# stack-weight-fuzz crate checks that the model never goes below what the engine uses).
+#
+# Line formats:
+#   const NAME VALUE
+#   OperatorName POPS PUSHES        values popped and pushed (an operator pops before it pushes)
+#   OperatorName block|loop|if|else|end|branch|call|call_indirect
+#                                   control flow and calls, handled by the calculator itself;
+#                                   `branch` ends the reachable part of the block
+#   OperatorName unsupported        allowed by the opcode cost tables but refused by the compiler's
+#                                   validator (exceptions and tail calls are off): a module that
+#                                   uses it gets no frame table
+#
+# MAX_WEIGHT is the budget of live frame weight for one instance. HOST_CALL_WEIGHT is added at every
+# call of an imported function (a synchronous contract call runs on top of it).
+# Both are PROVISIONAL (not yet measured on the pool and on nested calls).
+const FRAME_BASE 80
+const FRAME_PER_PARAM 16
+const FRAME_PER_LOCAL 8
+const FRAME_PER_VALUE 16
+const MAX_WEIGHT 262144
+const HOST_CALL_WEIGHT 0
+Block block
+Br branch
+BrIf 1 0
+BrTable branch
+Call call
+CallIndirect call_indirect
+Catch unsupported
+CatchAll unsupported
+Delegate unsupported
+Drop 1 0
+Else else
+End end
+GlobalGet 0 1
+GlobalSet 1 0
+I32Add 2 1
+I32And 2 1
+I32Clz 1 1
+I32Const 0 1
+I32Ctz 1 1
+I32DivS 2 1
+I32DivU 2 1
+I32Eq 2 1
+I32Eqz 1 1
+I32Extend16S 1 1
+I32Extend8S 1 1
+I32GeS 2 1
+I32GeU 2 1
+I32GtS 2 1
+I32GtU 2 1
+I32LeS 2 1
+I32LeU 2 1
+I32Load 1 1
+I32Load16S 1 1
+I32Load16U 1 1
+I32Load8S 1 1
+I32Load8U 1 1
+I32LtS 2 1
+I32LtU 2 1
+I32Mul 2 1
+I32Ne 2 1
+I32Or 2 1
+I32Popcnt 1 1
+I32RemS 2 1
+I32RemU 2 1
+I32Rotl 2 1
+I32Rotr 2 1
+I32Shl 2 1
+I32ShrS 2 1
+I32ShrU 2 1
+I32Store 2 0
+I32Store16 2 0
+I32Store8 2 0
+I32Sub 2 1
+I32WrapI64 1 1
+I32Xor 2 1
+I64Add 2 1
+I64And 2 1
+I64Clz 1 1
+I64Const 0 1
+I64Ctz 1 1
+I64DivS 2 1
+I64DivU 2 1
+I64Eq 2 1
+I64Eqz 1 1
+I64Extend16S 1 1
+I64Extend32S 1 1
+I64Extend8S 1 1
+I64ExtendI32S 1 1
+I64ExtendI32U 1 1
+I64GeS 2 1
+I64GeU 2 1
+I64GtS 2 1
+I64GtU 2 1
+I64LeS 2 1
+I64LeU 2 1
+I64Load 1 1
+I64Load16S 1 1
+I64Load16U 1 1
+I64Load32S 1 1
+I64Load32U 1 1
+I64Load8S 1 1
+I64Load8U 1 1
+I64LtS 2 1
+I64LtU 2 1
+I64Mul 2 1
+I64Ne 2 1
+I64Or 2 1
+I64Popcnt 1 1
+I64RemS 2 1
+I64RemU 2 1
+I64Rotl 2 1
+I64Rotr 2 1
+I64Shl 2 1
+I64ShrS 2 1
+I64ShrU 2 1
+I64Store 2 0
+I64Store16 2 0
+I64Store32 2 0
+I64Store8 2 0
+I64Sub 2 1
+I64Xor 2 1
+If if
+LocalGet 0 1
+LocalSet 1 0
+LocalTee 1 1
+Loop loop
+MemoryGrow 1 1
+MemorySize 0 1
+Nop 0 0
+RefFunc 0 1
+RefIsNull 1 1
+RefNull 0 1
+Rethrow unsupported
+Return branch
+ReturnCall unsupported
+ReturnCallIndirect unsupported
+Select 3 1
+Throw unsupported
+Try unsupported
+TypedSelect 3 1
+Unreachable branch
+Unwind unsupported

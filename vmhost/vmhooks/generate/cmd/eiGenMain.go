@@ -70,6 +70,7 @@ func main() {
 	writeRustOpcodeCost()
 	writeRustCapiOpcodeCost()
 	writeRustWasmerOpcodeCost()
+	writeRustWasmerStackWeight()
 
 	fmt.Println("Generated code for opcodes and metering helpers.")
 
@@ -215,6 +216,12 @@ func writeRustWasmerOpcodeCost() {
 	eapigen.WriteRustWasmerOpcodeCost(out)
 }
 
+func writeRustWasmerStackWeight() {
+	out := eapigen.NewEIGenWriter(pathToApiPackage, "generate/cmd/output/wasmer_stack_weight.rs")
+	defer out.Close()
+	eapigen.WriteRustWasmerStackWeight(out)
+}
+
 func tryCopyFilesToRustExecutorRepo() {
 	fullPathToRustRepoConfigFile := filepath.Join(pathToApiPackage, "generate/cmd/", pathToRustRepoConfigFile)
 	contentBytes, err := os.ReadFile(fullPathToRustRepoConfigFile)
@@ -265,6 +272,10 @@ func tryCopyFilesToRustExecutorRepo() {
 	copyFile(
 		filepath.Join(pathToApiPackage, "generate/cmd/output/wasmer_opcode_cost.rs"),
 		filepath.Join(rustExecutorPath, "vm-executor-wasmer/src/wasmer_opcode_cost.rs"),
+	)
+	copyFile(
+		filepath.Join(pathToApiPackage, "generate/cmd/output/wasmer_stack_weight.rs"),
+		filepath.Join(rustExecutorPath, "vm-executor-wasmer/src/wasmer_stack_weight.rs"),
 	)
 }
 

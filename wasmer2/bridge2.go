@@ -55,12 +55,16 @@ func toCWasmerInstanceConfig(
 	opcodeCost *OpcodeCost,
 	disallowStartFunction bool,
 	disallowRefParams bool,
+	stackModelVersion executor.StackModelVersion,
+	maxStackDepth uint32,
 ) cWasmerInstanceConfigT {
 	return cWasmerInstanceConfigT{
 		opcode_cost:             *(*C.vm_exec_opcode_cost_t)(unsafe.Pointer(opcodeCost)),
 		opcode_version:          C.int32_t(opcodeVersion),
 		disallow_start_function: C.bool(disallowStartFunction),
 		disallow_ref_params:     C.bool(disallowRefParams),
+		stack_model_version:     C.int32_t(stackModelVersion),
+		max_stack_depth:         C.uint32_t(maxStackDepth),
 	}
 }
 

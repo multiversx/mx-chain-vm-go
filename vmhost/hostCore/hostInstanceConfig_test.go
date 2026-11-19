@@ -123,6 +123,15 @@ func TestVMHost_GetInstanceSettingsForCurrentEpoch(t *testing.T) {
 		disallowStartFunction: true,
 		disallowRefParams:     true,
 	}, host.getInstanceSettingsForCurrentEpoch())
+
+	flags.set(vmhost.StackModelV1Flag, true)
+	require.Equal(t, instanceSettings{
+		opcodeVersion:         executor.OpcodeVersionV1_0,
+		disallowStartFunction: true,
+		disallowRefParams:     true,
+		stackModelVersion:     executor.StackModelV1_0,
+		maxStackDepth:         maxWasmStackDepth,
+	}, host.getInstanceSettingsForCurrentEpoch())
 }
 
 func TestVMHost_ApplyInstanceConfig(t *testing.T) {
@@ -130,6 +139,8 @@ func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 		opcodeVersion:         executor.OpcodeVersionV1_1,
 		disallowStartFunction: true,
 		disallowRefParams:     true,
+		stackModelVersion:     executor.StackModelV1_0,
+		maxStackDepth:         123,
 	}
 
 	t.Run("success clears caches", func(t *testing.T) {
@@ -141,6 +152,8 @@ func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 		require.Equal(t, executor.OpcodeVersionV1_1, exec.config.OpcodeVersion)
 		require.True(t, exec.config.DisallowStartFunction)
 		require.True(t, exec.config.DisallowRefParams)
+		require.Equal(t, executor.StackModelV1_0, exec.config.StackModelVersion)
+		require.Equal(t, uint32(123), exec.config.MaxStackDepth)
 		require.NotNil(t, exec.config.OpcodeCosts)
 		require.Equal(t, settings, host.instanceSettings)
 		require.Equal(t, schedule, host.gasSchedule)
@@ -172,7 +185,7 @@ func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 }
 
 func TestVMHost_ReconfigureInstanceSettings(t *testing.T) {
-	for _, flag := range []core.EnableEpochFlag{vmhost.OpcodeV1_1Flag, vmhost.DisallowStartFunctionFlag, vmhost.DisallowRefParamsFlag} {
+	for _, flag := range []core.EnableEpochFlag{vmhost.OpcodeV1_1Flag, vmhost.DisallowStartFunctionFlag, vmhost.DisallowRefParamsFlag, vmhost.StackModelV1Flag} {
 		t.Run(string(flag), func(t *testing.T) {
 			flags := newInstanceConfigFlags()
 			host, exec, runtime, _, blockchain := newInstanceConfigTestHost(flags)

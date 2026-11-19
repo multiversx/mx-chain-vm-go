@@ -39,6 +39,12 @@ func (host *vmHost) handleBreakpoint(breakpointValue vmhost.BreakpointValue) err
 	if breakpointValue == vmhost.BreakpointMemoryLimit {
 		return vmhost.ErrMemoryLimit
 	}
+	if breakpointValue == vmhost.BreakpointStackDepth {
+		return vmhost.ErrStackDepthLimit
+	}
+	if breakpointValue == vmhost.BreakpointStackWeight {
+		return vmhost.ErrStackWeightLimit
+	}
 
 	return vmhost.ErrUnhandledRuntimeBreakpoint
 }

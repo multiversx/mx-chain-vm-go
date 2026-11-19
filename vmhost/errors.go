@@ -49,6 +49,12 @@ var ErrExecutionFailedWithTimeout = errors.New("execution failed with timeout")
 // ErrMemoryLimit signals that too much memory was allocated by the contract
 var ErrMemoryLimit = errors.New("memory limit reached")
 
+// ErrStackDepthLimit signals that the contract nested too many wasm calls
+var ErrStackDepthLimit = errors.New("stack depth limit reached")
+
+// ErrStackWeightLimit signals that the estimated stack frames of the contract exceeded the budget
+var ErrStackWeightLimit = errors.New("stack weight limit reached")
+
 // ErrBadBounds signals that a certain variable is out of bounds
 var ErrBadBounds = errors.New("bad bounds")
 

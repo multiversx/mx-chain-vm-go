@@ -52,5 +52,11 @@ const (
 	// signatures, which the compiler cannot handle
 	DisallowRefParamsFlag core.EnableEpochFlag = "DisallowRefParamsFlag"
 
+	// StackModelV1Flag defines the flag that turns on stack tracking with the first stack model:
+	// every wasm call is counted, and the instance traps when the nested calls or the estimated
+	// stack frames exceed their limits, so that the reachable call depth no longer depends on
+	// the platform
+	StackModelV1Flag core.EnableEpochFlag = "StackModelV1Flag"
+
 	// all new flags must be added to allFlags slice from hostCore/host
 )

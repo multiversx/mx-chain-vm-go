@@ -61,7 +61,8 @@ func (wasmerExecutor *Wasmer2Executor) destroy() {
 	wasmerExecutor.cgoExecutor = nil
 }
 
-// SetInstanceConfig sets the opcode version, the opcode costs and the start function policy,
+// SetInstanceConfig sets the opcode version, the opcode costs, the start function policy and
+// the stack model,
 // for all instances created from now on.
 func (wasmerExecutor *Wasmer2Executor) SetInstanceConfig(instanceConfig executor.InstanceConfig) error {
 	if instanceConfig.OpcodeCosts == nil {
@@ -80,6 +81,8 @@ func (wasmerExecutor *Wasmer2Executor) SetInstanceConfig(instanceConfig executor
 		wasmerExecutor.opcodeCost,
 		instanceConfig.DisallowStartFunction,
 		instanceConfig.DisallowRefParams,
+		instanceConfig.StackModelVersion,
+		instanceConfig.MaxStackDepth,
 	)
 	result := cWasmerExecutorSetInstanceConfig(wasmerExecutor.cgoExecutor, &cInstanceConfig)
 	if result != cWasmerOk {

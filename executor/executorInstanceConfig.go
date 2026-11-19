@@ -21,4 +21,14 @@ type InstanceConfig struct {
 	// signature has a reference-typed (funcref, externref) parameter or result. The compiler
 	// cannot handle those and panics, so the check runs before compilation.
 	DisallowRefParams bool
+
+	// StackModelVersion selects the stack model. When it is not StackModelDisabled, every
+	// wasm call is counted, and the instance traps when the estimated stack frames exceed the
+	// budget of the model, so that the reachable call depth no longer depends on the platform.
+	StackModelVersion StackModelVersion
+
+	// MaxStackDepth is the maximum number of nested wasm calls of an instance. Zero means no
+	// depth limit (the budget of the stack model still applies). Used only when
+	// StackModelVersion is not StackModelDisabled.
+	MaxStackDepth uint32
 }

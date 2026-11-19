@@ -472,15 +472,17 @@ typedef struct vm_exec_opcode_cost_t {
  * that the general-purpose struct is free to change shape without touching
  * the C ABI, and vice versa. New fields must be appended at the end.
  *
- * The opcode version is passed as its numeric code, see
- * [`OpcodeVersion::from_i32`], since a Rust enum has no stable C
- * representation for out-of-range values.
+ * The opcode version and the stack model version are passed as their numeric codes, see
+ * [`OpcodeVersion::from_i32`] and [`StackModelVersion::from_i32`], since a Rust enum has no
+ * stable C representation for out-of-range values.
  */
 typedef struct vm_exec_instance_config_t {
   struct vm_exec_opcode_cost_t opcode_cost;
   int32_t opcode_version;
   bool disallow_start_function;
   bool disallow_ref_params;
+  int32_t stack_model_version;
+  uint32_t max_stack_depth;
 } vm_exec_instance_config_t;
 
 /**
