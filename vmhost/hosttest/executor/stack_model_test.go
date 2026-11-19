@@ -23,12 +23,13 @@ const recursiveInitWatTemplate = `(module
   (export "init" (func $init))
 )`
 
-// With StackModelV1Flag on, the nested wasm calls of an instance are limited (the executor traps
-// before the native stack is in danger, the same on every platform). With the flag off nothing
-// is counted. The limit of the Go VM is 1000 nested calls.
+// With StackModelV1Flag on, the estimated stack frames of the nested wasm calls of an instance are
+// limited (the executor traps before the native stack is in danger, the same on every platform).
+// With the flag off nothing is counted. The lightest frames a function can have allow about 2300
+// nested calls, so 1000 levels fit and 5000 do not.
 func TestStackModelV1Activation(t *testing.T) {
-	const levelsUnderTheLimit = 500
-	const levelsOverTheLimit = 1500
+	const levelsUnderTheLimit = 1000
+	const levelsOverTheLimit = 5000
 
 	t.Run("flag off: no limit", func(t *testing.T) {
 		code := testcommon.WatToWasm(fmt.Sprintf(recursiveInitWatTemplate, levelsOverTheLimit))
@@ -47,7 +48,8 @@ func TestStackModelV1Activation(t *testing.T) {
 	t.Run("flag on: over the limit", func(t *testing.T) {
 		code := testcommon.WatToWasm(fmt.Sprintf(recursiveInitWatTemplate, levelsOverTheLimit))
 		deployWithFlag(t, code, vmhost.StackModelV1Flag, true, func(verify *testcommon.VMOutputVerifier) {
-			verify.ExecutionFailed().ReturnMessageContains(vmhost.ErrStackDepthLimit.Error())
+			// like the memory limit, the stack limit keeps the generic return message
+			verify.ExecutionFailed().ReturnMessage(vmhost.ErrExecutionFailed.Error())
 		})
 	})
 }

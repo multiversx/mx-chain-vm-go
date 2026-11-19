@@ -367,10 +367,6 @@ func (host *vmHost) ClearContextStateStack() {
 	host.blockchainContext.ClearStateStack()
 }
 
-// maxWasmStackDepth is the maximum number of nested wasm calls of one instance when stack
-// tracking is on. PROVISIONAL: to be settled with the analysis of the contracts on chain.
-const maxWasmStackDepth uint32 = 1000
-
 // instanceSettings are the parts of executor.InstanceConfig that are selected by enable epoch
 // flags. The rest of the config, the opcode costs, comes from the gas schedule.
 type instanceSettings struct {
@@ -378,7 +374,6 @@ type instanceSettings struct {
 	disallowStartFunction bool
 	disallowRefParams     bool
 	stackModelVersion     executor.StackModelVersion
-	maxStackDepth         uint32
 }
 
 func (host *vmHost) getInstanceSettingsForCurrentEpoch() instanceSettings {
@@ -402,7 +397,6 @@ func getInstanceSettings(isFlagEnabled func(flag core.EnableEpochFlag) bool) ins
 	}
 	if isFlagEnabled(vmhost.StackModelV1Flag) {
 		settings.stackModelVersion = executor.StackModelV1_0
-		settings.maxStackDepth = maxWasmStackDepth
 	}
 
 	return settings
@@ -423,7 +417,6 @@ func makeInstanceConfig(
 		DisallowStartFunction: settings.disallowStartFunction,
 		DisallowRefParams:     settings.disallowRefParams,
 		StackModelVersion:     settings.stackModelVersion,
-		MaxStackDepth:         settings.maxStackDepth,
 	}, nil
 }
 

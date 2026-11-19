@@ -482,7 +482,6 @@ typedef struct vm_exec_instance_config_t {
   bool disallow_start_function;
   bool disallow_ref_params;
   int32_t stack_model_version;
-  uint32_t max_stack_depth;
 } vm_exec_instance_config_t;
 
 /**

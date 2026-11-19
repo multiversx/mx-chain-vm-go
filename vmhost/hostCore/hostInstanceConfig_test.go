@@ -130,7 +130,6 @@ func TestVMHost_GetInstanceSettingsForCurrentEpoch(t *testing.T) {
 		disallowStartFunction: true,
 		disallowRefParams:     true,
 		stackModelVersion:     executor.StackModelV1_0,
-		maxStackDepth:         maxWasmStackDepth,
 	}, host.getInstanceSettingsForCurrentEpoch())
 }
 
@@ -140,7 +139,6 @@ func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 		disallowStartFunction: true,
 		disallowRefParams:     true,
 		stackModelVersion:     executor.StackModelV1_0,
-		maxStackDepth:         123,
 	}
 
 	t.Run("success clears caches", func(t *testing.T) {
@@ -153,7 +151,6 @@ func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 		require.True(t, exec.config.DisallowStartFunction)
 		require.True(t, exec.config.DisallowRefParams)
 		require.Equal(t, executor.StackModelV1_0, exec.config.StackModelVersion)
-		require.Equal(t, uint32(123), exec.config.MaxStackDepth)
 		require.NotNil(t, exec.config.OpcodeCosts)
 		require.Equal(t, settings, host.instanceSettings)
 		require.Equal(t, schedule, host.gasSchedule)

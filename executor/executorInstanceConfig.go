@@ -25,10 +25,6 @@ type InstanceConfig struct {
 	// StackModelVersion selects the stack model. When it is not StackModelDisabled, every
 	// wasm call is counted, and the instance traps when the estimated stack frames exceed the
 	// budget of the model, so that the reachable call depth no longer depends on the platform.
+	// The budget also bounds the depth, since every frame weighs at least the base weight.
 	StackModelVersion StackModelVersion
-
-	// MaxStackDepth is the maximum number of nested wasm calls of an instance. Zero means no
-	// depth limit (the budget of the stack model still applies). Used only when
-	// StackModelVersion is not StackModelDisabled.
-	MaxStackDepth uint32
 }

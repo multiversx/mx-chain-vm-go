@@ -40,13 +40,9 @@ const (
 	// due to over-allocation of WASM memory
 	BreakpointMemoryLimit
 
-	// BreakpointStackDepth means that Wasmer must stop immediately
-	// because the nested wasm calls exceeded the maximum stack depth
-	BreakpointStackDepth
-
-	// BreakpointStackWeight means that Wasmer must stop immediately
-	// because the estimated stack frames exceeded the stack weight budget
-	BreakpointStackWeight
+	// BreakpointStackLimit means that Wasmer must stop immediately because the estimated
+	// stack frames of the nested wasm calls exceeded the budget of the stack model
+	BreakpointStackLimit
 )
 
 const (
@@ -65,11 +61,8 @@ const (
 	// BreakpointOutOfGasString is the human-readable name of BreakpointOutOfGas
 	BreakpointOutOfGasString = "BreakpointOutOfGas"
 
-	// BreakpointStackDepthString is the human-readable name of BreakpointStackDepth
-	BreakpointStackDepthString = "BreakpointStackDepth"
-
-	// BreakpointStackWeightString is the human-readable name of BreakpointStackWeight
-	BreakpointStackWeightString = "BreakpointStackWeight"
+	// BreakpointStackLimitString is the human-readable name of BreakpointStackLimit
+	BreakpointStackLimitString = "BreakpointStackLimit"
 
 	// UnknownBreakpointString is the human-readable label for an unknown breakpoint value
 	UnknownBreakpointString = "unknown breakpoint"
@@ -121,10 +114,8 @@ func (b BreakpointValue) String() string {
 		return BreakpointSignalErrorString
 	case BreakpointOutOfGas:
 		return BreakpointOutOfGasString
-	case BreakpointStackDepth:
-		return BreakpointStackDepthString
-	case BreakpointStackWeight:
-		return BreakpointStackWeightString
+	case BreakpointStackLimit:
+		return BreakpointStackLimitString
 	default:
 		return UnknownBreakpointString
 	}

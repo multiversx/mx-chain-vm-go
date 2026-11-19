@@ -103,7 +103,7 @@ func TestToCWasmerInstanceConfig_CoversAllFields(t *testing.T) {
 	setAllFields(t, &wasmOps)
 	opcodeCost := (&Wasmer2Executor{}).extractOpcodeCost(&wasmOps)
 
-	cConfig := toCWasmerInstanceConfig(executor.OpcodeVersionV1_1, opcodeCost, true, true, executor.StackModelV1_0, 1000)
+	cConfig := toCWasmerInstanceConfig(executor.OpcodeVersionV1_1, opcodeCost, true, true, executor.StackModelV1_0)
 
 	cValue := reflect.ValueOf(cConfig)
 	requireAllFieldsSet(t, cValue, "instance config")

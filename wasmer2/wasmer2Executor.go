@@ -82,7 +82,6 @@ func (wasmerExecutor *Wasmer2Executor) SetInstanceConfig(instanceConfig executor
 		instanceConfig.DisallowStartFunction,
 		instanceConfig.DisallowRefParams,
 		instanceConfig.StackModelVersion,
-		instanceConfig.MaxStackDepth,
 	)
 	result := cWasmerExecutorSetInstanceConfig(wasmerExecutor.cgoExecutor, &cInstanceConfig)
 	if result != cWasmerOk {
