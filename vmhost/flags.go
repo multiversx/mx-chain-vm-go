@@ -40,7 +40,7 @@ const (
 	OutputRollbackOnDestContextFlag core.EnableEpochFlag = "OutputRollbackOnDestContextFlag"
 
 	// OpcodeV1_1Flag defines the flag that switches the executor to opcode version V1_1, which
-	// drops the legacy exception handling and reference type opcodes from the whitelist
+	// drops the legacy exception handling, reference type and tail call opcodes from the whitelist
 	OpcodeV1_1Flag core.EnableEpochFlag = "OpcodeV1_1Flag"
 
 	// DisallowStartFunctionFlag defines the flag that makes the executor reject contracts that

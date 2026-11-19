@@ -79,13 +79,23 @@ var forbiddenOpcodeCases = []struct {
 		instruction: `(table.set $tab (i32.const 0) (ref.func $main))`,
 	},
 	{
+		// the tail call proposal is not enabled in the validator, and not in the opcode whitelists
+		name:        "return_call",
+		instruction: `(return_call $main)`,
+	},
+	{
+		name:        "return_call_indirect",
+		declaration: `(table $tab 1 funcref) (elem (i32.const 0) $main)`,
+		instruction: `(return_call_indirect $tab (type $void) (i32.const 0))`,
+	},
+	{
 		name:        "table.size",
 		declaration: `(table $tab 1 funcref) (elem (i32.const 0) $main)`,
 		instruction: `(drop (table.size $tab))`,
 	},
 }
 
-func TestForbiddenOps_BulkAndSIMD(t *testing.T) {
+func TestForbiddenOps_BulkSIMDAndTailCalls(t *testing.T) {
 	for _, tc := range forbiddenOpcodeCases {
 		wat := fmt.Sprintf(forbiddenOpcodeWatTemplate, tc.declaration, tc.instruction)
 		testCase := testcommon.BuildInstanceCallTest(t).

@@ -105,7 +105,5 @@ MemoryGrow
 MemorySize
 Nop
 Return
-ReturnCall
-ReturnCallIndirect
 Select
 Unreachable
