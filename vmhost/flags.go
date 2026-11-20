@@ -52,6 +52,12 @@ const (
 	// signatures, which the compiler cannot handle
 	DisallowRefParamsFlag core.EnableEpochFlag = "DisallowRefParamsFlag"
 
+	// MeterLocalsPerFunctionFlag defines the flag that makes the executor meter the declared
+	// locals of a function as one count. Before it, every local declaration group (one per run
+	// of the same type) got the full LocalsUnmetered allowance, so splitting the locals into
+	// groups lowered the gas charged
+	MeterLocalsPerFunctionFlag core.EnableEpochFlag = "MeterLocalsPerFunctionFlag"
+
 	// StackModelV1Flag defines the flag that turns on stack tracking with the first stack model:
 	// every wasm call is counted, and the instance traps when the nested calls or the estimated
 	// stack frames exceed their limits, so that the reachable call depth no longer depends on

@@ -51,15 +51,16 @@ func toCWasmerInstanceConfig(
 	opcodeCost *executor.OpcodeCost,
 ) cWasmerInstanceConfigT {
 	return cWasmerInstanceConfigT{
-		opcode_version:          C.uint32_t(instanceConfig.OpcodeVersion),
-		opcode_cost:             *(*C.vm_exec_opcode_cost_t)(unsafe.Pointer(opcodeCost)),
-		unmetered_locals:        C.uint32_t(instanceConfig.UnmeteredLocals),
-		local_allocate_cost:     C.uint32_t(instanceConfig.LocalAllocateCost),
-		max_memory_grow:         C.uint32_t(instanceConfig.MaxMemoryGrow),
-		max_memory_grow_delta:   C.uint32_t(instanceConfig.MaxMemoryGrowDelta),
-		disallow_start_function: C.bool(instanceConfig.DisallowStartFunction),
-		disallow_ref_params:     C.bool(instanceConfig.DisallowRefParams),
-		stack_model_version:     C.uint32_t(instanceConfig.StackModelVersion),
+		opcode_version:            C.uint32_t(instanceConfig.OpcodeVersion),
+		opcode_cost:               *(*C.vm_exec_opcode_cost_t)(unsafe.Pointer(opcodeCost)),
+		meter_locals_per_function: C.bool(instanceConfig.MeterLocalsPerFunction),
+		unmetered_locals:          C.uint32_t(instanceConfig.UnmeteredLocals),
+		local_allocate_cost:       C.uint32_t(instanceConfig.LocalAllocateCost),
+		max_memory_grow:           C.uint32_t(instanceConfig.MaxMemoryGrow),
+		max_memory_grow_delta:     C.uint32_t(instanceConfig.MaxMemoryGrowDelta),
+		disallow_start_function:   C.bool(instanceConfig.DisallowStartFunction),
+		disallow_ref_params:       C.bool(instanceConfig.DisallowRefParams),
+		stack_model_version:       C.uint32_t(instanceConfig.StackModelVersion),
 	}
 }
 

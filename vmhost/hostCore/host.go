@@ -54,6 +54,7 @@ var allFlags = []core.EnableEpochFlag{
 	vmhost.OpcodeV1_1Flag,
 	vmhost.DisallowStartFunctionFlag,
 	vmhost.DisallowRefParamsFlag,
+	vmhost.MeterLocalsPerFunctionFlag,
 	vmhost.StackModelV1Flag,
 }
 
@@ -371,10 +372,11 @@ func (host *vmHost) ClearContextStateStack() {
 // instanceSettings are the parts of executor.InstanceConfig that are selected by enable epoch
 // flags. The rest of the config, the opcode costs, comes from the gas schedule.
 type instanceSettings struct {
-	opcodeVersion         executor.OpcodeVersion
-	disallowStartFunction bool
-	disallowRefParams     bool
-	stackModelVersion     executor.StackModelVersion
+	opcodeVersion          executor.OpcodeVersion
+	disallowStartFunction  bool
+	disallowRefParams      bool
+	meterLocalsPerFunction bool
+	stackModelVersion      executor.StackModelVersion
 }
 
 func (host *vmHost) getInstanceSettingsForCurrentEpoch() instanceSettings {
@@ -389,9 +391,10 @@ func (host *vmHost) getInstanceSettingsForEpoch(epoch uint32) instanceSettings {
 
 func getInstanceSettings(isFlagEnabled func(flag core.EnableEpochFlag) bool) instanceSettings {
 	settings := instanceSettings{
-		opcodeVersion:         executor.OpcodeVersionV1_0,
-		disallowStartFunction: isFlagEnabled(vmhost.DisallowStartFunctionFlag),
-		disallowRefParams:     isFlagEnabled(vmhost.DisallowRefParamsFlag),
+		opcodeVersion:          executor.OpcodeVersionV1_0,
+		disallowStartFunction:  isFlagEnabled(vmhost.DisallowStartFunctionFlag),
+		disallowRefParams:      isFlagEnabled(vmhost.DisallowRefParamsFlag),
+		meterLocalsPerFunction: isFlagEnabled(vmhost.MeterLocalsPerFunctionFlag),
 	}
 	if isFlagEnabled(vmhost.OpcodeV1_1Flag) {
 		settings.opcodeVersion = executor.OpcodeVersionV1_1
@@ -413,15 +416,16 @@ func makeInstanceConfig(
 	}
 
 	return executor.InstanceConfig{
-		OpcodeVersion:         settings.opcodeVersion,
-		OpcodeCost:            executor.NewOpcodeCost(gasCostConfig.WASMOpcodeCost),
-		UnmeteredLocals:       gasCostConfig.WASMOpcodeCost.LocalsUnmetered,
-		LocalAllocateCost:     gasCostConfig.WASMOpcodeCost.LocalAllocate,
-		MaxMemoryGrow:         gasCostConfig.WASMOpcodeCost.MaxMemoryGrow,
-		MaxMemoryGrowDelta:    gasCostConfig.WASMOpcodeCost.MaxMemoryGrowDelta,
-		DisallowStartFunction: settings.disallowStartFunction,
-		DisallowRefParams:     settings.disallowRefParams,
-		StackModelVersion:     settings.stackModelVersion,
+		OpcodeVersion:          settings.opcodeVersion,
+		OpcodeCost:             executor.NewOpcodeCost(gasCostConfig.WASMOpcodeCost),
+		MeterLocalsPerFunction: settings.meterLocalsPerFunction,
+		UnmeteredLocals:        gasCostConfig.WASMOpcodeCost.LocalsUnmetered,
+		LocalAllocateCost:      gasCostConfig.WASMOpcodeCost.LocalAllocate,
+		MaxMemoryGrow:          gasCostConfig.WASMOpcodeCost.MaxMemoryGrow,
+		MaxMemoryGrowDelta:     gasCostConfig.WASMOpcodeCost.MaxMemoryGrowDelta,
+		DisallowStartFunction:  settings.disallowStartFunction,
+		DisallowRefParams:      settings.disallowRefParams,
+		StackModelVersion:      settings.stackModelVersion,
 	}, nil
 }
 

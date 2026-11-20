@@ -131,14 +131,24 @@ func TestVMHost_GetInstanceSettingsForCurrentEpoch(t *testing.T) {
 		disallowRefParams:     true,
 		stackModelVersion:     executor.StackModelV1_0,
 	}, host.getInstanceSettingsForCurrentEpoch())
+
+	flags.set(vmhost.MeterLocalsPerFunctionFlag, true)
+	require.Equal(t, instanceSettings{
+		opcodeVersion:          executor.OpcodeVersionV1_0,
+		disallowStartFunction:  true,
+		disallowRefParams:      true,
+		meterLocalsPerFunction: true,
+		stackModelVersion:      executor.StackModelV1_0,
+	}, host.getInstanceSettingsForCurrentEpoch())
 }
 
 func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 	settings := instanceSettings{
-		opcodeVersion:         executor.OpcodeVersionV1_1,
-		disallowStartFunction: true,
-		disallowRefParams:     true,
-		stackModelVersion:     executor.StackModelV1_0,
+		opcodeVersion:          executor.OpcodeVersionV1_1,
+		disallowStartFunction:  true,
+		disallowRefParams:      true,
+		meterLocalsPerFunction: true,
+		stackModelVersion:      executor.StackModelV1_0,
 	}
 
 	t.Run("success clears caches", func(t *testing.T) {
@@ -150,6 +160,7 @@ func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 		require.Equal(t, executor.OpcodeVersionV1_1, exec.config.OpcodeVersion)
 		require.True(t, exec.config.DisallowStartFunction)
 		require.True(t, exec.config.DisallowRefParams)
+		require.True(t, exec.config.MeterLocalsPerFunction)
 		require.Equal(t, executor.StackModelV1_0, exec.config.StackModelVersion)
 		require.NotNil(t, exec.config.OpcodeCost)
 		require.Equal(t, settings, host.instanceSettings)
@@ -182,7 +193,7 @@ func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 }
 
 func TestVMHost_ReconfigureInstanceSettings(t *testing.T) {
-	for _, flag := range []core.EnableEpochFlag{vmhost.OpcodeV1_1Flag, vmhost.DisallowStartFunctionFlag, vmhost.DisallowRefParamsFlag, vmhost.StackModelV1Flag} {
+	for _, flag := range []core.EnableEpochFlag{vmhost.OpcodeV1_1Flag, vmhost.DisallowStartFunctionFlag, vmhost.DisallowRefParamsFlag, vmhost.MeterLocalsPerFunctionFlag, vmhost.StackModelV1Flag} {
 		t.Run(string(flag), func(t *testing.T) {
 			flags := newInstanceConfigFlags()
 			host, exec, runtime, _, blockchain := newInstanceConfigTestHost(flags)
@@ -236,6 +247,18 @@ func TestVMHost_EpochConfirmedPassesDisallowRefParams(t *testing.T) {
 	host.EpochConfirmed(5, 0)
 	require.Equal(t, 1, exec.calls)
 	require.True(t, exec.config.DisallowRefParams)
+}
+
+func TestVMHost_EpochConfirmedPassesMeterLocalsPerFunction(t *testing.T) {
+	flags := newInstanceConfigFlags()
+	host, exec, _, _, _ := newInstanceConfigTestHost(flags)
+	host.gasSchedule = config.MakeGasMapForTests()
+
+	flags.inEpoch[vmhost.MeterLocalsPerFunctionFlag] = true
+
+	host.EpochConfirmed(5, 0)
+	require.Equal(t, 1, exec.calls)
+	require.True(t, exec.config.MeterLocalsPerFunction)
 }
 
 func TestVMHost_GasScheduleChange(t *testing.T) {

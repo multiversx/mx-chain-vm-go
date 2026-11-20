@@ -473,6 +473,7 @@ typedef struct vm_exec_opcode_cost_t {
 typedef struct vm_exec_instance_config_t {
   uint32_t opcode_version;
   struct vm_exec_opcode_cost_t opcode_cost;
+  bool meter_locals_per_function;
   uint32_t unmetered_locals;
   uint32_t local_allocate_cost;
   uint32_t max_memory_grow;

@@ -13,6 +13,12 @@ type InstanceConfig struct {
 	// meter every opcode at zero.
 	OpcodeCost *OpcodeCost
 
+	// MeterLocalsPerFunction makes the executor meter the declared locals of a function as one
+	// count: the function is charged (LocalAllocate each) for its locals beyond UnmeteredLocals,
+	// however they are grouped. When it is not set, every local declaration group (one per run
+	// of the same type) is metered on its own and gets the full UnmeteredLocals allowance.
+	MeterLocalsPerFunction bool
+
 	// UnmeteredLocals is the number of local variables per function that are not charged for
 	// (gas schedule: WASMOpcodeCost.LocalsUnmetered).
 	UnmeteredLocals uint32

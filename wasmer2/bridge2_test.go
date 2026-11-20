@@ -104,21 +104,23 @@ func TestToCWasmerInstanceConfig_CoversAllFields(t *testing.T) {
 	opcodeCost := executor.NewOpcodeCost(&wasmOps)
 
 	instanceConfig := executor.InstanceConfig{
-		OpcodeVersion:         executor.OpcodeVersionV1_1,
-		OpcodeCost:            opcodeCost,
-		UnmeteredLocals:       1,
-		LocalAllocateCost:     4,
-		MaxMemoryGrow:         2,
-		MaxMemoryGrowDelta:    3,
-		DisallowStartFunction: true,
-		DisallowRefParams:     true,
-		StackModelVersion:     executor.StackModelV1_0,
+		OpcodeVersion:          executor.OpcodeVersionV1_1,
+		OpcodeCost:             opcodeCost,
+		MeterLocalsPerFunction: true,
+		UnmeteredLocals:        1,
+		LocalAllocateCost:      4,
+		MaxMemoryGrow:          2,
+		MaxMemoryGrowDelta:     3,
+		DisallowStartFunction:  true,
+		DisallowRefParams:      true,
+		StackModelVersion:      executor.StackModelV1_0,
 	}
 	cConfig := toCWasmerInstanceConfig(instanceConfig, opcodeCost)
 	require.Equal(t, uint32(instanceConfig.OpcodeVersion), uint32(cConfig.opcode_version))
 	require.Equal(t, uint32(instanceConfig.StackModelVersion), uint32(cConfig.stack_model_version))
 	require.True(t, bool(cConfig.disallow_start_function))
 	require.True(t, bool(cConfig.disallow_ref_params))
+	require.True(t, bool(cConfig.meter_locals_per_function))
 	require.Equal(t, uint32(1), uint32(cConfig.unmetered_locals))
 	require.Equal(t, uint32(4), uint32(cConfig.local_allocate_cost))
 	require.Equal(t, uint32(2), uint32(cConfig.max_memory_grow))
@@ -142,12 +144,13 @@ func TestInstanceConfig_FFILayout(t *testing.T) {
 	require.Zero(t, opcodeCost%4)
 	require.Equal(t, uintptr(0), unsafe.Offsetof(c.opcode_version))
 	require.Equal(t, uintptr(4), unsafe.Offsetof(c.opcode_cost))
-	require.Equal(t, opcodeCost+4, unsafe.Offsetof(c.unmetered_locals))
-	require.Equal(t, opcodeCost+8, unsafe.Offsetof(c.local_allocate_cost))
-	require.Equal(t, opcodeCost+12, unsafe.Offsetof(c.max_memory_grow))
-	require.Equal(t, opcodeCost+16, unsafe.Offsetof(c.max_memory_grow_delta))
-	require.Equal(t, opcodeCost+20, unsafe.Offsetof(c.disallow_start_function))
-	require.Equal(t, opcodeCost+21, unsafe.Offsetof(c.disallow_ref_params))
-	require.Equal(t, opcodeCost+24, unsafe.Offsetof(c.stack_model_version))
-	require.Equal(t, opcodeCost+28, unsafe.Sizeof(c))
+	require.Equal(t, opcodeCost+4, unsafe.Offsetof(c.meter_locals_per_function))
+	require.Equal(t, opcodeCost+8, unsafe.Offsetof(c.unmetered_locals))
+	require.Equal(t, opcodeCost+12, unsafe.Offsetof(c.local_allocate_cost))
+	require.Equal(t, opcodeCost+16, unsafe.Offsetof(c.max_memory_grow))
+	require.Equal(t, opcodeCost+20, unsafe.Offsetof(c.max_memory_grow_delta))
+	require.Equal(t, opcodeCost+24, unsafe.Offsetof(c.disallow_start_function))
+	require.Equal(t, opcodeCost+25, unsafe.Offsetof(c.disallow_ref_params))
+	require.Equal(t, opcodeCost+28, unsafe.Offsetof(c.stack_model_version))
+	require.Equal(t, opcodeCost+32, unsafe.Sizeof(c))
 }
