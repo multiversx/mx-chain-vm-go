@@ -457,7 +457,6 @@ typedef struct vm_exec_gas_schedule_t {
   uint32_t opcode_typedselect;
   uint32_t opcode_unreachable;
   uint32_t opcode_unwind;
-  uint32_t opcode_localallocate;
 } vm_exec_gas_schedule_t;
 
 /**
@@ -475,6 +474,7 @@ typedef struct vm_exec_instance_config_t {
   uint32_t opcode_version;
   struct vm_exec_gas_schedule_t gas_schedule;
   uint32_t unmetered_locals;
+  uint32_t local_allocate_cost;
   uint32_t max_memory_grow;
   uint32_t max_memory_grow_delta;
   bool disallow_start_function;

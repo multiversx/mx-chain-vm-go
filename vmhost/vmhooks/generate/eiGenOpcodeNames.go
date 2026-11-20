@@ -5,14 +5,10 @@ import (
 	"os"
 )
 
-// OpcodeNames holds the opcode and cost lists that the generator reads from cmd/input.
+// OpcodeNames holds the opcode lists that the generator reads from cmd/input.
 type OpcodeNames struct {
 	AllowedV1_0 []string
 	AllowedV1_1 []string
-
-	// AdditionalCosts are executor costs that are not charged per opcode, so they cannot
-	// be found in any of the allowed opcode lists.
-	AdditionalCosts []string
 }
 
 func loadOpcodeNamesForVersion(filePath string) []string {
@@ -35,17 +31,17 @@ func loadOpcodeNamesForVersion(filePath string) []string {
 	return names
 }
 
-// LoadOpcodeNames reads all opcode and cost lists from cmd/input.
+// LoadOpcodeNames reads all opcode lists from cmd/input.
 func LoadOpcodeNames() *OpcodeNames {
 	return &OpcodeNames{
-		AllowedV1_0:     loadOpcodeNamesForVersion("generate/cmd/input/wasm_allowed_opcodes_v1_0.txt"),
-		AllowedV1_1:     loadOpcodeNamesForVersion("generate/cmd/input/wasm_allowed_opcodes_v1_1.txt"),
-		AdditionalCosts: loadOpcodeNamesForVersion("generate/cmd/input/wasm_additional_costs.txt"),
+		AllowedV1_0: loadOpcodeNamesForVersion("generate/cmd/input/wasm_allowed_opcodes_v1_0.txt"),
+		AllowedV1_1: loadOpcodeNamesForVersion("generate/cmd/input/wasm_allowed_opcodes_v1_1.txt"),
 	}
 }
 
-// AllCostNames yields every cost that the VM hands over to the executor: the opcodes allowed
-// in any version, followed by the additional costs, which are not charged per opcode.
+// AllCostNames yields every cost that the VM hands over to the executor in the gas schedule: the
+// opcodes allowed in any version. Costs that are not charged per opcode (LocalAllocate) are fields
+// of the instance config instead.
 //
 // The result is the exact layout of the ExecutorGasSchedule structs on both sides of the FFI boundary,
 // so changing it requires rebuilding the executor.
@@ -65,9 +61,6 @@ func (on *OpcodeNames) AllCostNames() []string {
 	}
 	for _, opcodeName := range on.AllowedV1_1 {
 		addCost(opcodeName)
-	}
-	for _, costName := range on.AdditionalCosts {
-		addCost(costName)
 	}
 
 	return costNames

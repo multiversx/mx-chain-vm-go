@@ -54,6 +54,7 @@ func toCWasmerInstanceConfig(
 		opcode_version:          C.uint32_t(instanceConfig.OpcodeVersion),
 		gas_schedule:            *(*C.vm_exec_gas_schedule_t)(unsafe.Pointer(gasSchedule)),
 		unmetered_locals:        C.uint32_t(instanceConfig.UnmeteredLocals),
+		local_allocate_cost:     C.uint32_t(instanceConfig.LocalAllocateCost),
 		max_memory_grow:         C.uint32_t(instanceConfig.MaxMemoryGrow),
 		max_memory_grow_delta:   C.uint32_t(instanceConfig.MaxMemoryGrowDelta),
 		disallow_start_function: C.bool(instanceConfig.DisallowStartFunction),

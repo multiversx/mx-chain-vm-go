@@ -11,7 +11,7 @@ func WriteExecutorGasSchedule(out *eiGenWriter) {
 package executor
 
 // ExecutorGasSchedule is the part of the gas schedule that the executor needs: the cost of each
-// opcode, plus the additional costs not charged per opcode.
+// allowed opcode.
 //
 // The wasmer2 executor hands it to the C API as vm_exec_gas_schedule_t, so the two are
 // generated with the exact same layout.

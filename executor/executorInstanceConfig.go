@@ -9,13 +9,17 @@ type InstanceConfig struct {
 	// OpcodeVersion is the set of opcodes allowed in contracts.
 	OpcodeVersion OpcodeVersion
 
-	// GasSchedule is the gas cost of each opcode, plus the additional costs not charged per
-	// opcode. Required: an absent schedule would meter every opcode at zero.
+	// GasSchedule is the gas cost of each allowed opcode. Required: an absent schedule would
+	// meter every opcode at zero.
 	GasSchedule *ExecutorGasSchedule
 
 	// UnmeteredLocals is the number of local variables per function that are not charged for
 	// (gas schedule: WASMOpcodeCost.LocalsUnmetered).
 	UnmeteredLocals uint32
+
+	// LocalAllocateCost is the gas cost of each declared local beyond UnmeteredLocals
+	// (gas schedule: WASMOpcodeCost.LocalAllocate).
+	LocalAllocateCost uint32
 
 	// MaxMemoryGrow is the maximum number of memory.grow instructions an instance may execute
 	// (gas schedule: WASMOpcodeCost.MaxMemoryGrow).

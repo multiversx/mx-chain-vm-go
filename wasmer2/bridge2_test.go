@@ -107,6 +107,7 @@ func TestToCWasmerInstanceConfig_CoversAllFields(t *testing.T) {
 		OpcodeVersion:         executor.OpcodeVersionV1_1,
 		GasSchedule:           gasSchedule,
 		UnmeteredLocals:       1,
+		LocalAllocateCost:     4,
 		MaxMemoryGrow:         2,
 		MaxMemoryGrowDelta:    3,
 		DisallowStartFunction: true,
@@ -119,6 +120,7 @@ func TestToCWasmerInstanceConfig_CoversAllFields(t *testing.T) {
 	require.True(t, bool(cConfig.disallow_start_function))
 	require.True(t, bool(cConfig.disallow_ref_params))
 	require.Equal(t, uint32(1), uint32(cConfig.unmetered_locals))
+	require.Equal(t, uint32(4), uint32(cConfig.local_allocate_cost))
 	require.Equal(t, uint32(2), uint32(cConfig.max_memory_grow))
 	require.Equal(t, uint32(3), uint32(cConfig.max_memory_grow_delta))
 
@@ -141,10 +143,11 @@ func TestInstanceConfig_FFILayout(t *testing.T) {
 	require.Equal(t, uintptr(0), unsafe.Offsetof(c.opcode_version))
 	require.Equal(t, uintptr(4), unsafe.Offsetof(c.gas_schedule))
 	require.Equal(t, gasSchedule+4, unsafe.Offsetof(c.unmetered_locals))
-	require.Equal(t, gasSchedule+8, unsafe.Offsetof(c.max_memory_grow))
-	require.Equal(t, gasSchedule+12, unsafe.Offsetof(c.max_memory_grow_delta))
-	require.Equal(t, gasSchedule+16, unsafe.Offsetof(c.disallow_start_function))
-	require.Equal(t, gasSchedule+17, unsafe.Offsetof(c.disallow_ref_params))
-	require.Equal(t, gasSchedule+20, unsafe.Offsetof(c.stack_model_version))
-	require.Equal(t, gasSchedule+24, unsafe.Sizeof(c))
+	require.Equal(t, gasSchedule+8, unsafe.Offsetof(c.local_allocate_cost))
+	require.Equal(t, gasSchedule+12, unsafe.Offsetof(c.max_memory_grow))
+	require.Equal(t, gasSchedule+16, unsafe.Offsetof(c.max_memory_grow_delta))
+	require.Equal(t, gasSchedule+20, unsafe.Offsetof(c.disallow_start_function))
+	require.Equal(t, gasSchedule+21, unsafe.Offsetof(c.disallow_ref_params))
+	require.Equal(t, gasSchedule+24, unsafe.Offsetof(c.stack_model_version))
+	require.Equal(t, gasSchedule+28, unsafe.Sizeof(c))
 }

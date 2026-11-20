@@ -7,7 +7,7 @@
 package executor
 
 // ExecutorGasSchedule is the part of the gas schedule that the executor needs: the cost of each
-// opcode, plus the additional costs not charged per opcode.
+// allowed opcode.
 //
 // The wasmer2 executor hands it to the C API as vm_exec_gas_schedule_t, so the two are
 // generated with the exact same layout.
@@ -134,7 +134,6 @@ type ExecutorGasSchedule struct {
 	TypedSelect        uint32
 	Unreachable        uint32
 	Unwind             uint32
-	LocalAllocate      uint32
 }
 
 // NewExecutorGasSchedule extracts the executor gas schedule from the WASM opcode costs.
@@ -266,6 +265,5 @@ func NewExecutorGasSchedule(wasmOps *WASMOpcodeCost) *ExecutorGasSchedule {
 		TypedSelect:        wasmOps.TypedSelect,
 		Unreachable:        wasmOps.Unreachable,
 		Unwind:             wasmOps.Unwind,
-		LocalAllocate:      wasmOps.LocalAllocate,
 	}
 }
