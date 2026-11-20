@@ -27,9 +27,16 @@ func WriteExecutorOpcodeCost(out *eiGenWriter) {
 	fileScanner := bufio.NewScanner(readFile)
 	fileScanner.Split(bufio.ScanLines)
 
+	var opcodes []string
+	width := 0
 	for fileScanner.Scan() {
 		opcode := fileScanner.Text()
-		out.WriteString(fmt.Sprintf("\t%-30suint32\n", opcode))
+		opcodes = append(opcodes, opcode)
+		width = max(width, len(opcode))
+	}
+	// gofmt aligns the types one space after the longest field name
+	for _, opcode := range opcodes {
+		out.WriteString(fmt.Sprintf("\t%-*suint32\n", width+1, opcode))
 	}
 	out.WriteString("}\n")
 }

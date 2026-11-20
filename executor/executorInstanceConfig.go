@@ -9,9 +9,9 @@ type InstanceConfig struct {
 	// OpcodeVersion is the set of opcodes allowed in contracts.
 	OpcodeVersion OpcodeVersion
 
-	// GasSchedule is the gas cost of each allowed opcode. Required: an absent schedule would
+	// OpcodeCost is the gas cost of each allowed opcode. Required: an absent table would
 	// meter every opcode at zero.
-	GasSchedule *ExecutorGasSchedule
+	OpcodeCost *OpcodeCost
 
 	// UnmeteredLocals is the number of local variables per function that are not charged for
 	// (gas schedule: WASMOpcodeCost.LocalsUnmetered).

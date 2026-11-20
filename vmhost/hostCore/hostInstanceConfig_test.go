@@ -151,7 +151,7 @@ func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 		require.True(t, exec.config.DisallowStartFunction)
 		require.True(t, exec.config.DisallowRefParams)
 		require.Equal(t, executor.StackModelV1_0, exec.config.StackModelVersion)
-		require.NotNil(t, exec.config.GasSchedule)
+		require.NotNil(t, exec.config.OpcodeCost)
 		require.Equal(t, settings, host.instanceSettings)
 		require.Equal(t, schedule, host.gasSchedule)
 		require.Equal(t, schedule, metering.schedule)

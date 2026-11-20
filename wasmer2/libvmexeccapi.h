@@ -328,13 +328,13 @@ typedef struct vm_exec_compilation_options_t {
 } vm_exec_compilation_options_t;
 
 /**
- * FFI-safe mirror of `ExecutorGasSchedule`.
+ * FFI-safe mirror of `OpcodeCost`.
  *
- * This is a distinct type rather than a cast of `ExecutorGasSchedule` itself, so that
+ * This is a distinct type rather than a cast of `OpcodeCost` itself, so that
  * the general-purpose struct is free to change shape without touching the C
  * ABI, and vice versa.
  */
-typedef struct vm_exec_gas_schedule_t {
+typedef struct vm_exec_opcode_cost_t {
   uint32_t opcode_block;
   uint32_t opcode_br;
   uint32_t opcode_brif;
@@ -457,7 +457,7 @@ typedef struct vm_exec_gas_schedule_t {
   uint32_t opcode_typedselect;
   uint32_t opcode_unreachable;
   uint32_t opcode_unwind;
-} vm_exec_gas_schedule_t;
+} vm_exec_opcode_cost_t;
 
 /**
  * FFI-safe mirror of `InstanceConfig`.
@@ -472,7 +472,7 @@ typedef struct vm_exec_gas_schedule_t {
  */
 typedef struct vm_exec_instance_config_t {
   uint32_t opcode_version;
-  struct vm_exec_gas_schedule_t gas_schedule;
+  struct vm_exec_opcode_cost_t opcode_cost;
   uint32_t unmetered_locals;
   uint32_t local_allocate_cost;
   uint32_t max_memory_grow;

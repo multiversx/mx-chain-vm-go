@@ -1,7 +1,7 @@
 package vmhooksgenerate
 
-// WriteExecutorGasSchedule generates code for executor/executorGasSchedule.go
-func WriteExecutorGasSchedule(out *eiGenWriter) {
+// WriteOpcodeCost generates code for executor/executorOpcodeCost.go
+func WriteOpcodeCost(out *eiGenWriter) {
 	costNames := LoadOpcodeNames().AllCostNames()
 	maxNameLength := maxCostNameLength(costNames)
 
@@ -10,12 +10,12 @@ func WriteExecutorGasSchedule(out *eiGenWriter) {
 	out.WriteString(`
 package executor
 
-// ExecutorGasSchedule is the part of the gas schedule that the executor needs: the cost of each
+// OpcodeCost is the part of the gas schedule that the executor needs: the cost of each
 // allowed opcode.
 //
-// The wasmer2 executor hands it to the C API as vm_exec_gas_schedule_t, so the two are
+// The wasmer2 executor hands it to the C API as vm_exec_opcode_cost_t, so the two are
 // generated with the exact same layout.
-type ExecutorGasSchedule struct {`)
+type OpcodeCost struct {`)
 
 	for _, opcode := range costNames {
 		out.WriteString("\n\t")
@@ -29,13 +29,13 @@ type ExecutorGasSchedule struct {`)
 	out.WriteString(`
 }
 
-// NewExecutorGasSchedule extracts the executor gas schedule from the WASM opcode costs.
+// NewOpcodeCost extracts the opcode costs from the WASM opcode costs.
 // A nil input yields nil, which the executor rejects.
-func NewExecutorGasSchedule(wasmOps *WASMOpcodeCost) *ExecutorGasSchedule {
+func NewOpcodeCost(wasmOps *WASMOpcodeCost) *OpcodeCost {
 	if wasmOps == nil {
 		return nil
 	}
-	return &ExecutorGasSchedule{`)
+	return &OpcodeCost{`)
 
 	for _, opcode := range costNames {
 		out.WriteString("\n\t\t")

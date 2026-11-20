@@ -33,7 +33,7 @@ func newMemoryResetInstance(t *testing.T) executor.Instance {
 	exec, err := ExecutorFactory().CreateExecutor(executor.ExecutorFactoryArgs{
 		InstanceConfig: executor.InstanceConfig{
 			OpcodeVersion:      executor.OpcodeVersionV1_1,
-			GasSchedule:        executor.NewExecutorGasSchedule(gasCostConfig.WASMOpcodeCost),
+			OpcodeCost:         executor.NewOpcodeCost(gasCostConfig.WASMOpcodeCost),
 			MaxMemoryGrow:      20,
 			MaxMemoryGrowDelta: 10,
 		},

@@ -55,7 +55,7 @@ func testExecutorFactoryArgs(tb testing.TB, host vmhost.VMHost) executor.Executo
 		VMHooks: vmhooks.NewVMHooksImpl(host),
 		InstanceConfig: executor.InstanceConfig{
 			OpcodeVersion: executor.OpcodeVersionV1_1,
-			GasSchedule:   executor.NewExecutorGasSchedule(gasCostConfig.WASMOpcodeCost),
+			OpcodeCost:    executor.NewOpcodeCost(gasCostConfig.WASMOpcodeCost),
 		},
 	}
 }

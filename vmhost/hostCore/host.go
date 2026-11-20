@@ -414,7 +414,7 @@ func makeInstanceConfig(
 
 	return executor.InstanceConfig{
 		OpcodeVersion:         settings.opcodeVersion,
-		GasSchedule:           executor.NewExecutorGasSchedule(gasCostConfig.WASMOpcodeCost),
+		OpcodeCost:            executor.NewOpcodeCost(gasCostConfig.WASMOpcodeCost),
 		UnmeteredLocals:       gasCostConfig.WASMOpcodeCost.LocalsUnmetered,
 		LocalAllocateCost:     gasCostConfig.WASMOpcodeCost.LocalAllocate,
 		MaxMemoryGrow:         gasCostConfig.WASMOpcodeCost.MaxMemoryGrow,
