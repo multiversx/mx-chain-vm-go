@@ -19,7 +19,8 @@ const refSignatureWatTemplate = `(module
   (export "init" (func $init))
 )`
 
-// Reference types in signatures, as parameter or result, in an import or in a function of the contract.
+// Reference types in signatures, as parameter or result, in an import or in a function of the contract,
+// and as locals of a function (declared in its body, not in its signature).
 // With DisallowRefParamsFlag on, all of them must be refused. With it off, the outcome is
 // whatever the executor did before the flag existed: imports fail, own functions deploy.
 var refSignatureCases = []struct {
@@ -35,6 +36,9 @@ var refSignatureCases = []struct {
 	{name: "function, funcref param", declaration: `(func (param funcref) unreachable)`, deploysWithoutFlag: true},
 	{name: "function, externref result", declaration: `(func (result externref) unreachable)`, deploysWithoutFlag: true},
 	{name: "function, funcref result", declaration: `(func (result funcref) unreachable)`, deploysWithoutFlag: true},
+	{name: "local, externref", declaration: `(func (local externref))`, deploysWithoutFlag: true},
+	{name: "local, funcref", declaration: `(func (local funcref))`, deploysWithoutFlag: true},
+	{name: "local, externref among plain locals", declaration: `(func (local i32 i64) (local externref) (local f32))`, deploysWithoutFlag: true},
 }
 
 func TestDisallowRefParamsActivation(t *testing.T) {
