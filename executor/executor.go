@@ -9,12 +9,10 @@ import (
 // CompilationOptions contains configurations for instantiating an executor instance.
 //
 // The unmetered locals and the memory.grow limits are compiled into the instance, so they are
-// part of InstanceConfig, not of these options.
+// part of InstanceConfig, not of these options. Gas metering and runtime breakpoints are always on.
 type CompilationOptions struct {
-	GasLimit           uint64
-	OpcodeTrace        bool
-	Metering           bool
-	RuntimeBreakpoints bool
+	GasLimit    uint64
+	OpcodeTrace bool
 }
 
 // Executor defines the functionality needed to create any executor instance.

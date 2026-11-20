@@ -18,7 +18,5 @@ func TestCompilationOptions_FFILayout(t *testing.T) {
 	var opts cWasmerCompilationOptions
 	assert.Equal(t, uintptr(0), unsafe.Offsetof(opts.gas_limit))
 	assert.Equal(t, uintptr(8), unsafe.Offsetof(opts.opcode_trace))
-	assert.Equal(t, uintptr(9), unsafe.Offsetof(opts.metering))
-	assert.Equal(t, uintptr(10), unsafe.Offsetof(opts.runtime_breakpoints))
 	assert.Equal(t, uintptr(16), unsafe.Sizeof(opts))
 }

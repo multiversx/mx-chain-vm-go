@@ -37,10 +37,8 @@ const cWasmerOk = C.VM_EXEC_OK
 // renamed, retyped, or removed on either side is caught by the compiler.
 func toCWasmerCompilationOptions(options executor.CompilationOptions) cWasmerCompilationOptions {
 	return cWasmerCompilationOptions{
-		gas_limit:           C.uint64_t(options.GasLimit),
-		opcode_trace:        C.bool(options.OpcodeTrace),
-		metering:            C.bool(options.Metering),
-		runtime_breakpoints: C.bool(options.RuntimeBreakpoints),
+		gas_limit:    C.uint64_t(options.GasLimit),
+		opcode_trace: C.bool(options.OpcodeTrace),
 	}
 }
 

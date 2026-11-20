@@ -325,8 +325,6 @@ typedef struct vm_exec_vm_hook_c_func_pointers {
 typedef struct vm_exec_compilation_options_t {
   uint64_t gas_limit;
   bool opcode_trace;
-  bool metering;
-  bool runtime_breakpoints;
 } vm_exec_compilation_options_t;
 
 /**

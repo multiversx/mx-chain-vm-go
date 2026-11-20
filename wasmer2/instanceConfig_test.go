@@ -102,9 +102,7 @@ var startFunctionWritesMemory = []byte{
 }
 
 var startFunctionCompilationOptions = executor.CompilationOptions{
-	GasLimit:           1_000_000,
-	Metering:           true,
-	RuntimeBreakpoints: true,
+	GasLimit: 1_000_000,
 }
 
 func newStartFunctionTestExecutor(t *testing.T, disallowStartFunction bool) executor.Executor {

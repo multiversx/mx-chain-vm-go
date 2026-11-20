@@ -222,10 +222,8 @@ func (context *runtimeContext) makeInstanceFromCompiledCode(gasLimit uint64, new
 	}
 
 	options := executor.CompilationOptions{
-		GasLimit:           gasLimit,
-		OpcodeTrace:        false,
-		Metering:           true,
-		RuntimeBreakpoints: true,
+		GasLimit:    gasLimit,
+		OpcodeTrace: false,
 	}
 	newInstance, err := context.vmExecutor.NewInstanceFromCompiledCodeWithOptions(compiledCode, options)
 	if err != nil {
@@ -260,10 +258,8 @@ func (context *runtimeContext) makeInstanceFromContractByteCode(contract []byte,
 	}
 
 	options := executor.CompilationOptions{
-		GasLimit:           gasLimit,
-		OpcodeTrace:        false,
-		Metering:           true,
-		RuntimeBreakpoints: true,
+		GasLimit:    gasLimit,
+		OpcodeTrace: false,
 	}
 	newInstance, err := context.vmExecutor.NewInstanceWithOptions(contract, options)
 	if err != nil {
