@@ -10,16 +10,16 @@ import (
 
 var allOpcodeVersions = []executor.OpcodeVersion{executor.OpcodeVersionV1_0, executor.OpcodeVersionV1_1}
 
-func testOpcodeCosts(t *testing.T) *executor.WASMOpcodeCost {
+func testGasSchedule(t *testing.T) *executor.ExecutorGasSchedule {
 	gasCostConfig, err := config.CreateGasConfig(config.MakeGasMapForTests())
 	require.Nil(t, err)
-	return gasCostConfig.WASMOpcodeCost
+	return executor.NewExecutorGasSchedule(gasCostConfig.WASMOpcodeCost)
 }
 
 func testInstanceConfig(t *testing.T, opcodeVersion executor.OpcodeVersion, disallowStartFunction bool) executor.InstanceConfig {
 	return executor.InstanceConfig{
 		OpcodeVersion:         opcodeVersion,
-		OpcodeCosts:           testOpcodeCosts(t),
+		GasSchedule:           testGasSchedule(t),
 		DisallowStartFunction: disallowStartFunction,
 	}
 }
@@ -38,7 +38,7 @@ func TestWasmer2Executor_SetInstanceConfig(t *testing.T) {
 	for _, version := range allOpcodeVersions {
 		for _, disallowStartFunction := range []bool{false, true} {
 			require.Nil(t, wasmerExecutor.SetInstanceConfig(testInstanceConfig(t, version, disallowStartFunction)))
-			require.NotNil(t, wasmerExecutor.opcodeCost)
+			require.NotNil(t, wasmerExecutor.gasSchedule)
 		}
 	}
 }
@@ -68,19 +68,19 @@ func TestWasmer2ExecutorFactory_CreateExecutor_WithInstanceConfig(t *testing.T) 
 
 // An executor with no cost table does not fail loudly - it meters every opcode at zero and
 // runs contracts for free. Both ways of configuring one must refuse it.
-func TestWasmer2Executor_NilOpcodeCostsRejected(t *testing.T) {
+func TestWasmer2Executor_NilGasScheduleRejected(t *testing.T) {
 	t.Run("SetInstanceConfig", func(t *testing.T) {
 		wasmerExecutor, err := CreateExecutor()
 		require.Nil(t, err)
 		defer wasmerExecutor.destroy()
 
 		err = wasmerExecutor.SetInstanceConfig(executor.InstanceConfig{OpcodeVersion: executor.OpcodeVersionV1_1})
-		require.ErrorIs(t, err, executor.ErrNilOpcodeCosts)
+		require.ErrorIs(t, err, executor.ErrNilGasSchedule)
 	})
 
 	t.Run("CreateExecutor", func(t *testing.T) {
 		exec, err := ExecutorFactory().CreateExecutor(executor.ExecutorFactoryArgs{})
-		require.ErrorIs(t, err, executor.ErrNilOpcodeCosts)
+		require.ErrorIs(t, err, executor.ErrNilGasSchedule)
 		require.Nil(t, exec)
 	})
 }

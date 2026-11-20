@@ -24,7 +24,7 @@ type cUint8T C.uint8_t
 
 type cWasmerExecutorT C.vm_exec_executor_t
 type cWasmerInstanceT C.vm_exec_instance_t
-type cWasmerOpcodeCostT C.vm_exec_opcode_cost_t
+type cWasmerGasScheduleT C.vm_exec_gas_schedule_t
 type cWasmerResultT C.vm_exec_result_t
 type cWasmerCompilationOptions C.vm_exec_compilation_options_t
 type cWasmerInstanceConfigT C.vm_exec_instance_config_t
@@ -48,17 +48,17 @@ func toCWasmerCompilationOptions(options executor.CompilationOptions) cWasmerCom
 }
 
 // toCWasmerInstanceConfig converts the scalar fields one by one, like toCWasmerCompilationOptions.
-// The cost table is copied as a whole: OpcodeCost is generated with the exact layout of
-// vm_exec_opcode_cost_t, which TestOpcodeCost_LayoutMatchesC verifies.
+// The gas schedule is copied as a whole: executor.ExecutorGasSchedule is generated with the
+// exact layout of vm_exec_gas_schedule_t, which TestExecutorGasSchedule_LayoutMatchesC verifies.
 func toCWasmerInstanceConfig(
 	opcodeVersion executor.OpcodeVersion,
-	opcodeCost *OpcodeCost,
+	gasSchedule *executor.ExecutorGasSchedule,
 	disallowStartFunction bool,
 	disallowRefParams bool,
 	stackModelVersion executor.StackModelVersion,
 ) cWasmerInstanceConfigT {
 	return cWasmerInstanceConfigT{
-		opcode_cost:             *(*C.vm_exec_opcode_cost_t)(unsafe.Pointer(opcodeCost)),
+		gas_schedule:            *(*C.vm_exec_gas_schedule_t)(unsafe.Pointer(gasSchedule)),
 		opcode_version:          C.int32_t(opcodeVersion),
 		disallow_start_function: C.bool(disallowStartFunction),
 		disallow_ref_params:     C.bool(disallowRefParams),

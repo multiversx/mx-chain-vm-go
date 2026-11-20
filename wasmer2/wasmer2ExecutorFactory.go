@@ -18,13 +18,13 @@ func ExecutorFactory() *Wasmer2ExecutorFactory {
 
 // CreateExecutor creates a new Executor instance.
 //
-// The opcode cost table is required. It used to be applied only when present, so that tests
+// The gas schedule is required. It used to be applied only when present, so that tests
 // which had not built one could still create an executor - but an executor without a cost
 // table does not fail, it meters every opcode at zero, and the contracts it runs are free.
 // A caller with no schedule of its own passes config.MakeGasMapForTests.
 func (wef *Wasmer2ExecutorFactory) CreateExecutor(args executor.ExecutorFactoryArgs) (executor.Executor, error) {
-	if args.InstanceConfig.OpcodeCosts == nil {
-		return nil, executor.ErrNilOpcodeCosts
+	if args.InstanceConfig.GasSchedule == nil {
+		return nil, executor.ErrNilGasSchedule
 	}
 
 	signal.Reset()

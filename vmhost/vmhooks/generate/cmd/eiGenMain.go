@@ -64,11 +64,11 @@ func main() {
 	fmt.Printf("Generated code for %d executor callback methods.\n", len(eiMetadata.AllFunctions))
 
 	writeExecutorOpcodeCosts()
-	writeWasmer2OpcodeCost()
+	writeExecutorGasSchedule()
 	writeWASMOpcodeCostFuncHelpers()
 	writeWASMOpcodeCostConfigHelpers()
-	writeRustOpcodeCost()
-	writeRustCapiOpcodeCost()
+	writeRustExecutorGasSchedule()
+	writeRustCapiGasSchedule()
 	writeRustWasmerOpcodeCost()
 	writeRustStackModelVersions()
 	writeRustWasmerStackEffects()
@@ -193,22 +193,22 @@ func writeWASMOpcodeCostConfigHelpers() {
 	eapigen.WriteWASMOpcodeCostConfigHelpers(out)
 }
 
-func writeWasmer2OpcodeCost() {
-	out := eapigen.NewEIGenWriter(pathToApiPackage, "../../wasmer2/opcodeCost.go")
+func writeExecutorGasSchedule() {
+	out := eapigen.NewEIGenWriter(pathToApiPackage, "../../executor/executorGasSchedule.go")
 	defer out.Close()
-	eapigen.WriteWasmer2OpcodeCost(out)
+	eapigen.WriteExecutorGasSchedule(out)
 }
 
-func writeRustOpcodeCost() {
-	out := eapigen.NewEIGenWriter(pathToApiPackage, "generate/cmd/output/opcode_cost.rs")
+func writeRustExecutorGasSchedule() {
+	out := eapigen.NewEIGenWriter(pathToApiPackage, "generate/cmd/output/executor_gas_schedule.rs")
 	defer out.Close()
-	eapigen.WriteRustOpcodeCost(out)
+	eapigen.WriteRustExecutorGasSchedule(out)
 }
 
-func writeRustCapiOpcodeCost() {
-	out := eapigen.NewEIGenWriter(pathToApiPackage, "generate/cmd/output/capi_opcode_cost.rs")
+func writeRustCapiGasSchedule() {
+	out := eapigen.NewEIGenWriter(pathToApiPackage, "generate/cmd/output/capi_gas_schedule.rs")
 	defer out.Close()
-	eapigen.WriteRustCapiOpcodeCost(out)
+	eapigen.WriteRustCapiGasSchedule(out)
 }
 
 func writeRustWasmerOpcodeCost() {
@@ -253,12 +253,12 @@ func tryCopyFilesToRustExecutorRepo() {
 		filepath.Join(rustExecutorPath, "vm-executor/src/new_traits/vm_hooks_legacy_adapter.rs"),
 	)
 	copyFile(
-		filepath.Join(pathToApiPackage, "generate/cmd/output/opcode_cost.rs"),
-		filepath.Join(rustExecutorPath, "vm-executor/src/opcode_cost.rs"),
+		filepath.Join(pathToApiPackage, "generate/cmd/output/executor_gas_schedule.rs"),
+		filepath.Join(rustExecutorPath, "vm-executor/src/executor_gas_schedule.rs"),
 	)
 	copyFile(
-		filepath.Join(pathToApiPackage, "generate/cmd/output/capi_opcode_cost.rs"),
-		filepath.Join(rustExecutorPath, "c-api/src/capi_opcode_cost.rs"),
+		filepath.Join(pathToApiPackage, "generate/cmd/output/capi_gas_schedule.rs"),
+		filepath.Join(rustExecutorPath, "c-api/src/capi_gas_schedule.rs"),
 	)
 	copyFile(
 		filepath.Join(pathToApiPackage, "generate/cmd/output/capi_vm_hook.rs"),

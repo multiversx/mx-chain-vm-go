@@ -19,7 +19,7 @@ type Wasmer2Executor struct {
 	vmHooksPtr     uintptr
 	vmHooksPtrPtr  unsafe.Pointer
 
-	opcodeCost *OpcodeCost
+	gasSchedule *executor.ExecutorGasSchedule
 }
 
 // CreateExecutor creates a new wasmer executor.
@@ -61,24 +61,25 @@ func (wasmerExecutor *Wasmer2Executor) destroy() {
 	wasmerExecutor.cgoExecutor = nil
 }
 
-// SetInstanceConfig sets the opcode version, the opcode costs, the start function policy and
+// SetInstanceConfig sets the opcode version, the gas schedule, the start function policy and
 // the stack model,
 // for all instances created from now on.
 func (wasmerExecutor *Wasmer2Executor) SetInstanceConfig(instanceConfig executor.InstanceConfig) error {
-	if instanceConfig.OpcodeCosts == nil {
-		// Checked here rather than left to extractOpcodeCost, which reads every field and
-		// would panic inside cgo-locked code.
-		return executor.ErrNilOpcodeCosts
+	if instanceConfig.GasSchedule == nil {
+		// Checked here rather than left to the copy below, which would panic inside
+		// cgo-locked code.
+		return executor.ErrNilGasSchedule
 	}
 
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 
-	// extract only wasmer2 opcodes
-	wasmerExecutor.opcodeCost = wasmerExecutor.extractOpcodeCost(instanceConfig.OpcodeCosts)
+	// keep a copy, so that later changes by the caller do not reach the executor
+	gasSchedule := *instanceConfig.GasSchedule
+	wasmerExecutor.gasSchedule = &gasSchedule
 	cInstanceConfig := toCWasmerInstanceConfig(
 		instanceConfig.OpcodeVersion,
-		wasmerExecutor.opcodeCost,
+		wasmerExecutor.gasSchedule,
 		instanceConfig.DisallowStartFunction,
 		instanceConfig.DisallowRefParams,
 		instanceConfig.StackModelVersion,

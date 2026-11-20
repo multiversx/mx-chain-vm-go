@@ -59,15 +59,15 @@ func TestToCWasmerCompilationOptions_CoversAllFields(t *testing.T) {
 		"field count mismatch between Go and C compilation options")
 }
 
-// OpcodeCost is reinterpreted as vm_exec_opcode_cost_t via unsafe.Pointer, so
+// executor.ExecutorGasSchedule is reinterpreted as vm_exec_gas_schedule_t via unsafe.Pointer, so
 // the two must have identical layout: same fields, in the same order, at the same offsets.
-func TestOpcodeCost_LayoutMatchesC(t *testing.T) {
-	goType := reflect.TypeOf(OpcodeCost{})
-	cType := reflect.TypeOf(cWasmerOpcodeCostT{})
+func TestExecutorGasSchedule_LayoutMatchesC(t *testing.T) {
+	goType := reflect.TypeOf(executor.ExecutorGasSchedule{})
+	cType := reflect.TypeOf(cWasmerGasScheduleT{})
 	cFields := namedFields(cType)
 
-	require.Equal(t, goType.Size(), cType.Size(), "size mismatch between Go and C opcode costs")
-	require.Equal(t, goType.NumField(), len(cFields), "field count mismatch between Go and C opcode costs")
+	require.Equal(t, goType.Size(), cType.Size(), "size mismatch between Go and C gas schedule")
+	require.Equal(t, goType.NumField(), len(cFields), "field count mismatch between Go and C gas schedule")
 	for i, cField := range cFields {
 		goField := goType.Field(i)
 		cName := strings.TrimPrefix(cField.Name, "opcode_")
@@ -78,13 +78,13 @@ func TestOpcodeCost_LayoutMatchesC(t *testing.T) {
 	}
 }
 
-// Every OpcodeCost field must be populated from executor.WASMOpcodeCost.
-func TestExtractOpcodeCost_CoversAllFields(t *testing.T) {
+// Every ExecutorGasSchedule field must be populated from executor.WASMOpcodeCost.
+func TestNewExecutorGasSchedule_CoversAllFields(t *testing.T) {
 	wasmOps := executor.WASMOpcodeCost{}
 	setAllFields(t, &wasmOps)
 
-	opcodeCost := (&Wasmer2Executor{}).extractOpcodeCost(&wasmOps)
-	requireAllFieldsSet(t, reflect.ValueOf(*opcodeCost), "opcode cost")
+	gasSchedule := executor.NewExecutorGasSchedule(&wasmOps)
+	requireAllFieldsSet(t, reflect.ValueOf(*gasSchedule), "gas schedule")
 }
 
 // Every hook in vm_exec_vm_hook_c_func_pointers must be given a function pointer.
@@ -96,19 +96,19 @@ func TestPopulateCgoFunctionPointers_CoversAllFields(t *testing.T) {
 }
 
 // Guards toCWasmerInstanceConfig the same way: every field of vm_exec_instance_config_t must be
-// populated, there must be one per executor.InstanceConfig field, and the cost table must arrive
+// populated, there must be one per executor.InstanceConfig field, and the gas schedule must arrive
 // exactly as extracted.
 func TestToCWasmerInstanceConfig_CoversAllFields(t *testing.T) {
 	wasmOps := executor.WASMOpcodeCost{}
 	setAllFields(t, &wasmOps)
-	opcodeCost := (&Wasmer2Executor{}).extractOpcodeCost(&wasmOps)
+	gasSchedule := executor.NewExecutorGasSchedule(&wasmOps)
 
-	cConfig := toCWasmerInstanceConfig(executor.OpcodeVersionV1_1, opcodeCost, true, true, executor.StackModelV1_0)
+	cConfig := toCWasmerInstanceConfig(executor.OpcodeVersionV1_1, gasSchedule, true, true, executor.StackModelV1_0)
 
 	cValue := reflect.ValueOf(cConfig)
 	requireAllFieldsSet(t, cValue, "instance config")
 	require.Equal(t, reflect.TypeOf(executor.InstanceConfig{}).NumField(), len(namedFields(cValue.Type())),
 		"field count mismatch between Go and C instance config")
-	require.Equal(t, *(*cWasmerOpcodeCostT)(unsafe.Pointer(opcodeCost)), cWasmerOpcodeCostT(cConfig.opcode_cost),
-		"cost table not copied verbatim")
+	require.Equal(t, *(*cWasmerGasScheduleT)(unsafe.Pointer(gasSchedule)), cWasmerGasScheduleT(cConfig.gas_schedule),
+		"gas schedule not copied verbatim")
 }

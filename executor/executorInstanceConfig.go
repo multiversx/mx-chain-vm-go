@@ -9,9 +9,9 @@ type InstanceConfig struct {
 	// OpcodeVersion is the set of opcodes allowed in contracts.
 	OpcodeVersion OpcodeVersion
 
-	// OpcodeCosts is the gas cost of each opcode. Required: an absent table would meter
-	// every opcode at zero.
-	OpcodeCosts *WASMOpcodeCost
+	// GasSchedule is the gas cost of each opcode, plus the additional costs not charged per
+	// opcode. Required: an absent schedule would meter every opcode at zero.
+	GasSchedule *ExecutorGasSchedule
 
 	// DisallowStartFunction makes the executor reject contracts that declare a WebAssembly
 	// start function, which would otherwise run as part of instantiation.

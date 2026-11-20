@@ -47,7 +47,7 @@ func LoadOpcodeNames() *OpcodeNames {
 // AllCostNames yields every cost that the VM hands over to the executor: the opcodes allowed
 // in any version, followed by the additional costs, which are not charged per opcode.
 //
-// The result is the exact layout of the OpcodeCost structs on both sides of the FFI boundary,
+// The result is the exact layout of the ExecutorGasSchedule structs on both sides of the FFI boundary,
 // so changing it requires rebuilding the executor.
 func (on *OpcodeNames) AllCostNames() []string {
 	var costNames []string

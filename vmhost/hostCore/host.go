@@ -413,7 +413,7 @@ func makeInstanceConfig(
 
 	return executor.InstanceConfig{
 		OpcodeVersion:         settings.opcodeVersion,
-		OpcodeCosts:           gasCostConfig.WASMOpcodeCost,
+		GasSchedule:           executor.NewExecutorGasSchedule(gasCostConfig.WASMOpcodeCost),
 		DisallowStartFunction: settings.disallowStartFunction,
 		DisallowRefParams:     settings.disallowRefParams,
 		StackModelVersion:     settings.stackModelVersion,

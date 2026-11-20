@@ -4,11 +4,14 @@
 // !!!!!!!!!!!!!!!!!!!!!! AUTO-GENERATED FILE !!!!!!!!!!!!!!!!!!!!!!
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-package wasmer2
+package executor
 
-import "github.com/multiversx/mx-chain-vm-go/executor"
-
-type OpcodeCost struct {
+// ExecutorGasSchedule is the part of the gas schedule that the executor needs: the cost of each
+// opcode, plus the additional costs not charged per opcode.
+//
+// The wasmer2 executor hands it to the C API as vm_exec_gas_schedule_t, so the two are
+// generated with the exact same layout.
+type ExecutorGasSchedule struct {
 	Block              uint32
 	Br                 uint32
 	BrIf               uint32
@@ -134,8 +137,13 @@ type OpcodeCost struct {
 	LocalAllocate      uint32
 }
 
-func (wasmerExecutor *Wasmer2Executor) extractOpcodeCost(wasmOps *executor.WASMOpcodeCost) *OpcodeCost {
-	return &OpcodeCost{
+// NewExecutorGasSchedule extracts the executor gas schedule from the WASM opcode costs.
+// A nil input yields nil, which the executor rejects.
+func NewExecutorGasSchedule(wasmOps *WASMOpcodeCost) *ExecutorGasSchedule {
+	if wasmOps == nil {
+		return nil
+	}
+	return &ExecutorGasSchedule{
 		Block:              wasmOps.Block,
 		Br:                 wasmOps.Br,
 		BrIf:               wasmOps.BrIf,
