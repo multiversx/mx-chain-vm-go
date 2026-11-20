@@ -41,14 +41,6 @@ func newWASMValidator(
 	}
 }
 
-func (validator *wasmValidator) verifyMemoryDeclaration(instance executor.Instance) error {
-	if !instance.HasMemory() {
-		return vmhost.ErrMemoryDeclarationMissing
-	}
-
-	return nil
-}
-
 func (validator *wasmValidator) verifyFunctions(instance executor.Instance) error {
 	functionNames := instance.GetFunctionNames()
 	if functionNames == nil {

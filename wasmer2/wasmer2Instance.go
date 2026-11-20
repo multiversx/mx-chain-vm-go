@@ -270,11 +270,6 @@ func (instance *Wasmer2Instance) ValidateFunctionArities() error {
 	return nil
 }
 
-// HasMemory checks whether the instance has at least one exported memory.
-func (instance *Wasmer2Instance) HasMemory() bool {
-	return true
-}
-
 // MemLoad returns the contents from the given offset of the WASM memory.
 func (instance *Wasmer2Instance) MemLoad(memPtr executor.MemPtr, length executor.MemLength) ([]byte, error) {
 	return executor.MemLoadFromMemory(&instance.memory, memPtr, length)

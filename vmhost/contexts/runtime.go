@@ -644,7 +644,7 @@ func (context *runtimeContext) GetRuntimeBreakpointValue() vmhost.BreakpointValu
 	return vmhost.BreakpointValue(inst.GetBreakpointValue())
 }
 
-// VerifyContractCode performs validation on the WASM bytecode (declaration of memory and legal functions).
+// VerifyContractCode validates the exported function names and the imports gated by epoch flags.
 func (context *runtimeContext) VerifyContractCode() error {
 	if !context.verifyCode {
 		return nil
@@ -652,13 +652,7 @@ func (context *runtimeContext) VerifyContractCode() error {
 
 	context.verifyCode = false
 
-	err := context.validator.verifyMemoryDeclaration(context.iTracker.Instance())
-	if err != nil {
-		logRuntime.Trace("verify contract code", "error", err)
-		return err
-	}
-
-	err = context.validator.verifyFunctions(context.iTracker.Instance())
+	err := context.validator.verifyFunctions(context.iTracker.Instance())
 	if err != nil {
 		logRuntime.Trace("verify contract code", "error", err)
 		return err
