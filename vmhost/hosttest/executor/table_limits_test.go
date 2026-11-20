@@ -8,7 +8,7 @@ import (
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 )
 
-// must match maxAllowedTableElements in vmhost/contexts/validator.go
+// must match MAX_TABLE_ELEMENTS in mx-vm-executor-rs vm-executor/src/contract_limits.rs
 const maxAllowedTableElements = 10000
 
 const tableLimitWatTemplate = `(module
