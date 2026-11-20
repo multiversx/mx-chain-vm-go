@@ -7,11 +7,11 @@ import (
 )
 
 // CompilationOptions contains configurations for instantiating an executor instance.
+//
+// The unmetered locals and the memory.grow limits are compiled into the instance, so they are
+// part of InstanceConfig, not of these options.
 type CompilationOptions struct {
 	GasLimit           uint64
-	UnmeteredLocals    uint64
-	MaxMemoryGrow      uint64
-	MaxMemoryGrowDelta uint64
 	OpcodeTrace        bool
 	Metering           bool
 	RuntimeBreakpoints bool

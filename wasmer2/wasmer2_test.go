@@ -4,42 +4,21 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/multiversx/mx-chain-vm-go/executor"
 	"github.com/stretchr/testify/assert"
 )
 
+// TestCompilationOptions_FFILayout pins the layout of vm_exec_compilation_options_t as cgo sees
+// it, from the header. The Rust side checks the same numbers on its #[repr(C)] struct
+// (capi_compilation_options.rs, test `layout`), so a library built from another layout fails one
+// of the two. executor.CompilationOptions itself is converted field by field
+// (toCWasmerCompilationOptions), so its own layout does not matter.
 func TestCompilationOptions_FFILayout(t *testing.T) {
 	t.Parallel()
 
-	opts := executor.CompilationOptions{}
-
-	// CompilationOptions is cast to (*cWasmerCompilationOptions)(unsafe.Pointer(&options))
-	// and passed across Cgo to the C/Rust FFI layer (vm_exec_compilation_options_t).
-	// Its struct layout, field sizes, and offsets must strictly match the Rust #[repr(C)] struct:
-	// pub struct CompilationOptions {
-	//     pub gas_limit: u64,
-	//     pub unmetered_locals: u64,
-	//     pub max_memory_grow: u64,
-	//     pub max_memory_grow_delta: u64,
-	//     pub opcode_trace: bool,
-	//     pub metering: bool,
-	//     pub runtime_breakpoints: bool,
-	// }
-	assert.Equal(t, uintptr(40), unsafe.Sizeof(opts), "CompilationOptions struct size must be exactly 40 bytes")
-	assert.Equal(t, uintptr(0), unsafe.Offsetof(opts.GasLimit), "GasLimit offset must be 0")
-	assert.Equal(t, uintptr(8), unsafe.Offsetof(opts.UnmeteredLocals), "UnmeteredLocals offset must be 8")
-	assert.Equal(t, uintptr(16), unsafe.Offsetof(opts.MaxMemoryGrow), "MaxMemoryGrow offset must be 16")
-	assert.Equal(t, uintptr(24), unsafe.Offsetof(opts.MaxMemoryGrowDelta), "MaxMemoryGrowDelta offset must be 24")
-	assert.Equal(t, uintptr(32), unsafe.Offsetof(opts.OpcodeTrace), "OpcodeTrace offset must be 32")
-	assert.Equal(t, uintptr(33), unsafe.Offsetof(opts.Metering), "Metering offset must be 33")
-	assert.Equal(t, uintptr(34), unsafe.Offsetof(opts.RuntimeBreakpoints), "RuntimeBreakpoints offset must be 34")
-
-	// Field sizes
-	assert.Equal(t, uintptr(8), unsafe.Sizeof(opts.GasLimit))
-	assert.Equal(t, uintptr(8), unsafe.Sizeof(opts.UnmeteredLocals))
-	assert.Equal(t, uintptr(8), unsafe.Sizeof(opts.MaxMemoryGrow))
-	assert.Equal(t, uintptr(8), unsafe.Sizeof(opts.MaxMemoryGrowDelta))
-	assert.Equal(t, uintptr(1), unsafe.Sizeof(opts.OpcodeTrace))
-	assert.Equal(t, uintptr(1), unsafe.Sizeof(opts.Metering))
-	assert.Equal(t, uintptr(1), unsafe.Sizeof(opts.RuntimeBreakpoints))
+	var opts cWasmerCompilationOptions
+	assert.Equal(t, uintptr(0), unsafe.Offsetof(opts.gas_limit))
+	assert.Equal(t, uintptr(8), unsafe.Offsetof(opts.opcode_trace))
+	assert.Equal(t, uintptr(9), unsafe.Offsetof(opts.metering))
+	assert.Equal(t, uintptr(10), unsafe.Offsetof(opts.runtime_breakpoints))
+	assert.Equal(t, uintptr(16), unsafe.Sizeof(opts))
 }

@@ -3708,9 +3708,12 @@ func runMemGrowTest(
 			WithArguments(repsBytes, deltaBytes).
 			Build()).
 		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
-			gasSchedule := host.Metering().GasSchedule()
-			gasSchedule.WASMOpcodeCost.MaxMemoryGrow = maxMemGrow
-			gasSchedule.WASMOpcodeCost.MaxMemoryGrowDelta = maxMemGrowDelta
+			// the limits are part of the executor's instance config, which a gas schedule change
+			// rebuilds; changing the host's parsed gas schedule alone would not reach the executor
+			gasSchedule := copyGasScheduleMap(host.GetGasScheduleMap())
+			gasSchedule["WASMOpcodeCost"]["MaxMemoryGrow"] = uint64(maxMemGrow)
+			gasSchedule["WASMOpcodeCost"]["MaxMemoryGrowDelta"] = uint64(maxMemGrowDelta)
+			host.GasScheduleChange(gasSchedule)
 		}).
 		AndAssertResults(func(host vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
 			verify.ReturnCode(expectedRetCode)
@@ -3720,6 +3723,17 @@ func runMemGrowTest(
 				require.Contains(tb, string(vmOutput.Logs[0].GetFirstDataItem()), vmhost.ErrMemoryLimit.Error())
 			}
 		})
+}
+
+func copyGasScheduleMap(gasSchedule config.GasScheduleMap) config.GasScheduleMap {
+	result := make(config.GasScheduleMap, len(gasSchedule))
+	for section, costs := range gasSchedule {
+		result[section] = make(map[string]uint64, len(costs))
+		for name, cost := range costs {
+			result[section][name] = cost
+		}
+	}
+	return result
 }
 
 func TestExecution_Opcodes_MemGrowWrongIndex(t *testing.T) {

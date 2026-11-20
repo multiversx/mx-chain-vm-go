@@ -77,13 +77,7 @@ func (wasmerExecutor *Wasmer2Executor) SetInstanceConfig(instanceConfig executor
 	// keep a copy, so that later changes by the caller do not reach the executor
 	gasSchedule := *instanceConfig.GasSchedule
 	wasmerExecutor.gasSchedule = &gasSchedule
-	cInstanceConfig := toCWasmerInstanceConfig(
-		instanceConfig.OpcodeVersion,
-		wasmerExecutor.gasSchedule,
-		instanceConfig.DisallowStartFunction,
-		instanceConfig.DisallowRefParams,
-		instanceConfig.StackModelVersion,
-	)
+	cInstanceConfig := toCWasmerInstanceConfig(instanceConfig, wasmerExecutor.gasSchedule)
 	result := cWasmerExecutorSetInstanceConfig(wasmerExecutor.cgoExecutor, &cInstanceConfig)
 	if result != cWasmerOk {
 		return newWrappedError(ErrFailedInstantiation)

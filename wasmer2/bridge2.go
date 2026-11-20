@@ -37,32 +37,30 @@ const cWasmerOk = C.VM_EXEC_OK
 // renamed, retyped, or removed on either side is caught by the compiler.
 func toCWasmerCompilationOptions(options executor.CompilationOptions) cWasmerCompilationOptions {
 	return cWasmerCompilationOptions{
-		gas_limit:             C.uint64_t(options.GasLimit),
-		unmetered_locals:      C.uint64_t(options.UnmeteredLocals),
-		max_memory_grow:       C.uint64_t(options.MaxMemoryGrow),
-		max_memory_grow_delta: C.uint64_t(options.MaxMemoryGrowDelta),
-		opcode_trace:          C.bool(options.OpcodeTrace),
-		metering:              C.bool(options.Metering),
-		runtime_breakpoints:   C.bool(options.RuntimeBreakpoints),
+		gas_limit:           C.uint64_t(options.GasLimit),
+		opcode_trace:        C.bool(options.OpcodeTrace),
+		metering:            C.bool(options.Metering),
+		runtime_breakpoints: C.bool(options.RuntimeBreakpoints),
 	}
 }
 
 // toCWasmerInstanceConfig converts the scalar fields one by one, like toCWasmerCompilationOptions.
 // The gas schedule is copied as a whole: executor.ExecutorGasSchedule is generated with the
 // exact layout of vm_exec_gas_schedule_t, which TestExecutorGasSchedule_LayoutMatchesC verifies.
+// It is passed separately, since the executor keeps its own copy of it.
 func toCWasmerInstanceConfig(
-	opcodeVersion executor.OpcodeVersion,
+	instanceConfig executor.InstanceConfig,
 	gasSchedule *executor.ExecutorGasSchedule,
-	disallowStartFunction bool,
-	disallowRefParams bool,
-	stackModelVersion executor.StackModelVersion,
 ) cWasmerInstanceConfigT {
 	return cWasmerInstanceConfigT{
+		opcode_version:          C.uint32_t(instanceConfig.OpcodeVersion),
 		gas_schedule:            *(*C.vm_exec_gas_schedule_t)(unsafe.Pointer(gasSchedule)),
-		opcode_version:          C.int32_t(opcodeVersion),
-		disallow_start_function: C.bool(disallowStartFunction),
-		disallow_ref_params:     C.bool(disallowRefParams),
-		stack_model_version:     C.int32_t(stackModelVersion),
+		unmetered_locals:        C.uint32_t(instanceConfig.UnmeteredLocals),
+		max_memory_grow:         C.uint32_t(instanceConfig.MaxMemoryGrow),
+		max_memory_grow_delta:   C.uint32_t(instanceConfig.MaxMemoryGrowDelta),
+		disallow_start_function: C.bool(instanceConfig.DisallowStartFunction),
+		disallow_ref_params:     C.bool(instanceConfig.DisallowRefParams),
+		stack_model_version:     C.uint32_t(instanceConfig.StackModelVersion),
 	}
 }
 

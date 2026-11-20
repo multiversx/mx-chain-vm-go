@@ -467,22 +467,21 @@ typedef struct vm_exec_gas_schedule_t {
  *
  * This is a distinct type rather than a cast of `InstanceConfig` itself, so
  * that the general-purpose struct is free to change shape without touching
- * the C ABI, and vice versa. New fields must be appended at the end.
+ * the C ABI, and vice versa. It has the same fields, in the same order.
  *
  * The opcode version and the stack model version are passed as their numeric codes, see
- * [`OpcodeVersion::from_i32`] and [`StackModelVersion::from_i32`], since a Rust enum has no
- * stable C representation for out-of-range values. Fields that are `usize` on the Rust side are
- * `u64` here, since `usize` has no guaranteed width across host platforms.
+ * [`OpcodeVersion::from_u32`] and [`StackModelVersion::from_u32`], since a Rust enum has no
+ * stable C representation for out-of-range values.
  */
 typedef struct vm_exec_instance_config_t {
+  uint32_t opcode_version;
   struct vm_exec_gas_schedule_t gas_schedule;
-  int32_t opcode_version;
+  uint32_t unmetered_locals;
+  uint32_t max_memory_grow;
+  uint32_t max_memory_grow_delta;
   bool disallow_start_function;
   bool disallow_ref_params;
-  int32_t stack_model_version;
-  uint64_t unmetered_locals;
-  uint64_t max_memory_grow;
-  uint64_t max_memory_grow_delta;
+  uint32_t stack_model_version;
 } vm_exec_instance_config_t;
 
 /**

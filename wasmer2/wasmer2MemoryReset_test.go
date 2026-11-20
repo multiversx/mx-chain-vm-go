@@ -32,16 +32,16 @@ func newMemoryResetInstance(t *testing.T) executor.Instance {
 
 	exec, err := ExecutorFactory().CreateExecutor(executor.ExecutorFactoryArgs{
 		InstanceConfig: executor.InstanceConfig{
-			OpcodeVersion: executor.OpcodeVersionV1_1,
-			GasSchedule:   executor.NewExecutorGasSchedule(gasCostConfig.WASMOpcodeCost),
+			OpcodeVersion:      executor.OpcodeVersionV1_1,
+			GasSchedule:        executor.NewExecutorGasSchedule(gasCostConfig.WASMOpcodeCost),
+			MaxMemoryGrow:      20,
+			MaxMemoryGrowDelta: 10,
 		},
 	})
 	require.Nil(t, err)
 
 	instance, err := exec.NewInstanceWithOptions(code, executor.CompilationOptions{
-		GasLimit:           1_000_000_000,
-		MaxMemoryGrow:      20,
-		MaxMemoryGrowDelta: 10,
+		GasLimit: 1_000_000_000,
 	})
 	require.Nil(t, err)
 	return instance

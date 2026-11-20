@@ -13,6 +13,18 @@ type InstanceConfig struct {
 	// opcode. Required: an absent schedule would meter every opcode at zero.
 	GasSchedule *ExecutorGasSchedule
 
+	// UnmeteredLocals is the number of local variables per function that are not charged for
+	// (gas schedule: WASMOpcodeCost.LocalsUnmetered).
+	UnmeteredLocals uint32
+
+	// MaxMemoryGrow is the maximum number of memory.grow instructions an instance may execute
+	// (gas schedule: WASMOpcodeCost.MaxMemoryGrow).
+	MaxMemoryGrow uint32
+
+	// MaxMemoryGrowDelta is the maximum number of pages a single memory.grow may request
+	// (gas schedule: WASMOpcodeCost.MaxMemoryGrowDelta).
+	MaxMemoryGrowDelta uint32
+
 	// DisallowStartFunction makes the executor reject contracts that declare a WebAssembly
 	// start function, which would otherwise run as part of instantiation.
 	DisallowStartFunction bool

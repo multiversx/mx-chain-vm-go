@@ -103,7 +103,24 @@ func TestToCWasmerInstanceConfig_CoversAllFields(t *testing.T) {
 	setAllFields(t, &wasmOps)
 	gasSchedule := executor.NewExecutorGasSchedule(&wasmOps)
 
-	cConfig := toCWasmerInstanceConfig(executor.OpcodeVersionV1_1, gasSchedule, true, true, executor.StackModelV1_0)
+	instanceConfig := executor.InstanceConfig{
+		OpcodeVersion:         executor.OpcodeVersionV1_1,
+		GasSchedule:           gasSchedule,
+		UnmeteredLocals:       1,
+		MaxMemoryGrow:         2,
+		MaxMemoryGrowDelta:    3,
+		DisallowStartFunction: true,
+		DisallowRefParams:     true,
+		StackModelVersion:     executor.StackModelV1_0,
+	}
+	cConfig := toCWasmerInstanceConfig(instanceConfig, gasSchedule)
+	require.Equal(t, uint32(instanceConfig.OpcodeVersion), uint32(cConfig.opcode_version))
+	require.Equal(t, uint32(instanceConfig.StackModelVersion), uint32(cConfig.stack_model_version))
+	require.True(t, bool(cConfig.disallow_start_function))
+	require.True(t, bool(cConfig.disallow_ref_params))
+	require.Equal(t, uint32(1), uint32(cConfig.unmetered_locals))
+	require.Equal(t, uint32(2), uint32(cConfig.max_memory_grow))
+	require.Equal(t, uint32(3), uint32(cConfig.max_memory_grow_delta))
 
 	cValue := reflect.ValueOf(cConfig)
 	requireAllFieldsSet(t, cValue, "instance config")
@@ -111,4 +128,23 @@ func TestToCWasmerInstanceConfig_CoversAllFields(t *testing.T) {
 		"field count mismatch between Go and C instance config")
 	require.Equal(t, *(*cWasmerGasScheduleT)(unsafe.Pointer(gasSchedule)), cWasmerGasScheduleT(cConfig.gas_schedule),
 		"gas schedule not copied verbatim")
+}
+
+// TestInstanceConfig_FFILayout pins the layout of vm_exec_instance_config_t as cgo sees it, from
+// the header. The Rust side checks the same numbers on its #[repr(C)] struct
+// (capi_instance_config.rs, test `layout`), so a library built from another layout fails one of
+// the two.
+func TestInstanceConfig_FFILayout(t *testing.T) {
+	var c cWasmerInstanceConfigT
+	gasSchedule := unsafe.Sizeof(c.gas_schedule)
+	require.Zero(t, gasSchedule%4)
+	require.Equal(t, uintptr(0), unsafe.Offsetof(c.opcode_version))
+	require.Equal(t, uintptr(4), unsafe.Offsetof(c.gas_schedule))
+	require.Equal(t, gasSchedule+4, unsafe.Offsetof(c.unmetered_locals))
+	require.Equal(t, gasSchedule+8, unsafe.Offsetof(c.max_memory_grow))
+	require.Equal(t, gasSchedule+12, unsafe.Offsetof(c.max_memory_grow_delta))
+	require.Equal(t, gasSchedule+16, unsafe.Offsetof(c.disallow_start_function))
+	require.Equal(t, gasSchedule+17, unsafe.Offsetof(c.disallow_ref_params))
+	require.Equal(t, gasSchedule+20, unsafe.Offsetof(c.stack_model_version))
+	require.Equal(t, gasSchedule+24, unsafe.Sizeof(c))
 }
