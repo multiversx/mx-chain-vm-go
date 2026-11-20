@@ -62,6 +62,10 @@ func toCWasmerInstanceConfig(
 	}
 }
 
+func cWasmerHeaderHash() uint64 {
+	return uint64(C.vm_exec_header_hash())
+}
+
 func cWasmerSetLogLevel(
 	value uint64,
 ) cWasmerResultT {

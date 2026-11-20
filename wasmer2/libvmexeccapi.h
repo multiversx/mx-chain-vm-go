@@ -509,6 +509,9 @@ uint64_t vm_exec_instance_get_breakpoint_value(const struct vm_exec_instance_t *
  *
  * This can be used to dynamically allocate a buffer with the correct number of
  * bytes needed to store a message.
+ *
+ * Returns 0 if the call panics: a negative length would make the host allocate a negative-sized
+ * buffer.
  */
 int vm_exec_last_error_length(void);
 
@@ -576,6 +579,17 @@ enum vm_exec_result_t vm_exec_executor_set_vm_hooks_ptr(struct vm_exec_executor_
  * C API function, works with raw object pointers.
  */
 void vm_exec_executor_destroy(struct vm_exec_executor_t *executor_ptr);
+
+/**
+ * Returns the hash of the C header (`libvmexeccapi.h`) generated together with this library:
+ * FNV-1a, 64 bits, of the whole file.
+ *
+ * The host compiles against a copy of the header and loads the library separately. A library
+ * built from another version of the header would read the host's structs at other offsets and
+ * call other hooks than the ones meant, without any error. The host compares this value with the
+ * hash of its own copy of the header, and refuses to use a library that does not match.
+ */
+uint64_t vm_exec_header_hash(void);
 
 /**
  * Creates a new VM executor instance.

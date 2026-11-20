@@ -15,6 +15,10 @@ var ErrInvalidBytecode = errors.New("invalid bytecode")
 
 var ErrCachingFailed = errors.New("instance caching failed")
 
+// ErrHeaderMismatch signals that the executor library was not built with the C header that this
+// package was compiled with.
+var ErrHeaderMismatch = errors.New("the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header")
+
 // GetLastError returns the last error message if any, otherwise returns an error.
 func GetLastError() (string, error) {
 	runtime.LockOSThread()

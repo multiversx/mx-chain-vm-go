@@ -27,6 +27,11 @@ func CreateExecutor() (*Wasmer2Executor, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 
+	err := checkHeaderHash()
+	if err != nil {
+		return nil, err
+	}
+
 	vmHookPointers := populateCgoFunctionPointers()
 	localPtr := uintptr(unsafe.Pointer(vmHookPointers))
 	localPtrPtr := unsafe.Pointer(&localPtr)
