@@ -66,8 +66,6 @@ type runtimeContext struct {
 	validator *wasmValidator
 	errors    vmhost.WrappableError
 	hasher    vmhost.HashComputer
-
-	currentContractCode []byte
 }
 
 // NewRuntimeContext creates a new runtimeContext
@@ -127,7 +125,6 @@ func (context *runtimeContext) InitState() {
 	context.callFunction = ""
 	context.verifyCode = false
 	context.readOnly = false
-	context.currentContractCode = nil
 	context.iTracker.InitState()
 	context.errors = nil
 
@@ -179,7 +176,6 @@ func (context *runtimeContext) StartWasmerInstance(contract []byte, gasLimit uin
 
 	context.iTracker.SetCodeSize(uint64(len(contract)))
 	context.iTracker.SetCodeHash(codeHash)
-	context.currentContractCode = contract
 
 	defer func() {
 		if context.FixCorrectSmallIntAndGasLimits() {
@@ -246,17 +242,6 @@ func (context *runtimeContext) makeInstanceFromCompiledCode(gasLimit uint64, new
 }
 
 func (context *runtimeContext) makeInstanceFromContractByteCode(contract []byte, gasLimit uint64, newCode bool) error {
-	if newCode || context.verifyCode {
-		if bytes.HasPrefix(contract, wasmMagicNumber) {
-			err := context.validator.verifyContractBytecode(contract)
-			if err != nil {
-				context.iTracker.UnsetInstance()
-				logRuntime.Trace("instance creation", "from", "bytecode", "verifyContractBytecode", "error", err)
-				return err
-			}
-		}
-	}
-
 	options := executor.CompilationOptions{
 		GasLimit:    gasLimit,
 		OpcodeTrace: false,
@@ -404,11 +389,10 @@ func (context *runtimeContext) SetCustomCallFunction(callFunction string) {
 // includes the currently running Wasmer instance.
 func (context *runtimeContext) PushState() {
 	newState := &runtimeContext{
-		codeAddress:         context.codeAddress,
-		callFunction:        context.callFunction,
-		readOnly:            context.readOnly,
-		verifyCode:          context.verifyCode,
-		currentContractCode: context.currentContractCode,
+		codeAddress:  context.codeAddress,
+		callFunction: context.callFunction,
+		readOnly:     context.readOnly,
+		verifyCode:   context.verifyCode,
 	}
 	newState.SetVMInput(context.vmInput)
 
@@ -438,7 +422,6 @@ func (context *runtimeContext) PopSetActiveState() {
 	context.callFunction = prevState.callFunction
 	context.readOnly = prevState.readOnly
 	context.verifyCode = prevState.verifyCode
-	context.currentContractCode = prevState.currentContractCode
 }
 
 // PopDiscard removes the latest entry from the state stack
@@ -668,14 +651,6 @@ func (context *runtimeContext) VerifyContractCode() error {
 	}
 
 	context.verifyCode = false
-
-	if len(context.currentContractCode) > 0 && bytes.HasPrefix(context.currentContractCode, wasmMagicNumber) {
-		err := context.validator.verifyContractBytecode(context.currentContractCode)
-		if err != nil {
-			logRuntime.Trace("verify contract code", "verifyContractBytecode", "error", err)
-			return err
-		}
-	}
 
 	err := context.validator.verifyMemoryDeclaration(context.iTracker.Instance())
 	if err != nil {
