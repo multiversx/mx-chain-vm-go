@@ -324,9 +324,6 @@ typedef struct vm_exec_vm_hook_c_func_pointers {
  */
 typedef struct vm_exec_compilation_options_t {
   uint64_t gas_limit;
-  uint64_t unmetered_locals;
-  uint64_t max_memory_grow;
-  uint64_t max_memory_grow_delta;
   bool opcode_trace;
   bool metering;
   bool runtime_breakpoints;
@@ -474,7 +471,8 @@ typedef struct vm_exec_gas_schedule_t {
  *
  * The opcode version and the stack model version are passed as their numeric codes, see
  * [`OpcodeVersion::from_i32`] and [`StackModelVersion::from_i32`], since a Rust enum has no
- * stable C representation for out-of-range values.
+ * stable C representation for out-of-range values. Fields that are `usize` on the Rust side are
+ * `u64` here, since `usize` has no guaranteed width across host platforms.
  */
 typedef struct vm_exec_instance_config_t {
   struct vm_exec_gas_schedule_t gas_schedule;
@@ -482,6 +480,9 @@ typedef struct vm_exec_instance_config_t {
   bool disallow_start_function;
   bool disallow_ref_params;
   int32_t stack_model_version;
+  uint64_t unmetered_locals;
+  uint64_t max_memory_grow;
+  uint64_t max_memory_grow_delta;
 } vm_exec_instance_config_t;
 
 /**

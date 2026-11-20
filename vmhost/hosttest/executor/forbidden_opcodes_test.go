@@ -29,6 +29,9 @@ const forbiddenOpcodeWatTemplate = `(module
   (export "main" (func $main))
 )`
 
+// Every table declares a maximum: a table without one is rejected on its own (see
+// TestTableWithoutMaximum), before the instruction is looked at, and the case would no longer
+// test the instruction.
 var forbiddenOpcodeCases = []struct {
 	name        string
 	declaration string
@@ -60,7 +63,7 @@ var forbiddenOpcodeCases = []struct {
 	},
 	{
 		name:        "table.get",
-		declaration: `(table $tab 1 funcref) (elem (i32.const 0) $main)`,
+		declaration: `(table $tab 1 1 funcref) (elem (i32.const 0) $main)`,
 		instruction: `(drop (table.get $tab (i32.const 0)))`,
 	},
 	{
@@ -70,12 +73,12 @@ var forbiddenOpcodeCases = []struct {
 	},
 	{
 		name:        "table.init",
-		declaration: `(table $tab 2 funcref) (elem $elems func $main)`,
+		declaration: `(table $tab 2 2 funcref) (elem $elems func $main)`,
 		instruction: `(table.init $tab $elems (i32.const 0) (i32.const 0) (i32.const 1))`,
 	},
 	{
 		name:        "table.set",
-		declaration: `(table $tab 1 funcref) (elem (i32.const 0) $main)`,
+		declaration: `(table $tab 1 1 funcref) (elem (i32.const 0) $main)`,
 		instruction: `(table.set $tab (i32.const 0) (ref.func $main))`,
 	},
 	{
@@ -85,12 +88,12 @@ var forbiddenOpcodeCases = []struct {
 	},
 	{
 		name:        "return_call_indirect",
-		declaration: `(table $tab 1 funcref) (elem (i32.const 0) $main)`,
+		declaration: `(table $tab 1 1 funcref) (elem (i32.const 0) $main)`,
 		instruction: `(return_call_indirect $tab (type $void) (i32.const 0))`,
 	},
 	{
 		name:        "table.size",
-		declaration: `(table $tab 1 funcref) (elem (i32.const 0) $main)`,
+		declaration: `(table $tab 1 1 funcref) (elem (i32.const 0) $main)`,
 		instruction: `(drop (table.size $tab))`,
 	},
 }
@@ -112,6 +115,29 @@ func TestForbiddenOps_BulkSIMDAndTailCalls(t *testing.T) {
 		}
 
 		testCase.AndAssertResults(assertResults)
+	}
+}
+
+// TestTableWithoutMaximum checks the table rule of the executor (a table must declare a maximum),
+// with no forbidden instruction in the module.
+func TestTableWithoutMaximum(t *testing.T) {
+	for _, table := range []string{`(table $tab 1 funcref)`, `(table $tab 1 1 funcref)`} {
+		wat := fmt.Sprintf(forbiddenOpcodeWatTemplate, table+` (elem (i32.const 0) $main)`, ``)
+		testcommon.BuildInstanceCallTest(t).
+			WithContracts(
+				testcommon.CreateInstanceContract(testcommon.ParentAddress).
+					WithCode(testcommon.WatToWasm(wat))).
+			WithInput(testcommon.CreateTestContractCallInputBuilder().
+				WithGasProvided(100000).
+				WithFunction("main").
+				Build()).
+			AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+				if table == `(table $tab 1 funcref)` {
+					verify.ContractInvalid()
+				} else {
+					verify.Ok()
+				}
+			})
 	}
 }
 
