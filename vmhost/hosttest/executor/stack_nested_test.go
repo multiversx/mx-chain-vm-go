@@ -13,7 +13,7 @@ import (
 // with the nesting level, and calls itself (a synchronous call, so the nested instance runs on the
 // same native thread stack) from the bottom of the recursion, with the level decremented.
 //
-//	level d runs (top+1-d)*%d frames, then calls level d-1 and finishes d when it returns.
+//	level d runs base + (top-d+1)*step frames, then calls level d-1 and finishes d when it returns.
 //
 // The argument of `nest` is the level, one byte; level 0 only returns.
 const nestedStackWatTemplate = `(module
@@ -44,7 +44,8 @@ const nestedStackWatTemplate = `(module
     (local $level i64)
     (local.set $level (call $argument (i32.const 0)))
     (call $recurse
-      (i32.mul (i32.const %d) (i32.wrap_i64 (i64.sub (i64.const %d) (local.get $level))))
+      (i32.add (i32.const %d)
+        (i32.mul (i32.const %d) (i32.wrap_i64 (i64.sub (i64.const %d) (local.get $level)))))
       (local.get $level)))
   (export "memory" (memory $mem))
   (export "init" (func $init))
@@ -53,12 +54,13 @@ const nestedStackWatTemplate = `(module
 
 func callNested(
 	t *testing.T,
+	baseFrames int,
 	framesPerStep int,
 	topLevel byte,
 	stackModelOn bool,
 	assert func(verify *testcommon.VMOutputVerifier),
 ) {
-	code := testcommon.WatToWasm(fmt.Sprintf(nestedStackWatTemplate, framesPerStep, int(topLevel)+1))
+	code := testcommon.WatToWasm(fmt.Sprintf(nestedStackWatTemplate, baseFrames, framesPerStep, int(topLevel)+1))
 	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
 			testcommon.CreateInstanceContract(testcommon.ParentAddress).
@@ -86,7 +88,7 @@ func TestStackModelV1_NestedCalls(t *testing.T) {
 
 	t.Run("every level inside its budget", func(t *testing.T) {
 		// top level 2: 400, 800, 1200 frames
-		callNested(t, 400, 2, true, func(verify *testcommon.VMOutputVerifier) {
+		callNested(t, 0, 400, 2, true, func(verify *testcommon.VMOutputVerifier) {
 			verify.Ok().ReturnData([]byte{1}, []byte{2})
 		})
 	})
@@ -94,14 +96,24 @@ func TestStackModelV1_NestedCalls(t *testing.T) {
 	t.Run("a nested level goes over its budget", func(t *testing.T) {
 		// top level 1: 1000 frames, then level 0 would run 2000. (Deeper down, the failure goes
 		// through the generic failure of the middle levels, which is not the stack model's doing.)
-		callNested(t, 1000, 1, true, func(verify *testcommon.VMOutputVerifier) {
+		callNested(t, 0, 1000, 1, true, func(verify *testcommon.VMOutputVerifier) {
 			verify.ExecutionFailed().ReturnMessage(vmhost.ErrStackLimit.Error())
 		})
 	})
 
 	t.Run("flag off: no limit", func(t *testing.T) {
-		callNested(t, 1000, 1, false, func(verify *testcommon.VMOutputVerifier) {
+		callNested(t, 0, 1000, 1, false, func(verify *testcommon.VMOutputVerifier) {
 			verify.Ok().ReturnData([]byte{1})
+		})
+	})
+
+	t.Run("many levels, each at its budget", func(t *testing.T) {
+		// Every level of 8 nested ones runs 1700 frames of about 144, close to the budget: the
+		// native stack in use at the deepest call is the sum of them all (about 2 MB), which has
+		// to fit the thread stack of the platform. It does on the threads of Linux and macOS (8 MB;
+		// measured by recursing in the VM until the thread's stack ran out: about 100000 frames).
+		callNested(t, 1700, 0, 7, true, func(verify *testcommon.VMOutputVerifier) {
+			verify.Ok().ReturnData([]byte{1}, []byte{2}, []byte{3}, []byte{4}, []byte{5}, []byte{6}, []byte{7})
 		})
 	})
 }
