@@ -1,0 +1,52 @@
+package executor
+
+// InstanceConfig is the executor-wide configuration, applied to every instance the executor
+// creates, whether compiled from bytecode or loaded from a compiled-code cache.
+//
+// It is set on the executor rather than passed per instance, because it is part of what makes
+// an instance valid: an instance produced under one config must not be reused under another.
+type InstanceConfig struct {
+	// OpcodeVersion is the set of opcodes allowed in contracts.
+	OpcodeVersion OpcodeVersion
+
+	// OpcodeCost is the gas cost of each allowed opcode. Required: an absent table would
+	// meter every opcode at zero.
+	OpcodeCost *OpcodeCost
+
+	// MeterLocalsPerFunction makes the executor meter the declared locals of a function as one
+	// count: the function is charged (LocalAllocate each) for its locals beyond UnmeteredLocals,
+	// however they are grouped. When it is not set, every local declaration group (one per run
+	// of the same type) is metered on its own and gets the full UnmeteredLocals allowance.
+	MeterLocalsPerFunction bool
+
+	// UnmeteredLocals is the number of local variables per function that are not charged for
+	// (gas schedule: WASMOpcodeCost.LocalsUnmetered).
+	UnmeteredLocals uint32
+
+	// LocalAllocateCost is the gas cost of each declared local beyond UnmeteredLocals
+	// (gas schedule: WASMOpcodeCost.LocalAllocate).
+	LocalAllocateCost uint32
+
+	// MaxMemoryGrow is the maximum number of memory.grow instructions an instance may execute
+	// (gas schedule: WASMOpcodeCost.MaxMemoryGrow).
+	MaxMemoryGrow uint32
+
+	// MaxMemoryGrowDelta is the maximum number of pages a single memory.grow may request
+	// (gas schedule: WASMOpcodeCost.MaxMemoryGrowDelta).
+	MaxMemoryGrowDelta uint32
+
+	// DisallowStartFunction makes the executor reject contracts that declare a WebAssembly
+	// start function, which would otherwise run as part of instantiation.
+	DisallowStartFunction bool
+
+	// DisallowRefParams makes the executor reject contracts where a function or import
+	// signature has a reference-typed (funcref, externref) parameter or result. The compiler
+	// cannot handle those and panics, so the check runs before compilation.
+	DisallowRefParams bool
+
+	// StackModelVersion selects the stack model. When it is not StackModelUnconstrained, every
+	// wasm call is counted, and the instance traps when the estimated stack frames exceed the
+	// budget of the model, so that the reachable call depth no longer depends on the platform.
+	// The budget also bounds the depth, since every frame weighs at least the base weight.
+	StackModelVersion StackModelVersion
+}

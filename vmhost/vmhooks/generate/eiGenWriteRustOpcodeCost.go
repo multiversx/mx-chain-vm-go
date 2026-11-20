@@ -1,9 +1,7 @@
 package vmhooksgenerate
 
 import (
-	"bufio"
 	"fmt"
-	"os"
 	"strings"
 )
 
@@ -25,19 +23,27 @@ func WriteRustOpcodeCost(out *eiGenWriter) {
 	out.WriteString("#[serde(default)]\n")
 	out.WriteString("pub struct OpcodeCost {\n")
 
-	readFile, err := os.Open("generate/cmd/input/wasmer2_opcodes_short.txt")
-	if err != nil {
-		panic(err)
-	}
-	defer readFile.Close()
+	costNames := LoadOpcodeNames().AllCostNames()
 
-	fileScanner := bufio.NewScanner(readFile)
-	fileScanner.Split(bufio.ScanLines)
-
-	for fileScanner.Scan() {
-		line := fileScanner.Text()
-		out.WriteString(fmt.Sprintf("    #[serde(rename = \"%s\", default)]\n", line))
-		out.WriteString(fmt.Sprintf("    pub opcode_%s: u32,\n", strings.ToLower(line)))
+	for _, opcode := range costNames {
+		out.WriteString(fmt.Sprintf("    #[serde(rename = \"%s\", default)]\n", opcode))
+		out.WriteString(fmt.Sprintf("    pub opcode_%s: u32,\n", strings.ToLower(opcode)))
 	}
+
+	out.WriteString("}\n\n")
+	out.WriteString("impl OpcodeCost {\n")
+	out.WriteString("    /// The number of bytes [`OpcodeCost::encode_to`] appends.\n")
+	out.WriteString(fmt.Sprintf("    pub const ENCODED_LEN: usize = %d * size_of::<u32>();\n\n", len(costNames)))
+	out.WriteString("    /// Appends every cost to `out`, in declaration order, as little-endian `u32`.\n")
+	out.WriteString("    ///\n")
+	out.WriteString("    /// Two schedules encode to the same bytes exactly when they are equal.\n")
+	out.WriteString("    pub fn encode_to(&self, out: &mut Vec<u8>) {\n")
+	out.WriteString("        out.reserve(Self::ENCODED_LEN);\n")
+
+	for _, opcode := range costNames {
+		out.WriteString(fmt.Sprintf("        out.extend_from_slice(&self.opcode_%s.to_le_bytes());\n", strings.ToLower(opcode)))
+	}
+
+	out.WriteString("    }\n")
 	out.WriteString("}\n")
 }

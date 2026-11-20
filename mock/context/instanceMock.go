@@ -155,11 +155,6 @@ func (instance *InstanceMock) ValidateFunctionArities() error {
 	return nil
 }
 
-// HasMemory mocked method
-func (instance *InstanceMock) HasMemory() bool {
-	return true
-}
-
 // MemLoad returns the contents from the given offset of the WASM memory.
 func (instance *InstanceMock) MemLoad(memPtr executor.MemPtr, length executor.MemLength) ([]byte, error) {
 	return executor.MemLoadFromMemory(instance.Memory, memPtr, length)

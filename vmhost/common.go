@@ -39,6 +39,10 @@ const (
 	// BreakpointMemoryLimit means that Wasmer must stop immediately
 	// due to over-allocation of WASM memory
 	BreakpointMemoryLimit
+
+	// BreakpointStackLimit means that Wasmer must stop immediately because the estimated
+	// stack frames of the nested wasm calls exceeded the budget of the stack model
+	BreakpointStackLimit
 )
 
 const (
@@ -56,6 +60,9 @@ const (
 
 	// BreakpointOutOfGasString is the human-readable name of BreakpointOutOfGas
 	BreakpointOutOfGasString = "BreakpointOutOfGas"
+
+	// BreakpointStackLimitString is the human-readable name of BreakpointStackLimit
+	BreakpointStackLimitString = "BreakpointStackLimit"
 
 	// UnknownBreakpointString is the human-readable label for an unknown breakpoint value
 	UnknownBreakpointString = "unknown breakpoint"
@@ -107,6 +114,8 @@ func (b BreakpointValue) String() string {
 		return BreakpointSignalErrorString
 	case BreakpointOutOfGas:
 		return BreakpointOutOfGasString
+	case BreakpointStackLimit:
+		return BreakpointStackLimitString
 	default:
 		return UnknownBreakpointString
 	}

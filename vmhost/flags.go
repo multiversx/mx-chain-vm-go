@@ -42,5 +42,30 @@ const (
 	// FixRawHooksCopyGasLimitsFlag defines the flag that activates per-byte copy gas limits for raw hooks
 	FixRawHooksCopyGasLimitsFlag core.EnableEpochFlag = "FixRawHooksCopyGasLimitsFlag"
 
+	// OpcodeV1_1Flag defines the flag that switches the executor to opcode version V1_1, which
+	// drops the legacy exception handling, reference type and tail call opcodes from the whitelist
+	OpcodeV1_1Flag core.EnableEpochFlag = "OpcodeV1_1Flag"
+
+	// DisallowStartFunctionFlag defines the flag that makes the executor reject contracts that
+	// declare a WebAssembly start function, which would otherwise run during instantiation
+	DisallowStartFunctionFlag core.EnableEpochFlag = "DisallowStartFunctionFlag"
+
+	// DisallowRefParamsFlag defines the flag that makes the executor reject contracts with
+	// reference-typed (funcref, externref) parameters or results in function or import
+	// signatures, which the compiler cannot handle
+	DisallowRefParamsFlag core.EnableEpochFlag = "DisallowRefParamsFlag"
+
+	// MeterLocalsPerFunctionFlag defines the flag that makes the executor meter the declared
+	// locals of a function as one count. Before it, every local declaration group (one per run
+	// of the same type) got the full LocalsUnmetered allowance, so splitting the locals into
+	// groups lowered the gas charged
+	MeterLocalsPerFunctionFlag core.EnableEpochFlag = "MeterLocalsPerFunctionFlag"
+
+	// StackModelV1Flag defines the flag that turns on stack tracking with the first stack model:
+	// every wasm call is counted, and the instance traps when the nested calls or the estimated
+	// stack frames exceed their limits, so that the reachable call depth no longer depends on
+	// the platform
+	StackModelV1Flag core.EnableEpochFlag = "StackModelV1Flag"
+
 	// all new flags must be added to allFlags slice from hostCore/host
 )

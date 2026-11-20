@@ -10,6 +10,8 @@ package wasmer2
 import "C"
 import (
 	"unsafe"
+
+	"github.com/multiversx/mx-chain-vm-go/executor"
 )
 
 type cBool C.bool
@@ -25,9 +27,46 @@ type cWasmerInstanceT C.vm_exec_instance_t
 type cWasmerOpcodeCostT C.vm_exec_opcode_cost_t
 type cWasmerResultT C.vm_exec_result_t
 type cWasmerCompilationOptions C.vm_exec_compilation_options_t
+type cWasmerInstanceConfigT C.vm_exec_instance_config_t
 type cWasmerVmHookPointers = C.vm_exec_vm_hook_c_func_pointers
 
 const cWasmerOk = C.VM_EXEC_OK
+
+// toCWasmerCompilationOptions converts field-by-field instead of reinterpreting
+// executor.CompilationOptions as cWasmerCompilationOptions via unsafe.Pointer, so a field
+// renamed, retyped, or removed on either side is caught by the compiler.
+func toCWasmerCompilationOptions(options executor.CompilationOptions) cWasmerCompilationOptions {
+	return cWasmerCompilationOptions{
+		gas_limit:    C.uint64_t(options.GasLimit),
+		opcode_trace: C.bool(options.OpcodeTrace),
+	}
+}
+
+// toCWasmerInstanceConfig converts the scalar fields one by one, like toCWasmerCompilationOptions.
+// The opcode costs are copied as a whole: executor.OpcodeCost is generated with the
+// exact layout of vm_exec_opcode_cost_t, which TestOpcodeCost_LayoutMatchesC verifies.
+// It is passed separately, since the executor keeps its own copy of it.
+func toCWasmerInstanceConfig(
+	instanceConfig executor.InstanceConfig,
+	opcodeCost *executor.OpcodeCost,
+) cWasmerInstanceConfigT {
+	return cWasmerInstanceConfigT{
+		opcode_version:            C.uint32_t(instanceConfig.OpcodeVersion),
+		opcode_cost:               *(*C.vm_exec_opcode_cost_t)(unsafe.Pointer(opcodeCost)),
+		meter_locals_per_function: C.bool(instanceConfig.MeterLocalsPerFunction),
+		unmetered_locals:          C.uint32_t(instanceConfig.UnmeteredLocals),
+		local_allocate_cost:       C.uint32_t(instanceConfig.LocalAllocateCost),
+		max_memory_grow:           C.uint32_t(instanceConfig.MaxMemoryGrow),
+		max_memory_grow_delta:     C.uint32_t(instanceConfig.MaxMemoryGrowDelta),
+		disallow_start_function:   C.bool(instanceConfig.DisallowStartFunction),
+		disallow_ref_params:       C.bool(instanceConfig.DisallowRefParams),
+		stack_model_version:       C.uint32_t(instanceConfig.StackModelVersion),
+	}
+}
+
+func cWasmerHeaderHash() uint64 {
+	return uint64(C.vm_exec_header_hash())
+}
 
 func cWasmerSetLogLevel(
 	value uint64,
@@ -41,13 +80,13 @@ func cWasmerForceInstallSighandlers() {
 	C.vm_force_sighandler_reinstall()
 }
 
-func cWasmerExecutorSetOpcodeCost(
+func cWasmerExecutorSetInstanceConfig(
 	executor *cWasmerExecutorT,
-	opcodeCost *cWasmerOpcodeCostT,
+	instanceConfig *cWasmerInstanceConfigT,
 ) cWasmerResultT {
-	return (cWasmerResultT)(C.vm_exec_set_opcode_costs(
+	return (cWasmerResultT)(C.vm_exec_set_instance_config(
 		(*C.vm_exec_executor_t)(executor),
-		(*C.vm_exec_opcode_cost_t)(opcodeCost),
+		(*C.vm_exec_instance_config_t)(instanceConfig),
 	))
 }
 
@@ -195,6 +234,12 @@ func cWasmerExecutorContextDataSet(executor *cWasmerExecutorT, vmHooksPtr unsafe
 	)
 }
 
+func cWasmerExecutorDestroy(executor *cWasmerExecutorT) {
+	C.vm_exec_executor_destroy(
+		(*C.vm_exec_executor_t)(executor),
+	)
+}
+
 func cWasmerInstanceDestroy(instance *cWasmerInstanceT) {
 	C.vm_exec_instance_destroy(
 		(*C.vm_exec_instance_t)(instance),
@@ -251,4 +296,13 @@ func cGoString(string *cChar) string {
 
 func cGoStringN(string *cChar, length cInt) string {
 	return C.GoStringN((*C.char)(string), (C.int)(length))
+}
+
+func cWasmerWatToWasm(wat *uint8, watLen cInt, dest *uint8, destLen cInt) cInt {
+	return (cInt)(C.vm_wat_to_wasm(
+		(*C.uint8_t)(wat),
+		(C.int)(watLen),
+		(*C.uint8_t)(dest),
+		(C.int)(destLen),
+	))
 }

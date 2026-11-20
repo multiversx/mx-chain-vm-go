@@ -18,18 +18,25 @@ func WriteExecutorOpcodeCost(out *eiGenWriter) {
 	out.WriteString("package executor\n\n")
 	out.WriteString("type WASMOpcodeCost struct {\n")
 
-	readFile, err := os.Open("generate/cmd/input/wasm_opcodes.txt")
+	readFile, err := os.Open("generate/cmd/input/wasm_all_opcodes.txt")
 	if err != nil {
 		panic(err)
 	}
-	defer readFile.Close()
+	defer func() { _ = readFile.Close() }()
 
 	fileScanner := bufio.NewScanner(readFile)
 	fileScanner.Split(bufio.ScanLines)
 
+	var opcodes []string
+	width := 0
 	for fileScanner.Scan() {
 		opcode := fileScanner.Text()
-		out.WriteString(fmt.Sprintf("\t%-30suint32\n", opcode))
+		opcodes = append(opcodes, opcode)
+		width = max(width, len(opcode))
+	}
+	// gofmt aligns the types one space after the longest field name
+	for _, opcode := range opcodes {
+		out.WriteString(fmt.Sprintf("\t%-*suint32\n", width+1, opcode))
 	}
 	out.WriteString("}\n")
 }
