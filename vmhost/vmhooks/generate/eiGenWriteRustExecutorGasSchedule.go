@@ -30,5 +30,20 @@ func WriteRustExecutorGasSchedule(out *eiGenWriter) {
 		out.WriteString(fmt.Sprintf("    pub opcode_%s: u32,\n", strings.ToLower(opcode)))
 	}
 
+	out.WriteString("}\n\n")
+	out.WriteString("impl ExecutorGasSchedule {\n")
+	out.WriteString("    /// The number of bytes [`ExecutorGasSchedule::encode_to`] appends.\n")
+	out.WriteString(fmt.Sprintf("    pub const ENCODED_LEN: usize = %d * size_of::<u32>();\n\n", len(costNames)))
+	out.WriteString("    /// Appends every cost to `out`, in declaration order, as little-endian `u32`.\n")
+	out.WriteString("    ///\n")
+	out.WriteString("    /// Two schedules encode to the same bytes exactly when they are equal.\n")
+	out.WriteString("    pub fn encode_to(&self, out: &mut Vec<u8>) {\n")
+	out.WriteString("        out.reserve(Self::ENCODED_LEN);\n")
+
+	for _, opcode := range costNames {
+		out.WriteString(fmt.Sprintf("        out.extend_from_slice(&self.opcode_%s.to_le_bytes());\n", strings.ToLower(opcode)))
+	}
+
+	out.WriteString("    }\n")
 	out.WriteString("}\n")
 }

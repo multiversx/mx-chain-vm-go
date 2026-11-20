@@ -136,7 +136,7 @@ func TestWasmer2Executor_StartFunction(t *testing.T) {
 		require.Nil(t, instance)
 	})
 
-	t.Run("disallowed: compiled code is not checked again", func(t *testing.T) {
+	t.Run("disallowed: compiled code from before the change is refused", func(t *testing.T) {
 		// compiled while the start function was still allowed, as before activation
 		allowingExec := newStartFunctionTestExecutor(t, false)
 		instance, err := allowingExec.NewInstanceWithOptions(startFunctionWritesMemory, startFunctionCompilationOptions)
@@ -145,10 +145,16 @@ func TestWasmer2Executor_StartFunction(t *testing.T) {
 		require.Nil(t, err)
 		instance.Clean()
 
-		// compiled code is not re-checked: the host drops the compiled code when the flag changes
-		// (the same policy as for the opcode version and the reference types)
+		// the module is not checked again, but the compiled code records the instance config it
+		// was compiled under, and the executor refuses it under another one; the host then
+		// compiles the contract again
 		disallowingExec := newStartFunctionTestExecutor(t, true)
 		instance, err = disallowingExec.NewInstanceFromCompiledCodeWithOptions(compiledCode, startFunctionCompilationOptions)
+		require.NotNil(t, err)
+		require.Nil(t, instance)
+
+		// under the config it was compiled with, it still loads
+		instance, err = allowingExec.NewInstanceFromCompiledCodeWithOptions(compiledCode, startFunctionCompilationOptions)
 		require.Nil(t, err)
 		defer instance.Clean()
 	})

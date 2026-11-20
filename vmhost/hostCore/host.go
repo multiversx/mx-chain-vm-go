@@ -202,10 +202,11 @@ func NewVMHost(
 
 	host.runtimeContext.SetMaxInstanceStackSize(MaximumRuntimeInstanceStackSize)
 
-	// Cached artifacts are keyed by code hash only, so the instance config they were compiled
-	// under is not recorded with them. The node already clears the cache on startup and before
-	// replacing a host; this guards embedders that create a host over a blockchain hook whose
-	// cache was not cleared.
+	// Cached artifacts are keyed by code hash only. The executor records the instance config an
+	// artifact was compiled under and refuses it under another one, but not the executor build
+	// that produced it. The node already clears the cache on startup and before replacing a
+	// host; this guards embedders that create a host over a blockchain hook whose cache was not
+	// cleared.
 	host.blockchainContext.ClearCompiledCodes()
 
 	host.initContexts()
