@@ -20,19 +20,22 @@
 #                                   validator (exceptions and tail calls are off): a module that
 #                                   uses it gets no frame table
 #
-# MAX_WEIGHT is the budget of live frame weight for one instance. HOST_CALL_WEIGHT is added at every
-# call of an imported function (a synchronous contract call runs on top of it).
-# HOST_CALL_WEIGHT is measured on nested calls: one synchronous call plus the compilation of the
-# nested module used at most 8.7 KB (arm64) and 10.9 KB (x86_64) of native stack; 16384 leaves room
-# for the cgo and Go side, which that measurement did not include.
-# MAX_WEIGHT is checked on the pool of codes on chain: the largest need of a code without recursion
-# is 67.3K (see the sc-inspector report), so 262144 leaves a 3.9x margin.
+# MAX_WEIGHT is the budget of live frame weight for one instance. It is checked on the pool of codes
+# on chain: the largest need of a code without recursion is about 51K (see the sc-inspector report),
+# so 262144 leaves a 5x margin; it also keeps 10 nested instances far inside an 8 MiB thread stack.
+#
+# There is no weight for host calls, on purpose. A synchronous contract call runs the nested contract
+# (its compilation, its instance) on the same native stack, below the host function, but in an
+# instance of its own, with its own counter: the budget of one instance does not see it. What it
+# uses is about 17 KB per nested level (measured by stack-weight-fuzz, host_call_weight: 1.6 KB for the
+# call, up to 15.5 KB for compiling a module of one function), so at most 10 levels * 17 KB = 170 KB
+# above the 10 * MAX_WEIGHT of the instances, 6% of it, and far inside the thread stack. The cgo and Go
+# frames of the call are not in that measurement; the 5x margin on the budget covers them.
+const MAX_WEIGHT 262144
 const FRAME_BASE 80
 const FRAME_PER_PARAM 16
 const FRAME_PER_LOCAL 8
 const FRAME_PER_VALUE 16
-const MAX_WEIGHT 262144
-const HOST_CALL_WEIGHT 16384
 Block block
 Br branch
 BrIf 1 0

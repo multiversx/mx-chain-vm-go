@@ -81,8 +81,8 @@ func callNested(
 // budget runs to the end, and a nested instance that goes over its budget stops with the stack limit
 // before anything overflows: the call fails as a whole, like any other failed execution.
 func TestStackModelV1_NestedCalls(t *testing.T) {
-	// A frame of `recurse` weighs 80 + 2 params * 16 + 16 per value, about 180: the budget of 262144
-	// allows about 1450 of them per instance. Level d runs (top+1-d)*step frames.
+	// A frame of `recurse` weighs 80 + 2 params * 16 + 16 per operand value = 144: the budget of
+	// 262144 allows about 1800 of them per instance. Level d runs (top+1-d)*step frames.
 
 	t.Run("every level inside its budget", func(t *testing.T) {
 		// top level 2: 400, 800, 1200 frames
@@ -92,15 +92,16 @@ func TestStackModelV1_NestedCalls(t *testing.T) {
 	})
 
 	t.Run("a nested level goes over its budget", func(t *testing.T) {
-		// top level 2: 800 frames, then level 1 would run 1600
-		callNested(t, 800, 2, true, func(verify *testcommon.VMOutputVerifier) {
+		// top level 1: 1000 frames, then level 0 would run 2000. (Deeper down, the failure goes
+		// through the generic failure of the middle levels, which is not the stack model's doing.)
+		callNested(t, 1000, 1, true, func(verify *testcommon.VMOutputVerifier) {
 			verify.ExecutionFailed().ReturnMessage(vmhost.ErrStackLimit.Error())
 		})
 	})
 
 	t.Run("flag off: no limit", func(t *testing.T) {
-		callNested(t, 800, 2, false, func(verify *testcommon.VMOutputVerifier) {
-			verify.Ok().ReturnData([]byte{1}, []byte{2})
+		callNested(t, 1000, 1, false, func(verify *testcommon.VMOutputVerifier) {
+			verify.Ok().ReturnData([]byte{1})
 		})
 	})
 }

@@ -24,12 +24,11 @@ var stackModelVersions = []stackModelVersion{
 // stackModelConstants are the constants that every version must define, in the order of the
 // fields of the Rust StackModel struct.
 var stackModelConstants = []string{
+	"MAX_WEIGHT",
 	"FRAME_BASE",
 	"FRAME_PER_PARAM",
 	"FRAME_PER_LOCAL",
 	"FRAME_PER_VALUE",
-	"MAX_WEIGHT",
-	"HOST_CALL_WEIGHT",
 }
 
 // stackEffectEntry is one line of wasm_stack_effects.txt for an operator.
@@ -182,15 +181,14 @@ impl StackModel {
 	for i, version := range stackModelVersions {
 		c := specs[i].constants
 		out.WriteString(fmt.Sprintf(`            StackModelVersion::%s => Some(StackModel {
+                max_weight: %s,
                 frame_base: %s,
                 frame_per_param: %s,
                 frame_per_local: %s,
                 frame_per_value: %s,
-                max_weight: %s,
-                host_call_weight: %s,
             }),
-`, version.variant, c["FRAME_BASE"], c["FRAME_PER_PARAM"], c["FRAME_PER_LOCAL"],
-			c["FRAME_PER_VALUE"], c["MAX_WEIGHT"], c["HOST_CALL_WEIGHT"]))
+`, version.variant, c["MAX_WEIGHT"], c["FRAME_BASE"], c["FRAME_PER_PARAM"], c["FRAME_PER_LOCAL"],
+			c["FRAME_PER_VALUE"]))
 	}
 	out.WriteString(`        }
     }
