@@ -2,6 +2,7 @@ package hostCoretest
 
 import (
 	"bytes"
+	"encoding/binary"
 	"math/big"
 	"strconv"
 	"testing"
@@ -1014,6 +1015,304 @@ func TestHost_ESDTMetadataAndStorageLoadLength_MeteredUnderFlag(t *testing.T) {
 					require.GreaterOrEqual(t, gasUsed, expectedPerByteLoad)
 				} else {
 					require.Less(t, gasUsed, expectedPerByteLoad)
+				}
+			})
+		}
+	})
+}
+
+func TestHost_LogHooks_GasMetering(t *testing.T) {
+	t.Parallel()
+
+	const (
+		persistPerByte   = uint64(1000)
+		dataCopyPerByte  = uint64(50)
+		logBaseCost      = uint64(3750)
+		minTopicGasBytes = uint64(4)
+		lowCostLimit     = uint64(256)
+	)
+
+	setupLogGasAndFlag := func(flagEnabled bool) func(host vmhost.VMHost, world *worldmock.MockWorld) {
+		return func(host vmhost.VMHost, world *worldmock.MockWorld) {
+			gasSchedule := host.Metering().GasSchedule()
+			gasSchedule.BaseOperationCost.PersistPerByte = persistPerByte
+			gasSchedule.BaseOperationCost.DataCopyPerByte = dataCopyPerByte
+			gasSchedule.BaseOpsAPICost.Log = logBaseCost
+
+			enableEpochsHandler := host.EnableEpochsHandler().(*worldmock.EnableEpochsHandlerStub)
+			enableEpochsHandler.IsFlagEnabledCalled = func(flag core.EnableEpochFlag) bool {
+				if flag == vmhost.FixRawHooksCopyGasLimitsFlag {
+					return flagEnabled
+				}
+				return true
+			}
+		}
+	}
+
+	runLogHookTest := func(
+		t *testing.T,
+		funcName string,
+		gasProvided uint64,
+		flagEnabled bool,
+		body func(parentInstance *contextmock.InstanceMock, host vmhost.VMHost, hooks *vmhooks.VMHooksImpl),
+		assertResults func(verify *test.VMOutputVerifier),
+	) {
+		t.Helper()
+
+		_, err := test.BuildMockInstanceCallTest(t).
+			WithContracts(
+				test.CreateMockContract(test.ParentAddress).
+					WithBalance(100_000_000).
+					WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+						parentInstance.AddMockMethod(funcName, func() *contextmock.InstanceMock {
+							host := parentInstance.Host
+							body(parentInstance, host, vmhooks.NewVMHooksImpl(host))
+							return parentInstance
+						})
+					}),
+			).
+			WithInput(test.CreateTestContractCallInputBuilder().
+				WithRecipientAddr(test.ParentAddress).
+				WithGasProvided(gasProvided).
+				WithFunction(funcName).
+				Build()).
+			WithSetup(setupLogGasAndFlag(flagEnabled)).
+			AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+				assertResults(verify)
+			})
+		require.NoError(t, err)
+	}
+
+	t.Run("WriteEventLog_SmallEventProgressiveBase", func(t *testing.T) {
+		t.Parallel()
+
+		topic := []byte{'A'}
+		data := []byte("recorded")
+		const numEvents = 5
+
+		for _, flagEnabled := range []bool{false, true} {
+			flagEnabled := flagEnabled
+			t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
+				gasPerCall := make([]uint64, numEvents)
+				runLogHookTest(t, "smallEvents", 10_000_000, flagEnabled,
+					func(parentInstance *contextmock.InstanceMock, host vmhost.VMHost, hooks *vmhooks.VMHooksImpl) {
+						lenBuf := make([]byte, 4)
+						binary.LittleEndian.PutUint32(lenBuf, uint32(len(topic)))
+						_ = parentInstance.MemStore(0, lenBuf)
+						_ = parentInstance.MemStore(16, topic)
+						_ = parentInstance.MemStore(32, data)
+
+						for i := 0; i < numEvents; i++ {
+							gasBefore := host.Metering().GasLeft()
+							hooks.WriteEventLog(1, 0, 16, 32, executor.MemLength(len(data)))
+							gasPerCall[i] = gasBefore - host.Metering().GasLeft()
+						}
+					},
+					func(verify *test.VMOutputVerifier) {
+						verify.Ok()
+					},
+				)
+
+				argsCopyGas := uint64(len(topic)) * dataCopyPerByte
+				for i := 0; i < numEvents; i++ {
+					if flagEnabled {
+						byteGas := (minTopicGasBytes + uint64(len(data))) * dataCopyPerByte
+						require.Equal(t, argsCopyGas+logBaseCost*uint64(i+1)+byteGas, gasPerCall[i])
+					} else {
+						require.Equal(t, argsCopyGas+logBaseCost+uint64(len(data))*dataCopyPerByte, gasPerCall[i])
+					}
+				}
+			})
+		}
+	})
+
+	t.Run("WriteEventLog_ByteThresholdEscalation", func(t *testing.T) {
+		t.Parallel()
+
+		testCases := []struct {
+			name        string
+			dataLen     int
+			gasProvided uint64
+			expectOOG   bool
+		}{
+			{
+				name:        "At256BThreshold",
+				dataLen:     256,
+				gasProvided: 10_000_000,
+			},
+			{
+				name:        "Above256BThreshold",
+				dataLen:     300,
+				gasProvided: 10_000_000,
+			},
+			{
+				name:        "LargeDataOOGUnderFlag",
+				dataLen:     1024,
+				gasProvided: 200_000,
+				expectOOG:   true,
+			},
+		}
+
+		for _, tc := range testCases {
+			tc := tc
+			t.Run(tc.name, func(t *testing.T) {
+				t.Parallel()
+
+				payload := bytes.Repeat([]byte{0x5A}, tc.dataLen)
+				for _, flagEnabled := range []bool{false, true} {
+					flagEnabled := flagEnabled
+					t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
+						var gasUsed uint64
+						runLogHookTest(t, "thresholdEvent", tc.gasProvided, flagEnabled,
+							func(parentInstance *contextmock.InstanceMock, host vmhost.VMHost, hooks *vmhooks.VMHooksImpl) {
+								_ = parentInstance.MemStore(0, payload)
+								gasBefore := host.Metering().GasLeft()
+								hooks.WriteEventLog(0, 0, 0, 0, executor.MemLength(len(payload)))
+								gasUsed = gasBefore - host.Metering().GasLeft()
+							},
+							func(verify *test.VMOutputVerifier) {
+								if flagEnabled && tc.expectOOG {
+									verify.OutOfGas()
+								} else {
+									verify.Ok()
+								}
+							},
+						)
+
+						if tc.expectOOG && flagEnabled {
+							return
+						}
+						if !flagEnabled || uint64(tc.dataLen) <= lowCostLimit {
+							require.Equal(t, logBaseCost+uint64(tc.dataLen)*dataCopyPerByte, gasUsed)
+							return
+						}
+						expected := logBaseCost + lowCostLimit*dataCopyPerByte + (uint64(tc.dataLen)-lowCostLimit)*persistPerByte
+						require.Equal(t, expected, gasUsed)
+					})
+				}
+			})
+		}
+	})
+
+	t.Run("WriteEventLog_NegativeDataLengthRejected", func(t *testing.T) {
+		t.Parallel()
+
+		for _, flagEnabled := range []bool{false, true} {
+			flagEnabled := flagEnabled
+			t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
+				runLogHookTest(t, "negLen", 10_000_000, flagEnabled,
+					func(parentInstance *contextmock.InstanceMock, host vmhost.VMHost, hooks *vmhooks.VMHooksImpl) {
+						hooks.WriteEventLog(0, 0, 0, 0, -1)
+					},
+					func(verify *test.VMOutputVerifier) {
+						if flagEnabled {
+							verify.ExecutionFailed().ReturnMessage(vmhost.ErrNegativeLength.Error())
+						} else {
+							verify.OutOfGas()
+						}
+					},
+				)
+			})
+		}
+	})
+
+	t.Run("ManagedWriteLog_EmptyTopicsProgressiveAndLargeData", func(t *testing.T) {
+		t.Parallel()
+
+		const (
+			numTopics = 10
+			numEvents = 3
+		)
+		smallData := []byte("payload12345")
+
+		for _, flagEnabled := range []bool{false, true} {
+			flagEnabled := flagEnabled
+			t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
+				gasPerCall := make([]uint64, numEvents)
+				runLogHookTest(t, "managedTopics", 50_000_000, flagEnabled,
+					func(parentInstance *contextmock.InstanceMock, host vmhost.VMHost, hooks *vmhooks.VMHooksImpl) {
+						managedTypes := host.ManagedTypes()
+						vecBytes := make([]byte, 4*numTopics)
+						for i := 0; i < numTopics; i++ {
+							emptyHandle := managedTypes.NewManagedBuffer()
+							binary.BigEndian.PutUint32(vecBytes[i*4:(i+1)*4], uint32(emptyHandle))
+						}
+						vecHandle := managedTypes.NewManagedBufferFromBytes(vecBytes)
+						dataHandle := managedTypes.NewManagedBufferFromBytes(smallData)
+
+						for i := 0; i < numEvents; i++ {
+							gasBefore := host.Metering().GasLeft()
+							hooks.ManagedWriteLog(vecHandle, dataHandle)
+							gasPerCall[i] = gasBefore - host.Metering().GasLeft()
+						}
+					},
+					func(verify *test.VMOutputVerifier) {
+						verify.Ok()
+					},
+				)
+
+				readGas := uint64(4*numTopics+len(smallData)) * dataCopyPerByte
+				for i := 0; i < numEvents; i++ {
+					if flagEnabled {
+						byteGas := (uint64(numTopics)*minTopicGasBytes + uint64(len(smallData))) * dataCopyPerByte
+						require.Equal(t, readGas+logBaseCost*uint64(i+1)+byteGas, gasPerCall[i])
+					} else {
+						require.Equal(t, readGas+logBaseCost+uint64(len(smallData))*dataCopyPerByte, gasPerCall[i])
+					}
+				}
+			})
+		}
+
+		largePayload := bytes.Repeat([]byte{0x7C}, 1024)
+		for _, flagEnabled := range []bool{false, true} {
+			flagEnabled := flagEnabled
+			t.Run("largeData/flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
+				runLogHookTest(t, "managedLarge", 200_000, flagEnabled,
+					func(parentInstance *contextmock.InstanceMock, host vmhost.VMHost, hooks *vmhooks.VMHooksImpl) {
+						managedTypes := host.ManagedTypes()
+						vecHandle := managedTypes.NewManagedBuffer()
+						dataHandle := managedTypes.NewManagedBufferFromBytes(largePayload)
+						hooks.ManagedWriteLog(vecHandle, dataHandle)
+					},
+					func(verify *test.VMOutputVerifier) {
+						if flagEnabled {
+							verify.OutOfGas()
+						} else {
+							verify.Ok()
+						}
+					},
+				)
+			})
+		}
+	})
+
+	t.Run("WriteLog_ProgressiveBase", func(t *testing.T) {
+		t.Parallel()
+
+		const numEvents = 5
+		for _, flagEnabled := range []bool{false, true} {
+			flagEnabled := flagEnabled
+			t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
+				gasPerCall := make([]uint64, numEvents)
+				runLogHookTest(t, "deprecatedEmpty", 10_000_000, flagEnabled,
+					func(parentInstance *contextmock.InstanceMock, host vmhost.VMHost, hooks *vmhooks.VMHooksImpl) {
+						for i := 0; i < numEvents; i++ {
+							gasBefore := host.Metering().GasLeft()
+							hooks.WriteLog(0, 0, 0, 0)
+							gasPerCall[i] = gasBefore - host.Metering().GasLeft()
+						}
+					},
+					func(verify *test.VMOutputVerifier) {
+						verify.Ok()
+					},
+				)
+
+				for i := 0; i < numEvents; i++ {
+					if flagEnabled {
+						require.Equal(t, logBaseCost*uint64(i+1), gasPerCall[i])
+					} else {
+						require.Equal(t, logBaseCost, gasPerCall[i])
+					}
 				}
 			})
 		}

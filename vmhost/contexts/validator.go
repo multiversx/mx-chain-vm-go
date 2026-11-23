@@ -68,11 +68,24 @@ func (validator *wasmValidator) verifyFunctions(instance executor.Instance) erro
 }
 
 var protectedFunctions = map[string]bool{
-	"internalVMErrors":  true,
-	"transferValueOnly": true,
-	"writeLog":          true,
-	"signalError":       true,
-	"completedTxEvent":  true}
+	core.InternalVMErrorsOperation:  true,
+	vmhost.TransferValueOnlyString:  true,
+	core.WriteLogIdentifier:         true,
+	core.SignalErrorOperation:       true,
+	core.CompletedTxEventIdentifier: true,
+}
+
+var protectedFunctionsV2 = map[string]bool{
+	core.SCDeployIdentifier:  true,
+	core.SCUpgradeIdentifier: true,
+}
+
+func isProtectedFunctionName(functionName string, fixRawHooksCopyGasLimits bool) bool {
+	if protectedFunctions[functionName] {
+		return true
+	}
+	return fixRawHooksCopyGasLimits && protectedFunctionsV2[functionName]
+}
 
 func (validator *wasmValidator) verifyProtectedFunctions(instance executor.Instance) error {
 	functionNames := instance.GetFunctionNames()
@@ -80,12 +93,11 @@ func (validator *wasmValidator) verifyProtectedFunctions(instance executor.Insta
 		return vmhost.ErrContractInvalid
 	}
 
+	fixLimits := validator.reserved != nil && validator.reserved.isFixRawHooksCopyGasLimitsEnabled()
 	for _, functionName := range functionNames {
-		_, found := protectedFunctions[functionName]
-		if found {
+		if isProtectedFunctionName(functionName, fixLimits) {
 			return vmhost.ErrContractInvalid
 		}
-
 	}
 
 	return nil

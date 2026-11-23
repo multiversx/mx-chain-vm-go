@@ -224,11 +224,15 @@ func (context *VMHooksImpl) ManagedWriteLog(
 
 	dataByteLen := uint64(len(dataBytes))
 
-	gasToUse := metering.GasSchedule().BaseOpsAPICost.Log
-	gasForData := math.MulUint64(
-		metering.GasSchedule().BaseOperationCost.DataCopyPerByte,
-		sumOfTopicByteLengths+dataByteLen)
-	gasToUse = math.AddUint64(gasToUse, gasForData)
+	var gasToUse uint64
+	if runtime.FixRawHooksCopyGasLimits() {
+		gasToUse = computeLogGas(metering, output.NumLogs(), topics, dataByteLen)
+	} else {
+		gasForData := math.MulUint64(
+			metering.GasSchedule().BaseOperationCost.DataCopyPerByte,
+			sumOfTopicByteLengths+dataByteLen)
+		gasToUse = math.AddUint64(metering.GasSchedule().BaseOpsAPICost.Log, gasForData)
+	}
 	err = metering.UseGasBounded(gasToUse)
 	if err != nil {
 		context.FailExecution(err)
