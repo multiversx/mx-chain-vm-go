@@ -1,5 +1,5 @@
 repo: https://github.com/multiversx/mx-vm-executor-rs
 branch: advisory2
-commit: 4376c26be8e7b4b26e5fb59ab7bc29d82e2b014b
+commit: 01c389111f0e84f47fe5803ad131e442b146a9f6
 dirty: no
 wasmer-fork-commit: 294849966131e5ae981d731b5212d97def2b95cf

@@ -482,6 +482,7 @@ typedef struct vm_exec_instance_config_t {
   bool disallow_ref_params;
   bool disallow_v128_declarations;
   bool disallow_float_declarations;
+  bool disallow_text_format;
   uint32_t stack_model_version;
 } vm_exec_instance_config_t;
 

@@ -55,6 +55,12 @@ type InstanceConfig struct {
 	// so a declared float is never computed with.
 	DisallowFloatDeclarations bool
 
+	// DisallowTextFormat makes the executor accept contract code in the binary format only: code
+	// that does not start with the wasm magic and version 1 is rejected. Without it (legacy), code
+	// that does not start with the wasm magic is assembled as WebAssembly text, then checked and
+	// compiled, so text contracts can be deployed.
+	DisallowTextFormat bool
+
 	// StackModelVersion selects the stack model. When it is not StackModelUnconstrained, every
 	// wasm call is counted, and the instance traps when the estimated stack frames exceed the
 	// budget of the model, so that the reachable call depth no longer depends on the platform.

@@ -115,6 +115,7 @@ func TestToCWasmerInstanceConfig_CoversAllFields(t *testing.T) {
 		DisallowRefParams:         true,
 		DisallowV128Declarations:  true,
 		DisallowFloatDeclarations: true,
+		DisallowTextFormat:        true,
 		StackModelVersion:         executor.StackModelV1_0,
 	}
 	cConfig := toCWasmerInstanceConfig(instanceConfig, opcodeCost)
@@ -124,6 +125,7 @@ func TestToCWasmerInstanceConfig_CoversAllFields(t *testing.T) {
 	require.True(t, bool(cConfig.disallow_ref_params))
 	require.True(t, bool(cConfig.disallow_v128_declarations))
 	require.True(t, bool(cConfig.disallow_float_declarations))
+	require.True(t, bool(cConfig.disallow_text_format))
 	require.True(t, bool(cConfig.meter_locals_per_function))
 	require.Equal(t, uint32(1), uint32(cConfig.unmetered_locals))
 	require.Equal(t, uint32(4), uint32(cConfig.local_allocate_cost))
@@ -155,6 +157,10 @@ func TestInstanceConfig_FFILayout(t *testing.T) {
 	require.Equal(t, opcodeCost+20, unsafe.Offsetof(c.max_memory_grow_delta))
 	require.Equal(t, opcodeCost+24, unsafe.Offsetof(c.disallow_start_function))
 	require.Equal(t, opcodeCost+25, unsafe.Offsetof(c.disallow_ref_params))
-	require.Equal(t, opcodeCost+28, unsafe.Offsetof(c.stack_model_version))
-	require.Equal(t, opcodeCost+32, unsafe.Sizeof(c))
+	require.Equal(t, opcodeCost+26, unsafe.Offsetof(c.disallow_v128_declarations))
+	require.Equal(t, opcodeCost+27, unsafe.Offsetof(c.disallow_float_declarations))
+	require.Equal(t, opcodeCost+28, unsafe.Offsetof(c.disallow_text_format))
+	// 3 bytes of padding
+	require.Equal(t, opcodeCost+32, unsafe.Offsetof(c.stack_model_version))
+	require.Equal(t, opcodeCost+36, unsafe.Sizeof(c))
 }

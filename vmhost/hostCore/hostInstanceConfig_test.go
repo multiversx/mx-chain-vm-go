@@ -133,6 +133,8 @@ func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 		require.True(t, exec.config.DisallowStartFunction)
 		require.True(t, exec.config.DisallowRefParams)
 		require.True(t, exec.config.DisallowV128Declarations)
+		require.True(t, exec.config.DisallowFloatDeclarations)
+		require.True(t, exec.config.DisallowTextFormat)
 		require.True(t, exec.config.MeterLocalsPerFunction)
 		require.Equal(t, executor.StackModelV1_0, exec.config.StackModelVersion)
 		require.NotNil(t, exec.config.OpcodeCost)
@@ -212,6 +214,7 @@ func TestVMHost_EpochConfirmedUsesTheConfirmedEpoch(t *testing.T) {
 	require.True(t, exec.config.DisallowRefParams)
 	require.True(t, exec.config.DisallowV128Declarations)
 	require.True(t, exec.config.DisallowFloatDeclarations)
+	require.True(t, exec.config.DisallowTextFormat)
 	require.True(t, exec.config.MeterLocalsPerFunction)
 }
 
@@ -231,4 +234,24 @@ func TestVMHost_GasScheduleChange(t *testing.T) {
 	exec.setInstanceConfigErr = errors.New("boom")
 	host.GasScheduleChange(schedule)
 	require.Equal(t, 2, exec.calls)
+}
+
+// Every rule of WasmerHardeningFlag is off without it (the legacy behaviour, e.g. text contracts
+// are assembled and accepted) and on with it.
+func TestMakeInstanceConfig_WasmerHardening(t *testing.T) {
+	for _, hardening := range []bool{false, true} {
+		instanceConfig, err := makeInstanceConfig(instanceSettings{wasmerHardening: hardening}, config.MakeGasMapForTests())
+		require.Nil(t, err)
+		expectedOpcodeVersion := executor.OpcodeVersionV1_0
+		if hardening {
+			expectedOpcodeVersion = executor.OpcodeVersionV1_1
+		}
+		require.Equal(t, expectedOpcodeVersion, instanceConfig.OpcodeVersion)
+		require.Equal(t, hardening, instanceConfig.DisallowStartFunction)
+		require.Equal(t, hardening, instanceConfig.DisallowRefParams)
+		require.Equal(t, hardening, instanceConfig.DisallowV128Declarations)
+		require.Equal(t, hardening, instanceConfig.DisallowFloatDeclarations)
+		require.Equal(t, hardening, instanceConfig.DisallowTextFormat)
+		require.Equal(t, hardening, instanceConfig.MeterLocalsPerFunction)
+	}
 }

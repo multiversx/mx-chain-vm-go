@@ -51,6 +51,9 @@ const (
 	//    on x86_64 only;
 	//  - contracts that declare the f32 or f64 type anywhere are rejected: the float opcodes are
 	//    not allowed, so a declared float is never computed with;
+	//  - contract code must be a binary wasm module: WebAssembly text, which the executor used to
+	//    assemble and compile (skipping the checks of the Go validator, which only looked at code
+	//    starting with the wasm magic), is rejected;
 	//  - the declared locals of a function are metered as one count. Before, every local
 	//    declaration group (one per run of the same type) got the full LocalsUnmetered allowance,
 	//    so splitting the locals into groups lowered the gas charged.

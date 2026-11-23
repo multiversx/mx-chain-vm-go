@@ -419,6 +419,7 @@ func makeInstanceConfig(
 		instanceConfig.DisallowRefParams = true
 		instanceConfig.DisallowV128Declarations = true
 		instanceConfig.DisallowFloatDeclarations = true
+		instanceConfig.DisallowTextFormat = true
 		instanceConfig.MeterLocalsPerFunction = true
 	}
 
