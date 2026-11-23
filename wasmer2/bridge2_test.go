@@ -104,24 +104,26 @@ func TestToCWasmerInstanceConfig_CoversAllFields(t *testing.T) {
 	opcodeCost := executor.NewOpcodeCost(&wasmOps)
 
 	instanceConfig := executor.InstanceConfig{
-		OpcodeVersion:          executor.OpcodeVersionV1_1,
-		OpcodeCost:             opcodeCost,
-		MeterLocalsPerFunction: true,
-		UnmeteredLocals:        1,
-		LocalAllocateCost:      4,
-		MaxMemoryGrow:          2,
-		MaxMemoryGrowDelta:     3,
-		DisallowStartFunction:  true,
-		DisallowRefParams:      true,
-		DisallowV128:           true,
-		StackModelVersion:      executor.StackModelV1_0,
+		OpcodeVersion:             executor.OpcodeVersionV1_1,
+		OpcodeCost:                opcodeCost,
+		MeterLocalsPerFunction:    true,
+		UnmeteredLocals:           1,
+		LocalAllocateCost:         4,
+		MaxMemoryGrow:             2,
+		MaxMemoryGrowDelta:        3,
+		DisallowStartFunction:     true,
+		DisallowRefParams:         true,
+		DisallowV128Declarations:  true,
+		DisallowFloatDeclarations: true,
+		StackModelVersion:         executor.StackModelV1_0,
 	}
 	cConfig := toCWasmerInstanceConfig(instanceConfig, opcodeCost)
 	require.Equal(t, uint32(instanceConfig.OpcodeVersion), uint32(cConfig.opcode_version))
 	require.Equal(t, uint32(instanceConfig.StackModelVersion), uint32(cConfig.stack_model_version))
 	require.True(t, bool(cConfig.disallow_start_function))
 	require.True(t, bool(cConfig.disallow_ref_params))
-	require.True(t, bool(cConfig.disallow_v128))
+	require.True(t, bool(cConfig.disallow_v128_declarations))
+	require.True(t, bool(cConfig.disallow_float_declarations))
 	require.True(t, bool(cConfig.meter_locals_per_function))
 	require.Equal(t, uint32(1), uint32(cConfig.unmetered_locals))
 	require.Equal(t, uint32(4), uint32(cConfig.local_allocate_cost))

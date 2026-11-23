@@ -49,6 +49,8 @@ const (
 	//  - contracts that declare the v128 (SIMD) type anywhere are rejected, and SIMD is turned off
 	//    in the engine, since the compiler panics on some such declarations and compiles others
 	//    on x86_64 only;
+	//  - contracts that declare the f32 or f64 type anywhere are rejected: the float opcodes are
+	//    not allowed, so a declared float is never computed with;
 	//  - the declared locals of a function are metered as one count. Before, every local
 	//    declaration group (one per run of the same type) got the full LocalsUnmetered allowance,
 	//    so splitting the locals into groups lowered the gas charged.

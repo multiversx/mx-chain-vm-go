@@ -132,7 +132,7 @@ func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 		require.Equal(t, executor.OpcodeVersionV1_1, exec.config.OpcodeVersion)
 		require.True(t, exec.config.DisallowStartFunction)
 		require.True(t, exec.config.DisallowRefParams)
-		require.True(t, exec.config.DisallowV128)
+		require.True(t, exec.config.DisallowV128Declarations)
 		require.True(t, exec.config.MeterLocalsPerFunction)
 		require.Equal(t, executor.StackModelV1_0, exec.config.StackModelVersion)
 		require.NotNil(t, exec.config.OpcodeCost)
@@ -210,7 +210,8 @@ func TestVMHost_EpochConfirmedUsesTheConfirmedEpoch(t *testing.T) {
 	require.Equal(t, executor.OpcodeVersionV1_1, exec.config.OpcodeVersion)
 	require.True(t, exec.config.DisallowStartFunction)
 	require.True(t, exec.config.DisallowRefParams)
-	require.True(t, exec.config.DisallowV128)
+	require.True(t, exec.config.DisallowV128Declarations)
+	require.True(t, exec.config.DisallowFloatDeclarations)
 	require.True(t, exec.config.MeterLocalsPerFunction)
 }
 

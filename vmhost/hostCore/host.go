@@ -417,7 +417,8 @@ func makeInstanceConfig(
 		instanceConfig.OpcodeVersion = executor.OpcodeVersionV1_1
 		instanceConfig.DisallowStartFunction = true
 		instanceConfig.DisallowRefParams = true
-		instanceConfig.DisallowV128 = true
+		instanceConfig.DisallowV128Declarations = true
+		instanceConfig.DisallowFloatDeclarations = true
 		instanceConfig.MeterLocalsPerFunction = true
 	}
 

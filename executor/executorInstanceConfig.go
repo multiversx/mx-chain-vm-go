@@ -44,11 +44,16 @@ type InstanceConfig struct {
 	// cannot handle those and panics, so the check runs before compilation.
 	DisallowRefParams bool
 
-	// DisallowV128 makes the executor reject contracts that declare the v128 (SIMD) type
+	// DisallowV128Declarations makes the executor reject contracts that declare the v128 (SIMD) type
 	// anywhere (signatures, globals, locals, block types), and turns SIMD off in the engine.
 	// No SIMD opcode is allowed, but the compiler panics on some v128 declarations, and
 	// compiles others on x86_64 only.
-	DisallowV128 bool
+	DisallowV128Declarations bool
+
+	// DisallowFloatDeclarations makes the executor reject contracts that declare the f32 or f64 type
+	// anywhere (signatures, globals, locals, block types). The float opcodes are not allowed,
+	// so a declared float is never computed with.
+	DisallowFloatDeclarations bool
 
 	// StackModelVersion selects the stack model. When it is not StackModelUnconstrained, every
 	// wasm call is counted, and the instance traps when the estimated stack frames exceed the
