@@ -2,8 +2,6 @@ package wasmer2
 
 import (
 	"fmt"
-	"os"
-	"runtime"
 	"strings"
 	"testing"
 
@@ -16,16 +14,13 @@ import (
 // (security finding "stale upper 32 bits of spilled operands"). The emitters tested the register
 // with a 64-bit `test`, so clz(0) returned 31 and ctz(0) returned 0 instead of 32.
 //
-// Checks that the library in this folder was built with the patched wasmer fork: the same contract
+// Checks that the libraries in this folder were built with the patched wasmer fork: the same contract
 // as vm-executor-wasmer/tests/clz_ctz_stale_upper_half_test.rs in the executor (see there for how
-// the stale half is made). Only the x86_64 code generator has the bug, so it needs an amd64 library:
-// on Apple Silicon run `CGO_ENABLED=1 GOARCH=amd64 go test` (Rosetta, libvmexeccapi.dylib). On arm64 it is skipped,
-// since it would pass with or without the patch.
+// the stale half is made). Only the x86_64 code generator had the bug, so only an amd64 library can
+// fail; on arm64 the test passes either way. To run it against the amd64 library on Apple Silicon
+// (Rosetta, libvmexeccapi.dylib):
 //
-// Skipped unless MX_CLZ_CTZ_FIXED=1: the libraries are built with the public wasmer fork in CI, which
-// still has the bug. Remove the env check when the fork fix is public and pinned.
-//
-//	MX_CLZ_CTZ_FIXED=1 CGO_ENABLED=1 GOARCH=amd64 go test -run ClzCtz -count=1 ./wasmer2
+//	CGO_ENABLED=1 GOARCH=amd64 go test -run ClzCtz -count=1 ./wasmer2
 
 const clzCtzData = `(data (i32.const 8) "\ff\ff\ff\ff\ff\ff\ff\ff\01\00\00\00")`
 
@@ -75,12 +70,6 @@ func runClzCtz(t *testing.T, op string, live int) uint32 {
 }
 
 func TestWasmer2ClzCtzStaleUpperHalf(t *testing.T) {
-	if os.Getenv("MX_CLZ_CTZ_FIXED") != "1" {
-		t.Skip("needs libraries built with the wasmer fork fix (not in the pinned public rev yet): set MX_CLZ_CTZ_FIXED=1")
-	}
-	if runtime.GOARCH != "amd64" {
-		t.Skip("only the x86_64 code generator has the bug: run with GOARCH=amd64 (Rosetta on Apple Silicon)")
-	}
 	// the zero is in a spilled slot, copied through a local into a register
 	require.Equal(t, uint32(32), runClzCtz(t, "clz", 6), "i32.clz(0): the library has the unpatched wasmer fork")
 	require.Equal(t, uint32(32), runClzCtz(t, "ctz", 6), "i32.ctz(0): the library has the unpatched wasmer fork")

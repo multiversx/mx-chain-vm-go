@@ -1,5 +1,10 @@
 repo: https://github.com/multiversx/mx-vm-executor-rs
 branch: advisory2
-commit: 01c389111f0e84f47fe5803ad131e442b146a9f6
-dirty: no
+commit: c0ae01bec8080059045bab90cbb01701f0b9f009
+commit-message: wasmer 2 - clz/clt failing test
+dirty: yes
 wasmer-fork-commit: 294849966131e5ae981d731b5212d97def2b95cf
+wasmer-fork-patch: /Users/andreim/multiversx/chain/wasmer-fork-private
+wasmer-fork-patch-commit: b73e750b754967773f1ac74af3286d2a83c8f4cb
+wasmer-fork-patch-commit-message: singlepass x64: test the 32-bit operand of i32.clz/i32.ctz for zero with a 32-bit test
+wasmer-fork-patch-dirty: no
