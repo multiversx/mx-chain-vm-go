@@ -60,6 +60,7 @@ func toCWasmerInstanceConfig(
 		max_memory_grow_delta:     C.uint32_t(instanceConfig.MaxMemoryGrowDelta),
 		disallow_start_function:   C.bool(instanceConfig.DisallowStartFunction),
 		disallow_ref_params:       C.bool(instanceConfig.DisallowRefParams),
+		disallow_v128:             C.bool(instanceConfig.DisallowV128),
 		stack_model_version:       C.uint32_t(instanceConfig.StackModelVersion),
 	}
 }

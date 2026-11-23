@@ -124,11 +124,20 @@ func TestVMHost_GetInstanceSettingsForCurrentEpoch(t *testing.T) {
 		disallowRefParams:     true,
 	}, host.getInstanceSettingsForCurrentEpoch())
 
+	flags.set(vmhost.DisallowV128Flag, true)
+	require.Equal(t, instanceSettings{
+		opcodeVersion:         executor.OpcodeVersionV1_0,
+		disallowStartFunction: true,
+		disallowRefParams:     true,
+		disallowV128:          true,
+	}, host.getInstanceSettingsForCurrentEpoch())
+
 	flags.set(vmhost.StackModelV1Flag, true)
 	require.Equal(t, instanceSettings{
 		opcodeVersion:         executor.OpcodeVersionV1_0,
 		disallowStartFunction: true,
 		disallowRefParams:     true,
+		disallowV128:          true,
 		stackModelVersion:     executor.StackModelV1_0,
 	}, host.getInstanceSettingsForCurrentEpoch())
 
@@ -137,6 +146,7 @@ func TestVMHost_GetInstanceSettingsForCurrentEpoch(t *testing.T) {
 		opcodeVersion:          executor.OpcodeVersionV1_0,
 		disallowStartFunction:  true,
 		disallowRefParams:      true,
+		disallowV128:           true,
 		meterLocalsPerFunction: true,
 		stackModelVersion:      executor.StackModelV1_0,
 	}, host.getInstanceSettingsForCurrentEpoch())
@@ -147,6 +157,7 @@ func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 		opcodeVersion:          executor.OpcodeVersionV1_1,
 		disallowStartFunction:  true,
 		disallowRefParams:      true,
+		disallowV128:           true,
 		meterLocalsPerFunction: true,
 		stackModelVersion:      executor.StackModelV1_0,
 	}
@@ -160,6 +171,7 @@ func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 		require.Equal(t, executor.OpcodeVersionV1_1, exec.config.OpcodeVersion)
 		require.True(t, exec.config.DisallowStartFunction)
 		require.True(t, exec.config.DisallowRefParams)
+		require.True(t, exec.config.DisallowV128)
 		require.True(t, exec.config.MeterLocalsPerFunction)
 		require.Equal(t, executor.StackModelV1_0, exec.config.StackModelVersion)
 		require.NotNil(t, exec.config.OpcodeCost)
@@ -193,7 +205,7 @@ func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 }
 
 func TestVMHost_ReconfigureInstanceSettings(t *testing.T) {
-	for _, flag := range []core.EnableEpochFlag{vmhost.OpcodeV1_1Flag, vmhost.DisallowStartFunctionFlag, vmhost.DisallowRefParamsFlag, vmhost.MeterLocalsPerFunctionFlag, vmhost.StackModelV1Flag} {
+	for _, flag := range []core.EnableEpochFlag{vmhost.OpcodeV1_1Flag, vmhost.DisallowStartFunctionFlag, vmhost.DisallowRefParamsFlag, vmhost.DisallowV128Flag, vmhost.MeterLocalsPerFunctionFlag, vmhost.StackModelV1Flag} {
 		t.Run(string(flag), func(t *testing.T) {
 			flags := newInstanceConfigFlags()
 			host, exec, runtime, _, blockchain := newInstanceConfigTestHost(flags)

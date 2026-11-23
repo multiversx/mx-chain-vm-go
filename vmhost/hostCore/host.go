@@ -54,6 +54,7 @@ var allFlags = []core.EnableEpochFlag{
 	vmhost.OpcodeV1_1Flag,
 	vmhost.DisallowStartFunctionFlag,
 	vmhost.DisallowRefParamsFlag,
+	vmhost.DisallowV128Flag,
 	vmhost.MeterLocalsPerFunctionFlag,
 	vmhost.StackModelV1Flag,
 }
@@ -375,6 +376,7 @@ type instanceSettings struct {
 	opcodeVersion          executor.OpcodeVersion
 	disallowStartFunction  bool
 	disallowRefParams      bool
+	disallowV128           bool
 	meterLocalsPerFunction bool
 	stackModelVersion      executor.StackModelVersion
 }
@@ -394,6 +396,7 @@ func getInstanceSettings(isFlagEnabled func(flag core.EnableEpochFlag) bool) ins
 		opcodeVersion:          executor.OpcodeVersionV1_0,
 		disallowStartFunction:  isFlagEnabled(vmhost.DisallowStartFunctionFlag),
 		disallowRefParams:      isFlagEnabled(vmhost.DisallowRefParamsFlag),
+		disallowV128:           isFlagEnabled(vmhost.DisallowV128Flag),
 		meterLocalsPerFunction: isFlagEnabled(vmhost.MeterLocalsPerFunctionFlag),
 	}
 	if isFlagEnabled(vmhost.OpcodeV1_1Flag) {
@@ -425,6 +428,7 @@ func makeInstanceConfig(
 		MaxMemoryGrowDelta:     gasCostConfig.WASMOpcodeCost.MaxMemoryGrowDelta,
 		DisallowStartFunction:  settings.disallowStartFunction,
 		DisallowRefParams:      settings.disallowRefParams,
+		DisallowV128:           settings.disallowV128,
 		StackModelVersion:      settings.stackModelVersion,
 	}, nil
 }

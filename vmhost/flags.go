@@ -52,6 +52,11 @@ const (
 	// signatures, which the compiler cannot handle
 	DisallowRefParamsFlag core.EnableEpochFlag = "DisallowRefParamsFlag"
 
+	// DisallowV128Flag defines the flag that makes the executor reject contracts that declare
+	// the v128 (SIMD) type anywhere, and turns SIMD off in the engine. The compiler panics on
+	// some such declarations, and compiles others on x86_64 only
+	DisallowV128Flag core.EnableEpochFlag = "DisallowV128Flag"
+
 	// MeterLocalsPerFunctionFlag defines the flag that makes the executor meter the declared
 	// locals of a function as one count. Before it, every local declaration group (one per run
 	// of the same type) got the full LocalsUnmetered allowance, so splitting the locals into

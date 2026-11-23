@@ -113,6 +113,7 @@ func TestToCWasmerInstanceConfig_CoversAllFields(t *testing.T) {
 		MaxMemoryGrowDelta:     3,
 		DisallowStartFunction:  true,
 		DisallowRefParams:      true,
+		DisallowV128:           true,
 		StackModelVersion:      executor.StackModelV1_0,
 	}
 	cConfig := toCWasmerInstanceConfig(instanceConfig, opcodeCost)
@@ -120,6 +121,7 @@ func TestToCWasmerInstanceConfig_CoversAllFields(t *testing.T) {
 	require.Equal(t, uint32(instanceConfig.StackModelVersion), uint32(cConfig.stack_model_version))
 	require.True(t, bool(cConfig.disallow_start_function))
 	require.True(t, bool(cConfig.disallow_ref_params))
+	require.True(t, bool(cConfig.disallow_v128))
 	require.True(t, bool(cConfig.meter_locals_per_function))
 	require.Equal(t, uint32(1), uint32(cConfig.unmetered_locals))
 	require.Equal(t, uint32(4), uint32(cConfig.local_allocate_cost))
