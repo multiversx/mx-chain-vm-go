@@ -100,66 +100,27 @@ func TestVMHost_GetInstanceSettingsForCurrentEpoch(t *testing.T) {
 	flags := newInstanceConfigFlags()
 	host, _, _, _, _ := newInstanceConfigTestHost(flags)
 
-	require.Equal(t, instanceSettings{opcodeVersion: executor.OpcodeVersionV1_0}, host.getInstanceSettingsForCurrentEpoch())
+	require.Equal(t, instanceSettings{}, host.getInstanceSettingsForCurrentEpoch())
 
-	flags.set(vmhost.OpcodeV1_1Flag, true)
-	require.Equal(t, instanceSettings{opcodeVersion: executor.OpcodeVersionV1_1}, host.getInstanceSettingsForCurrentEpoch())
-
-	flags.set(vmhost.DisallowStartFunctionFlag, true)
-	require.Equal(t, instanceSettings{
-		opcodeVersion:         executor.OpcodeVersionV1_1,
-		disallowStartFunction: true,
-	}, host.getInstanceSettingsForCurrentEpoch())
-
-	flags.set(vmhost.OpcodeV1_1Flag, false)
-	require.Equal(t, instanceSettings{
-		opcodeVersion:         executor.OpcodeVersionV1_0,
-		disallowStartFunction: true,
-	}, host.getInstanceSettingsForCurrentEpoch())
-
-	flags.set(vmhost.DisallowRefParamsFlag, true)
-	require.Equal(t, instanceSettings{
-		opcodeVersion:         executor.OpcodeVersionV1_0,
-		disallowStartFunction: true,
-		disallowRefParams:     true,
-	}, host.getInstanceSettingsForCurrentEpoch())
-
-	flags.set(vmhost.DisallowV128Flag, true)
-	require.Equal(t, instanceSettings{
-		opcodeVersion:         executor.OpcodeVersionV1_0,
-		disallowStartFunction: true,
-		disallowRefParams:     true,
-		disallowV128:          true,
-	}, host.getInstanceSettingsForCurrentEpoch())
+	flags.set(vmhost.WasmerHardeningFlag, true)
+	require.Equal(t, instanceSettings{wasmerHardening: true}, host.getInstanceSettingsForCurrentEpoch())
 
 	flags.set(vmhost.StackModelV1Flag, true)
 	require.Equal(t, instanceSettings{
-		opcodeVersion:         executor.OpcodeVersionV1_0,
-		disallowStartFunction: true,
-		disallowRefParams:     true,
-		disallowV128:          true,
-		stackModelVersion:     executor.StackModelV1_0,
+		wasmerHardening:   true,
+		stackModelVersion: executor.StackModelV1_0,
 	}, host.getInstanceSettingsForCurrentEpoch())
 
-	flags.set(vmhost.MeterLocalsPerFunctionFlag, true)
+	flags.set(vmhost.WasmerHardeningFlag, false)
 	require.Equal(t, instanceSettings{
-		opcodeVersion:          executor.OpcodeVersionV1_0,
-		disallowStartFunction:  true,
-		disallowRefParams:      true,
-		disallowV128:           true,
-		meterLocalsPerFunction: true,
-		stackModelVersion:      executor.StackModelV1_0,
+		stackModelVersion: executor.StackModelV1_0,
 	}, host.getInstanceSettingsForCurrentEpoch())
 }
 
 func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 	settings := instanceSettings{
-		opcodeVersion:          executor.OpcodeVersionV1_1,
-		disallowStartFunction:  true,
-		disallowRefParams:      true,
-		disallowV128:           true,
-		meterLocalsPerFunction: true,
-		stackModelVersion:      executor.StackModelV1_0,
+		wasmerHardening:   true,
+		stackModelVersion: executor.StackModelV1_0,
 	}
 
 	t.Run("success clears caches", func(t *testing.T) {
@@ -205,7 +166,7 @@ func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 }
 
 func TestVMHost_ReconfigureInstanceSettings(t *testing.T) {
-	for _, flag := range []core.EnableEpochFlag{vmhost.OpcodeV1_1Flag, vmhost.DisallowStartFunctionFlag, vmhost.DisallowRefParamsFlag, vmhost.DisallowV128Flag, vmhost.MeterLocalsPerFunctionFlag, vmhost.StackModelV1Flag} {
+	for _, flag := range []core.EnableEpochFlag{vmhost.WasmerHardeningFlag, vmhost.StackModelV1Flag} {
 		t.Run(string(flag), func(t *testing.T) {
 			flags := newInstanceConfigFlags()
 			host, exec, runtime, _, blockchain := newInstanceConfigTestHost(flags)
@@ -242,41 +203,20 @@ func TestVMHost_EpochConfirmedUsesTheConfirmedEpoch(t *testing.T) {
 	host.gasSchedule = config.MakeGasMapForTests()
 
 	// the confirmed epoch activates the flag, the handler's current epoch does not yet
-	flags.inEpoch[vmhost.DisallowStartFunctionFlag] = true
+	flags.inEpoch[vmhost.WasmerHardeningFlag] = true
 
 	host.EpochConfirmed(5, 0)
 	require.Equal(t, 1, exec.calls)
+	require.Equal(t, executor.OpcodeVersionV1_1, exec.config.OpcodeVersion)
 	require.True(t, exec.config.DisallowStartFunction)
-}
-
-func TestVMHost_EpochConfirmedPassesDisallowRefParams(t *testing.T) {
-	flags := newInstanceConfigFlags()
-	host, exec, _, _, _ := newInstanceConfigTestHost(flags)
-	host.gasSchedule = config.MakeGasMapForTests()
-
-	flags.inEpoch[vmhost.DisallowRefParamsFlag] = true
-
-	host.EpochConfirmed(5, 0)
-	require.Equal(t, 1, exec.calls)
 	require.True(t, exec.config.DisallowRefParams)
-}
-
-func TestVMHost_EpochConfirmedPassesMeterLocalsPerFunction(t *testing.T) {
-	flags := newInstanceConfigFlags()
-	host, exec, _, _, _ := newInstanceConfigTestHost(flags)
-	host.gasSchedule = config.MakeGasMapForTests()
-
-	flags.inEpoch[vmhost.MeterLocalsPerFunctionFlag] = true
-
-	host.EpochConfirmed(5, 0)
-	require.Equal(t, 1, exec.calls)
+	require.True(t, exec.config.DisallowV128)
 	require.True(t, exec.config.MeterLocalsPerFunction)
 }
 
 func TestVMHost_GasScheduleChange(t *testing.T) {
 	flags := newInstanceConfigFlags()
-	flags.set(vmhost.OpcodeV1_1Flag, true)
-	flags.set(vmhost.DisallowStartFunctionFlag, true)
+	flags.set(vmhost.WasmerHardeningFlag, true)
 	host, exec, _, metering, _ := newInstanceConfigTestHost(flags)
 	schedule := config.MakeGasMapForTests()
 

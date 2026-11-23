@@ -9,7 +9,7 @@ import (
 )
 
 // v128 (SIMD) declared without any SIMD opcode: in a type, an import, a function, a global, a
-// local, or a block result. With DisallowV128Flag on, all of them must be refused. With it off, the
+// local, or a block result. With WasmerHardeningFlag on, all of them must be refused. With it off, the
 // outcome depends on the compiler and the architecture (some panic on every architecture, an unused
 // type compiles on x86_64 only), so it is not asserted.
 var v128Cases = []struct {
@@ -36,7 +36,7 @@ func TestDisallowV128Activation(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			code := testcommon.WatToWasm(fmt.Sprintf(refSignatureWatTemplate, tc.declaration))
 
-			deployWithFlag(t, code, vmhost.DisallowV128Flag, true, func(verify *testcommon.VMOutputVerifier) {
+			deployWithFlag(t, code, vmhost.WasmerHardeningFlag, true, func(verify *testcommon.VMOutputVerifier) {
 				verify.ContractInvalid()
 			})
 		})

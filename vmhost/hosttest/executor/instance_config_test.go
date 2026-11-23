@@ -61,10 +61,10 @@ const refTypesWat = `(module
 func TestOpcodeV1_1Activation(t *testing.T) {
 	code := testcommon.WatToWasm(refTypesWat)
 
-	deployWithFlag(t, code, vmhost.OpcodeV1_1Flag, false, func(verify *testcommon.VMOutputVerifier) {
+	deployWithFlag(t, code, vmhost.WasmerHardeningFlag, false, func(verify *testcommon.VMOutputVerifier) {
 		verify.Ok()
 	})
-	deployWithFlag(t, code, vmhost.OpcodeV1_1Flag, true, func(verify *testcommon.VMOutputVerifier) {
+	deployWithFlag(t, code, vmhost.WasmerHardeningFlag, true, func(verify *testcommon.VMOutputVerifier) {
 		verify.ContractInvalid()
 	})
 }
@@ -76,8 +76,8 @@ var instanceSettingsCases = []struct {
 	function string
 	flag     core.EnableEpochFlag
 }{
-	{name: "opcode version", wat: refTypesWat, function: "isNull", flag: vmhost.OpcodeV1_1Flag},
-	{name: "start function", wat: startFunctionWat, function: "get", flag: vmhost.DisallowStartFunctionFlag},
+	{name: "opcode version", wat: refTypesWat, function: "isNull", flag: vmhost.WasmerHardeningFlag},
+	{name: "start function", wat: startFunctionWat, function: "get", flag: vmhost.WasmerHardeningFlag},
 }
 
 func instanceSettingsCaseInput(scAddress []byte, function string) *vmcommon.ContractCallInput {
