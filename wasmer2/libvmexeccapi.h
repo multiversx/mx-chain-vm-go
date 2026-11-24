@@ -484,6 +484,7 @@ typedef struct vm_exec_instance_config_t {
   bool disallow_float_declarations;
   bool disallow_text_format;
   uint32_t stack_model_version;
+  bool uniform_compile_error;
 } vm_exec_instance_config_t;
 
 /**

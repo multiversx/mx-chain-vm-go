@@ -66,4 +66,11 @@ type InstanceConfig struct {
 	// budget of the model, so that the reachable call depth no longer depends on the platform.
 	// The budget also bounds the depth, since every frame weighs at least the base weight.
 	StackModelVersion StackModelVersion
+
+	// UniformCompileError makes the executor refuse a module that fails to compile with one fixed
+	// error ("contract compilation failed"), whatever the compiler's reason, a compiler panic
+	// included. The compiler works on the functions in parallel, and when several fail, which error
+	// it reports depends on the threads; the text reaches return messages. Without it (legacy), the
+	// compiler's own error is returned.
+	UniformCompileError bool
 }

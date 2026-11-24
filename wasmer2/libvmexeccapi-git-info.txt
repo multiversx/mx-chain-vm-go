@@ -1,7 +1,7 @@
 repo: https://github.com/multiversx/mx-vm-executor-rs
 branch: advisory2
-commit: 6203e33f291cee538dc6c4c2be902da307e713d6
-commit-message: stack model per-function limits
+commit: b2a390f3445041eb7df2452213bb1001f88c3568
+commit-message: wasmer 2 - compilation determinism - always return ' contract compilation failed' for all compiplation errors, via InstanceConfig flag
 dirty: no
 wasmer-fork-commit: 294849966131e5ae981d731b5212d97def2b95cf
 wasmer-fork-patch: /Users/andreim/multiversx/chain/wasmer-fork-private

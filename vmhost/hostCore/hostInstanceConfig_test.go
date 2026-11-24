@@ -136,6 +136,7 @@ func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 		require.True(t, exec.config.DisallowFloatDeclarations)
 		require.True(t, exec.config.DisallowTextFormat)
 		require.True(t, exec.config.MeterLocalsPerFunction)
+		require.True(t, exec.config.UniformCompileError)
 		require.Equal(t, executor.StackModelV1_0, exec.config.StackModelVersion)
 		require.NotNil(t, exec.config.OpcodeCost)
 		require.Equal(t, settings, host.instanceSettings)
@@ -216,6 +217,7 @@ func TestVMHost_EpochConfirmedUsesTheConfirmedEpoch(t *testing.T) {
 	require.True(t, exec.config.DisallowFloatDeclarations)
 	require.True(t, exec.config.DisallowTextFormat)
 	require.True(t, exec.config.MeterLocalsPerFunction)
+	require.True(t, exec.config.UniformCompileError)
 }
 
 func TestVMHost_GasScheduleChange(t *testing.T) {
@@ -253,5 +255,6 @@ func TestMakeInstanceConfig_WasmerHardening(t *testing.T) {
 		require.Equal(t, hardening, instanceConfig.DisallowFloatDeclarations)
 		require.Equal(t, hardening, instanceConfig.DisallowTextFormat)
 		require.Equal(t, hardening, instanceConfig.MeterLocalsPerFunction)
+		require.Equal(t, hardening, instanceConfig.UniformCompileError)
 	}
 }

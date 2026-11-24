@@ -64,6 +64,7 @@ func toCWasmerInstanceConfig(
 		disallow_float_declarations: C.bool(instanceConfig.DisallowFloatDeclarations),
 		disallow_text_format:        C.bool(instanceConfig.DisallowTextFormat),
 		stack_model_version:         C.uint32_t(instanceConfig.StackModelVersion),
+		uniform_compile_error:       C.bool(instanceConfig.UniformCompileError),
 	}
 }
 

@@ -423,6 +423,10 @@ func makeInstanceConfig(
 		instanceConfig.MeterLocalsPerFunction = true
 	}
 
+	// Temporary, for import-db test.
+	// TODO: move under if settings.wasmerHardening for release
+	instanceConfig.UniformCompileError = true
+
 	return instanceConfig, nil
 }
 
