@@ -11,7 +11,7 @@ import (
 
 // textFormatWat is deployed as WebAssembly text, not assembled. Its start function writes 42 at
 // address 0 during instantiation, and init and getMarker return that byte. Without
-// WasmerHardeningFlag the executor assembles the text and compiles it (the start function runs),
+// VMHardeningV1Flag the executor assembles the text and compiles it (the start function runs),
 // as it always did: text contracts could be deployed on chain. With the flag, only binary code is
 // accepted.
 const textFormatWat = `(module
@@ -29,7 +29,7 @@ const textFormatWat = `(module
   (export "getMarker" (func $getMarker))
 )`
 
-// plainTextWat is a contract with nothing the other WasmerHardeningFlag rules refuse.
+// plainTextWat is a contract with nothing the other VMHardeningV1Flag rules refuse.
 const plainTextWat = `(module
   (memory $mem 2)
   (func $init)
@@ -70,7 +70,7 @@ func TestDisallowTextFormatActivation(t *testing.T) {
 	for _, tc := range textFormatCases {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Run("flag off", func(t *testing.T) {
-				deployWithFlag(t, tc.code, vmhost.WasmerHardeningFlag, false, func(verify *testcommon.VMOutputVerifier) {
+				deployWithFlag(t, tc.code, vmhost.VMHardeningV1Flag, false, func(verify *testcommon.VMOutputVerifier) {
 					if tc.deploysWithoutFlag {
 						verify.Ok()
 					} else {
@@ -80,7 +80,7 @@ func TestDisallowTextFormatActivation(t *testing.T) {
 			})
 
 			t.Run("flag on", func(t *testing.T) {
-				deployWithFlag(t, tc.code, vmhost.WasmerHardeningFlag, true, func(verify *testcommon.VMOutputVerifier) {
+				deployWithFlag(t, tc.code, vmhost.VMHardeningV1Flag, true, func(verify *testcommon.VMOutputVerifier) {
 					if tc.deploysWithFlag {
 						verify.Ok()
 					} else {
@@ -98,10 +98,10 @@ func TestDisallowTextFormatActivation(t *testing.T) {
 func TestDisallowTextFormat_StartFunction(t *testing.T) {
 	code := []byte(textFormatWat)
 
-	deployWithFlag(t, code, vmhost.WasmerHardeningFlag, false, func(verify *testcommon.VMOutputVerifier) {
+	deployWithFlag(t, code, vmhost.VMHardeningV1Flag, false, func(verify *testcommon.VMOutputVerifier) {
 		verify.Ok().ReturnData([]byte{42})
 	})
-	deployWithFlag(t, code, vmhost.WasmerHardeningFlag, true, func(verify *testcommon.VMOutputVerifier) {
+	deployWithFlag(t, code, vmhost.VMHardeningV1Flag, true, func(verify *testcommon.VMOutputVerifier) {
 		verify.ContractInvalid().ReturnMessage(vmhost.ErrContractInvalid.Error())
 	})
 }
@@ -112,10 +112,10 @@ func TestDisallowTextFormat_TextLikeBinaryWithoutFlag(t *testing.T) {
 	for i, wat := range []string{plainTextWat, textFormatWat, tableTextWat, refTypesWat, startFunctionWat} {
 		t.Run(fmt.Sprintf("contract %d", i), func(t *testing.T) {
 			var binary *vmcommon.VMOutput
-			deployWithFlag(t, testcommon.WatToWasm(wat), vmhost.WasmerHardeningFlag, false, func(verify *testcommon.VMOutputVerifier) {
+			deployWithFlag(t, testcommon.WatToWasm(wat), vmhost.VMHardeningV1Flag, false, func(verify *testcommon.VMOutputVerifier) {
 				binary = verify.VmOutput
 			})
-			deployWithFlag(t, []byte(wat), vmhost.WasmerHardeningFlag, false, func(verify *testcommon.VMOutputVerifier) {
+			deployWithFlag(t, []byte(wat), vmhost.VMHardeningV1Flag, false, func(verify *testcommon.VMOutputVerifier) {
 				verify.ReturnCode(binary.ReturnCode).
 					ReturnMessage(binary.ReturnMessage).
 					ReturnData(binary.ReturnData...)

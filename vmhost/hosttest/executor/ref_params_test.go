@@ -21,7 +21,7 @@ const refSignatureWatTemplate = `(module
 
 // Reference types in signatures, as parameter or result, in an import or in a function of the contract,
 // and as locals of a function (declared in its body, not in its signature).
-// With WasmerHardeningFlag on, all of them must be refused. With it off, the outcome is
+// With VMHardeningV1Flag on, all of them must be refused. With it off, the outcome is
 // whatever the executor did before the flag existed: imports fail, own functions deploy.
 var refSignatureCases = []struct {
 	name               string
@@ -47,7 +47,7 @@ func TestDisallowRefParamsActivation(t *testing.T) {
 			code := testcommon.WatToWasm(fmt.Sprintf(refSignatureWatTemplate, tc.declaration))
 
 			t.Run("flag off", func(t *testing.T) {
-				deployWithFlag(t, code, vmhost.WasmerHardeningFlag, false, func(verify *testcommon.VMOutputVerifier) {
+				deployWithFlag(t, code, vmhost.VMHardeningV1Flag, false, func(verify *testcommon.VMOutputVerifier) {
 					if tc.deploysWithoutFlag {
 						verify.Ok()
 					} else {
@@ -57,7 +57,7 @@ func TestDisallowRefParamsActivation(t *testing.T) {
 			})
 
 			t.Run("flag on", func(t *testing.T) {
-				deployWithFlag(t, code, vmhost.WasmerHardeningFlag, true, func(verify *testcommon.VMOutputVerifier) {
+				deployWithFlag(t, code, vmhost.VMHardeningV1Flag, true, func(verify *testcommon.VMOutputVerifier) {
 					verify.ContractInvalid()
 				})
 			})

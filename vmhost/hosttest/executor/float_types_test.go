@@ -9,7 +9,7 @@ import (
 )
 
 // f32 and f64 declared without any float opcode, one declaration per case and per type. With
-// WasmerHardeningFlag on, all of them must be refused. With it off they deploy, as before.
+// VMHardeningV1Flag on, all of them must be refused. With it off they deploy, as before.
 var floatDeclarations = []struct {
 	name        string
 	declaration string
@@ -36,7 +36,7 @@ func TestDisallowFloatTypesActivation(t *testing.T) {
 			t.Run(floatType+", "+tc.name, func(t *testing.T) {
 				code := testcommon.WatToWasm(fmt.Sprintf(refSignatureWatTemplate, fmt.Sprintf(tc.declaration, floatType)))
 
-				deployWithFlag(t, code, vmhost.WasmerHardeningFlag, true, func(verify *testcommon.VMOutputVerifier) {
+				deployWithFlag(t, code, vmhost.VMHardeningV1Flag, true, func(verify *testcommon.VMOutputVerifier) {
 					verify.ContractInvalid()
 				})
 			})

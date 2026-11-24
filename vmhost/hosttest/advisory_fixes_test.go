@@ -21,7 +21,7 @@ import (
 func setFixRawHooksFlag(host vmhost.VMHost, enabled bool) {
 	enableEpochsHandler := host.EnableEpochsHandler().(*worldmock.EnableEpochsHandlerStub)
 	enableEpochsHandler.IsFlagEnabledCalled = func(flag core.EnableEpochFlag) bool {
-		if flag == vmhost.FixRawHooksCopyGasLimitsFlag {
+		if flag == vmhost.VMHardeningV1Flag {
 			return enabled
 		}
 		return true
@@ -712,7 +712,7 @@ func TestHost_VM08_ESDTBurnDeployAndNestedTransferValueIsolation(t *testing.T) {
 						if flag == builtInFunctions.GlobalMintBurnFlag {
 							return false
 						}
-						if flag == vmhost.FixRawHooksCopyGasLimitsFlag {
+						if flag == vmhost.VMHardeningV1Flag {
 							return flagEnabled
 						}
 						return true
@@ -812,7 +812,7 @@ func TestHost_VM08_ESDTBurnDeployAndNestedTransferValueIsolation(t *testing.T) {
 						host.SetBuiltInFunctionsContainer(world.BuiltinFuncs.Container)
 						enableEpochsHandler := host.EnableEpochsHandler().(*worldmock.EnableEpochsHandlerStub)
 						enableEpochsHandler.IsFlagEnabledCalled = func(flag core.EnableEpochFlag) bool {
-							if flag == vmhost.FixRawHooksCopyGasLimitsFlag {
+							if flag == vmhost.VMHardeningV1Flag {
 								return flagEnabled
 							}
 							return true

@@ -1,6 +1,6 @@
 {
     "name": "wat-text-legacy",
-    "comment": "WasmerHardeningFlag off: a contract given in WebAssembly text format deploys, its start function runs at instantiation (init returns 42), and its write is gone in the next call (0)",
+    "comment": "VMHardeningV1Flag off: a contract given in WebAssembly text format deploys, its start function runs at instantiation (init returns 42), and its write is gone in the next call (0)",
     "gasSchedule": "v3",
     "steps": [
         {

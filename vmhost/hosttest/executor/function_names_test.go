@@ -41,7 +41,7 @@ func namesContract(names ...string) []byte {
 func deployIgnoringFlag(t *testing.T, code []byte, assert func(verify *testcommon.VMOutputVerifier)) {
 	for _, enabled := range []bool{false, true} {
 		t.Run(fmt.Sprintf("hardening %t", enabled), func(t *testing.T) {
-			deployWithFlag(t, code, vmhost.WasmerHardeningFlag, enabled, assert)
+			deployWithFlag(t, code, vmhost.VMHardeningV1Flag, enabled, assert)
 		})
 	}
 }

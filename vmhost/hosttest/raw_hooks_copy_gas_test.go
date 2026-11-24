@@ -75,7 +75,7 @@ func TestHost_StorageLoad_CachedCopyGasMeteredUnderFlag(t *testing.T) {
 				WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
 					enableEpochsHandler := host.EnableEpochsHandler().(*worldmock.EnableEpochsHandlerStub)
 					enableEpochsHandler.IsFlagEnabledCalled = func(flag core.EnableEpochFlag) bool {
-						if flag == vmhost.FixRawHooksCopyGasLimitsFlag {
+						if flag == vmhost.VMHardeningV1Flag {
 							return flagEnabled
 						}
 						return true
@@ -143,7 +143,7 @@ func TestHost_GetArgument_CopyGasMeteredUnderFlag(t *testing.T) {
 				WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
 					enableEpochsHandler := host.EnableEpochsHandler().(*worldmock.EnableEpochsHandlerStub)
 					enableEpochsHandler.IsFlagEnabledCalled = func(flag core.EnableEpochFlag) bool {
-						if flag == vmhost.FixRawHooksCopyGasLimitsFlag {
+						if flag == vmhost.VMHardeningV1Flag {
 							return flagEnabled
 						}
 						return true
@@ -213,7 +213,7 @@ func TestHost_GetReturnData_CopyGasMeteredUnderFlag(t *testing.T) {
 				WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
 					enableEpochsHandler := host.EnableEpochsHandler().(*worldmock.EnableEpochsHandlerStub)
 					enableEpochsHandler.IsFlagEnabledCalled = func(flag core.EnableEpochFlag) bool {
-						if flag == vmhost.FixRawHooksCopyGasLimitsFlag {
+						if flag == vmhost.VMHardeningV1Flag {
 							return flagEnabled
 						}
 						return true
@@ -290,7 +290,7 @@ func TestHost_BigIntStorageLoadUnsigned_CopyGasMeteredUnderFlag(t *testing.T) {
 				WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
 					enableEpochsHandler := host.EnableEpochsHandler().(*worldmock.EnableEpochsHandlerStub)
 					enableEpochsHandler.IsFlagEnabledCalled = func(flag core.EnableEpochFlag) bool {
-						if flag == vmhost.FixRawHooksCopyGasLimitsFlag {
+						if flag == vmhost.VMHardeningV1Flag {
 							return flagEnabled
 						}
 						return true
@@ -349,7 +349,7 @@ func TestHost_RawHooks_OutOfGasUnderFlag(t *testing.T) {
 				WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
 					enableEpochsHandler := host.EnableEpochsHandler().(*worldmock.EnableEpochsHandlerStub)
 					enableEpochsHandler.IsFlagEnabledCalled = func(flag core.EnableEpochFlag) bool {
-						if flag == vmhost.FixRawHooksCopyGasLimitsFlag {
+						if flag == vmhost.VMHardeningV1Flag {
 							return flagEnabled
 						}
 						return true
@@ -455,7 +455,7 @@ func TestHost_SmallIntStorageLoad_CachedCopyGasMeteredUnderFlag(t *testing.T) {
 						WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
 							enableEpochsHandler := host.EnableEpochsHandler().(*worldmock.EnableEpochsHandlerStub)
 							enableEpochsHandler.IsFlagEnabledCalled = func(flag core.EnableEpochFlag) bool {
-								if flag == vmhost.FixRawHooksCopyGasLimitsFlag {
+								if flag == vmhost.VMHardeningV1Flag {
 									return flagEnabled
 								}
 								return true
@@ -556,7 +556,7 @@ func TestHost_SmallIntGetArgument_CopyGasMeteredUnderFlag(t *testing.T) {
 						WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
 							enableEpochsHandler := host.EnableEpochsHandler().(*worldmock.EnableEpochsHandlerStub)
 							enableEpochsHandler.IsFlagEnabledCalled = func(flag core.EnableEpochFlag) bool {
-								if flag == vmhost.FixRawHooksCopyGasLimitsFlag {
+								if flag == vmhost.VMHardeningV1Flag {
 									return flagEnabled
 								}
 								return true
@@ -623,7 +623,7 @@ func TestHost_MBufferSetByteSlice_BufferCopyGasMeteredUnderFlag(t *testing.T) {
 				WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
 					enableEpochsHandler := host.EnableEpochsHandler().(*worldmock.EnableEpochsHandlerStub)
 					enableEpochsHandler.IsFlagEnabledCalled = func(flag core.EnableEpochFlag) bool {
-						if flag == vmhost.FixRawHooksCopyGasLimitsFlag {
+						if flag == vmhost.VMHardeningV1Flag {
 							return flagEnabled
 						}
 						return true
@@ -709,7 +709,7 @@ func TestHost_FinishZeroLength_And_DeleteFromReturnData_MeteredUnderFlag(t *test
 					host.Metering().GasSchedule().BaseOperationCost.DataCopyPerByte = 50
 					enableEpochsHandler := host.EnableEpochsHandler().(*worldmock.EnableEpochsHandlerStub)
 					enableEpochsHandler.IsFlagEnabledCalled = func(flag core.EnableEpochFlag) bool {
-						if flag == vmhost.FixRawHooksCopyGasLimitsFlag {
+						if flag == vmhost.VMHardeningV1Flag {
 							return flagEnabled
 						}
 						return true
@@ -804,7 +804,7 @@ func TestHost_AsyncHooks_CopyAndClosureGasMeteredUnderFlag(t *testing.T) {
 					host.Metering().GasSchedule().BaseOperationCost.PersistPerByte = 1000
 					enableEpochsHandler := host.EnableEpochsHandler().(*worldmock.EnableEpochsHandlerStub)
 					enableEpochsHandler.IsFlagEnabledCalled = func(flag core.EnableEpochFlag) bool {
-						if flag == vmhost.FixRawHooksCopyGasLimitsFlag {
+						if flag == vmhost.VMHardeningV1Flag {
 							return flagEnabled
 						}
 						return true
@@ -859,7 +859,7 @@ func TestHost_ManagedCreateEC_OversizedNameCopyGasUnderFlag(t *testing.T) {
 					host.Metering().GasSchedule().BaseOperationCost.DataCopyPerByte = 50
 					enableEpochsHandler := host.EnableEpochsHandler().(*worldmock.EnableEpochsHandlerStub)
 					enableEpochsHandler.IsFlagEnabledCalled = func(flag core.EnableEpochFlag) bool {
-						if flag == vmhost.FixRawHooksCopyGasLimitsFlag {
+						if flag == vmhost.VMHardeningV1Flag {
 							return flagEnabled
 						}
 						return true
@@ -935,7 +935,7 @@ func TestHost_ESDTMetadataAndStorageLoadLength_MeteredUnderFlag(t *testing.T) {
 
 						enableEpochsHandler := host.EnableEpochsHandler().(*worldmock.EnableEpochsHandlerStub)
 						enableEpochsHandler.IsFlagEnabledCalled = func(flag core.EnableEpochFlag) bool {
-							if flag == vmhost.FixRawHooksCopyGasLimitsFlag {
+							if flag == vmhost.VMHardeningV1Flag {
 								return flagEnabled
 							}
 							return true
@@ -998,7 +998,7 @@ func TestHost_ESDTMetadataAndStorageLoadLength_MeteredUnderFlag(t *testing.T) {
 
 						enableEpochsHandler := host.EnableEpochsHandler().(*worldmock.EnableEpochsHandlerStub)
 						enableEpochsHandler.IsFlagEnabledCalled = func(flag core.EnableEpochFlag) bool {
-							if flag == vmhost.FixRawHooksCopyGasLimitsFlag {
+							if flag == vmhost.VMHardeningV1Flag {
 								return flagEnabled
 							}
 							return true

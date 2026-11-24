@@ -1,6 +1,6 @@
 {
     "name": "wat-text",
-    "comment": "WasmerHardeningFlag on: a contract given in WebAssembly text format is refused",
+    "comment": "VMHardeningV1Flag on: a contract given in WebAssembly text format is refused",
     "gasSchedule": "v3",
     "steps": [
         {

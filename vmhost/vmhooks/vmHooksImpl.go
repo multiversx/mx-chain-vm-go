@@ -36,7 +36,7 @@ func (context *VMHooksImpl) MemLoad(memPtr executor.MemPtr, length executor.MemL
 	return instance.MemLoad(memPtr, length)
 }
 
-// MemLoadAddress loads a fixed-size address from WASM linear memory and rejects truncated slices under FixRawHooksCopyGasLimitsFlag
+// MemLoadAddress loads a fixed-size address from WASM linear memory and rejects truncated slices under VMHardeningV1Flag
 func (context *VMHooksImpl) MemLoadAddress(memPtr executor.MemPtr) ([]byte, error) {
 	address, err := context.MemLoad(memPtr, vmhost.AddressLen)
 	if err != nil {
@@ -99,7 +99,7 @@ func (context *VMHooksImpl) consumeDataCopyGas(numBytes uint64) error {
 	return metering.UseGasBounded(gasToUse)
 }
 
-// ConsumeCopyGas meters per-byte copy gas under FixRawHooksCopyGasLimitsFlag
+// ConsumeCopyGas meters per-byte copy gas under VMHardeningV1Flag
 func (context *VMHooksImpl) ConsumeCopyGas(data []byte) error {
 	return context.consumeDataCopyGas(uint64(len(data)))
 }

@@ -102,19 +102,14 @@ func TestVMHost_GetInstanceSettingsForCurrentEpoch(t *testing.T) {
 
 	require.Equal(t, instanceSettings{}, host.getInstanceSettingsForCurrentEpoch())
 
-	flags.set(vmhost.WasmerHardeningFlag, true)
-	require.Equal(t, instanceSettings{wasmerHardening: true}, host.getInstanceSettingsForCurrentEpoch())
-
-	flags.set(vmhost.StackModelV1Flag, true)
+	flags.set(vmhost.VMHardeningV1Flag, true)
 	require.Equal(t, instanceSettings{
 		wasmerHardening:   true,
 		stackModelVersion: executor.StackModelV1_0,
 	}, host.getInstanceSettingsForCurrentEpoch())
 
-	flags.set(vmhost.WasmerHardeningFlag, false)
-	require.Equal(t, instanceSettings{
-		stackModelVersion: executor.StackModelV1_0,
-	}, host.getInstanceSettingsForCurrentEpoch())
+	flags.set(vmhost.VMHardeningV1Flag, false)
+	require.Equal(t, instanceSettings{}, host.getInstanceSettingsForCurrentEpoch())
 }
 
 func TestVMHost_ApplyInstanceConfig(t *testing.T) {
@@ -169,32 +164,28 @@ func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 }
 
 func TestVMHost_ReconfigureInstanceSettings(t *testing.T) {
-	for _, flag := range []core.EnableEpochFlag{vmhost.WasmerHardeningFlag, vmhost.StackModelV1Flag} {
-		t.Run(string(flag), func(t *testing.T) {
-			flags := newInstanceConfigFlags()
-			host, exec, runtime, _, blockchain := newInstanceConfigTestHost(flags)
-			host.gasSchedule = config.MakeGasMapForTests()
+	flags := newInstanceConfigFlags()
+	host, exec, runtime, _, blockchain := newInstanceConfigTestHost(flags)
+	host.gasSchedule = config.MakeGasMapForTests()
 
-			// unchanged settings: nothing happens
-			host.reconfigureInstanceSettings(1)
-			require.Equal(t, 0, exec.calls)
+	// unchanged settings: nothing happens
+	host.reconfigureInstanceSettings(1)
+	require.Equal(t, 0, exec.calls)
 
-			// flag flips: executor reconfigured and caches wiped
-			flags.set(flag, true)
-			host.reconfigureInstanceSettings(2)
-			require.Equal(t, 1, exec.calls)
-			require.Equal(t, host.getInstanceSettingsForEpoch(2), host.instanceSettings)
-			require.Equal(t, 1, runtime.warmCacheWipe)
-			require.Equal(t, 1, blockchain.codesCleared)
+	// flag flips: executor reconfigured and caches wiped
+	flags.set(vmhost.VMHardeningV1Flag, true)
+	host.reconfigureInstanceSettings(2)
+	require.Equal(t, 1, exec.calls)
+	require.Equal(t, host.getInstanceSettingsForEpoch(2), host.instanceSettings)
+	require.Equal(t, 1, runtime.warmCacheWipe)
+	require.Equal(t, 1, blockchain.codesCleared)
 
-			// executor failure is only logged, the old settings are kept
-			appliedSettings := host.instanceSettings
-			flags.set(flag, false)
-			exec.setInstanceConfigErr = errors.New("boom")
-			host.reconfigureInstanceSettings(3)
-			require.Equal(t, appliedSettings, host.instanceSettings)
-		})
-	}
+	// executor failure is only logged, the old settings are kept
+	appliedSettings := host.instanceSettings
+	flags.set(vmhost.VMHardeningV1Flag, false)
+	exec.setInstanceConfigErr = errors.New("boom")
+	host.reconfigureInstanceSettings(3)
+	require.Equal(t, appliedSettings, host.instanceSettings)
 }
 
 // EpochConfirmed must decide on the epoch it is notified about, not on the enable epochs
@@ -206,7 +197,7 @@ func TestVMHost_EpochConfirmedUsesTheConfirmedEpoch(t *testing.T) {
 	host.gasSchedule = config.MakeGasMapForTests()
 
 	// the confirmed epoch activates the flag, the handler's current epoch does not yet
-	flags.inEpoch[vmhost.WasmerHardeningFlag] = true
+	flags.inEpoch[vmhost.VMHardeningV1Flag] = true
 
 	host.EpochConfirmed(5, 0)
 	require.Equal(t, 1, exec.calls)
@@ -222,7 +213,7 @@ func TestVMHost_EpochConfirmedUsesTheConfirmedEpoch(t *testing.T) {
 
 func TestVMHost_GasScheduleChange(t *testing.T) {
 	flags := newInstanceConfigFlags()
-	flags.set(vmhost.WasmerHardeningFlag, true)
+	flags.set(vmhost.VMHardeningV1Flag, true)
 	host, exec, _, metering, _ := newInstanceConfigTestHost(flags)
 	schedule := config.MakeGasMapForTests()
 
@@ -238,7 +229,7 @@ func TestVMHost_GasScheduleChange(t *testing.T) {
 	require.Equal(t, 2, exec.calls)
 }
 
-// Every rule of WasmerHardeningFlag is off without it (the legacy behaviour, e.g. text contracts
+// Every executor rule of VMHardeningV1Flag is off without it (the legacy behaviour, e.g. text contracts
 // are assembled and accepted) and on with it.
 func TestMakeInstanceConfig_WasmerHardening(t *testing.T) {
 	for _, hardening := range []bool{false, true} {
@@ -255,6 +246,6 @@ func TestMakeInstanceConfig_WasmerHardening(t *testing.T) {
 		require.Equal(t, hardening, instanceConfig.DisallowFloatDeclarations)
 		require.Equal(t, hardening, instanceConfig.DisallowTextFormat)
 		require.Equal(t, hardening, instanceConfig.MeterLocalsPerFunction)
-		require.Equal(t, true, instanceConfig.UniformCompileError) // TODO: == hardening once the flag is moved under WasmerHardeningFlag
+		require.Equal(t, true, instanceConfig.UniformCompileError) // TODO: == hardening once the flag is moved under VMHardeningV1Flag
 	}
 }

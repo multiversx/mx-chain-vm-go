@@ -51,9 +51,7 @@ var allFlags = []core.EnableEpochFlag{
 	vmhost.AttributeExtraGasUsageFlag,
 	vmhost.FixCorrectSmallIntAndGasLimitsFlag,
 	vmhost.OutputRollbackOnDestContextFlag,
-	vmhost.FixRawHooksCopyGasLimitsFlag,
-	vmhost.WasmerHardeningFlag,
-	vmhost.StackModelV1Flag,
+	vmhost.VMHardeningV1Flag,
 }
 
 // vmHost implements HostContext interface.
@@ -370,7 +368,8 @@ func (host *vmHost) ClearContextStateStack() {
 // instanceSettings are the parts of executor.InstanceConfig that are selected by enable epoch
 // flags. The rest of the config, the opcode costs, comes from the gas schedule.
 type instanceSettings struct {
-	// wasmerHardening is selected by vmhost.WasmerHardeningFlag, see makeInstanceConfig for what it turns on
+	// wasmerHardening and stackModelVersion are both selected by vmhost.VMHardeningV1Flag, see
+	// makeInstanceConfig for what they turn on. They are kept apart to be tested apart.
 	wasmerHardening   bool
 	stackModelVersion executor.StackModelVersion
 }
@@ -386,14 +385,14 @@ func (host *vmHost) getInstanceSettingsForEpoch(epoch uint32) instanceSettings {
 }
 
 func getInstanceSettings(isFlagEnabled func(flag core.EnableEpochFlag) bool) instanceSettings {
-	settings := instanceSettings{
-		wasmerHardening: isFlagEnabled(vmhost.WasmerHardeningFlag),
-	}
-	if isFlagEnabled(vmhost.StackModelV1Flag) {
-		settings.stackModelVersion = executor.StackModelV1_0
+	if !isFlagEnabled(vmhost.VMHardeningV1Flag) {
+		return instanceSettings{}
 	}
 
-	return settings
+	return instanceSettings{
+		wasmerHardening:   true,
+		stackModelVersion: executor.StackModelV1_0,
+	}
 }
 
 func makeInstanceConfig(

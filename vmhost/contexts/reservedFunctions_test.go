@@ -164,10 +164,10 @@ func TestReservedFunctions_DynamicActiveBuiltin(t *testing.T) {
 	}
 	_ = builtInFuncContainer.Add("dynamicBuiltin", stub)
 
-	// Pre-FixRawHooksCopyGasLimitsFlag: inactive built-ins follow dynamic activation state.
+	// Pre-VMHardeningV1Flag: inactive built-ins follow dynamic activation state.
 	enableEpochsPreFlag := worldmock.EnableEpochsHandlerStubAllFlags()
 	enableEpochsPreFlag.IsFlagEnabledCalled = func(flag core.EnableEpochFlag) bool {
-		return flag != vmhost.FixRawHooksCopyGasLimitsFlag
+		return flag != vmhost.VMHardeningV1Flag
 	}
 	activationFlags := map[string]core.EnableEpochFlag{}
 
@@ -179,7 +179,7 @@ func TestReservedFunctions_DynamicActiveBuiltin(t *testing.T) {
 	isActive = false
 	require.False(t, reserved.IsReserved("dynamicBuiltin"))
 
-	// Under FixRawHooksCopyGasLimitsFlag: all container built-ins are reserved even when inactive.
+	// Under VMHardeningV1Flag: all container built-ins are reserved even when inactive.
 	enableEpochsPostFlag := worldmock.EnableEpochsHandlerStubAllFlags()
 	reservedPostFlag := NewReservedFunctions(scAPINames, builtInFuncContainer, activationFlags, enableEpochsPostFlag)
 	require.True(t, reservedPostFlag.IsReserved("dynamicBuiltin"))

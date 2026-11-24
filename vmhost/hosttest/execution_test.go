@@ -176,7 +176,7 @@ func enableEpochsForRawHooksToggle(fixEnabled bool) vmcommon.EnableEpochsHandler
 	}
 	return &worldmock.EnableEpochsHandlerStub{
 		IsFlagEnabledCalled: func(flag core.EnableEpochFlag) bool {
-			if flag == vmhost.FixRawHooksCopyGasLimitsFlag {
+			if flag == vmhost.VMHardeningV1Flag {
 				return false
 			}
 			return base.IsFlagEnabled(flag)

@@ -731,7 +731,7 @@ func (context *runtimeContext) OutputRollbackOnDestContext() bool {
 
 // FixRawHooksCopyGasLimits returns true when flag is activated
 func (context *runtimeContext) FixRawHooksCopyGasLimits() bool {
-	return context.host.EnableEpochsHandler().IsFlagEnabled(vmhost.FixRawHooksCopyGasLimitsFlag)
+	return context.host.EnableEpochsHandler().IsFlagEnabled(vmhost.VMHardeningV1Flag)
 }
 
 // ComputeCodeHash computes the code hash for given contract code

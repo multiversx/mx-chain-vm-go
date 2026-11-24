@@ -42,7 +42,7 @@ func NewReservedFunctions(
 
 func (reservedFunctions *reservedFunctions) isFixRawHooksCopyGasLimitsEnabled() bool {
 	return !check.IfNil(reservedFunctions.epochsHandler) &&
-		reservedFunctions.epochsHandler.IsFlagEnabled(vmhost.FixRawHooksCopyGasLimitsFlag)
+		reservedFunctions.epochsHandler.IsFlagEnabled(vmhost.VMHardeningV1Flag)
 }
 
 // IsReserved returns whether a function is reserved

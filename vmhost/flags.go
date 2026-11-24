@@ -39,10 +39,14 @@ const (
 	// OutputRollbackOnDestContextFlag defines the flag that activates output state rollback on failed destination context calls
 	OutputRollbackOnDestContextFlag core.EnableEpochFlag = "OutputRollbackOnDestContextFlag"
 
-	// FixRawHooksCopyGasLimitsFlag defines the flag that activates per-byte copy gas limits for raw hooks
-	FixRawHooksCopyGasLimitsFlag core.EnableEpochFlag = "FixRawHooksCopyGasLimitsFlag"
-
-	// WasmerHardeningFlag defines the flag that hardens the executor, all at once:
+	// VMHardeningV1Flag defines the flag that hardens the VM and the executor, all at once.
+	//
+	// In the VM hooks:
+	//  - the raw hooks meter per-byte copy gas and enforce their copy limits, and fixed-size
+	//    reads (e.g. addresses) from linear memory are rejected when truncated;
+	//  - all container built-in functions are reserved, also those not yet active.
+	//
+	// In the executor:
 	//  - opcode version V1_1, which drops the legacy exception handling, reference type and tail
 	//    call opcodes from the whitelist;
 	//  - contracts with a WebAssembly start function are rejected, since it would run during
@@ -59,14 +63,11 @@ const (
 	//    starting with the wasm magic), is rejected;
 	//  - the declared locals of a function are metered as one count. Before, every local
 	//    declaration group (one per run of the same type) got the full LocalsUnmetered allowance,
-	//    so splitting the locals into groups lowered the gas charged.
-	WasmerHardeningFlag core.EnableEpochFlag = "WasmerHardeningFlag"
-
-	// StackModelV1Flag defines the flag that turns on stack tracking with the first stack model:
-	// every wasm call is counted, and the instance traps when the nested calls or the estimated
-	// stack frames exceed their limits, so that the reachable call depth no longer depends on
-	// the platform
-	StackModelV1Flag core.EnableEpochFlag = "StackModelV1Flag"
+	//    so splitting the locals into groups lowered the gas charged;
+	//  - stack tracking with the first stack model: every wasm call is counted, and the instance
+	//    traps when the nested calls or the estimated stack frames exceed their limits, so that
+	//    the reachable call depth no longer depends on the platform.
+	VMHardeningV1Flag core.EnableEpochFlag = "VMHardeningV1Flag"
 
 	// all new flags must be added to allFlags slice from hostCore/host
 )

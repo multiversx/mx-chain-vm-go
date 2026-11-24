@@ -61,10 +61,10 @@ const refTypesWat = `(module
 func TestOpcodeV1_1Activation(t *testing.T) {
 	code := testcommon.WatToWasm(refTypesWat)
 
-	deployWithFlag(t, code, vmhost.WasmerHardeningFlag, false, func(verify *testcommon.VMOutputVerifier) {
+	deployWithFlag(t, code, vmhost.VMHardeningV1Flag, false, func(verify *testcommon.VMOutputVerifier) {
 		verify.Ok()
 	})
-	deployWithFlag(t, code, vmhost.WasmerHardeningFlag, true, func(verify *testcommon.VMOutputVerifier) {
+	deployWithFlag(t, code, vmhost.VMHardeningV1Flag, true, func(verify *testcommon.VMOutputVerifier) {
 		verify.ContractInvalid()
 	})
 }
@@ -81,9 +81,9 @@ type instanceSettingsCase struct {
 }
 
 var instanceSettingsCases = []instanceSettingsCase{
-	{name: "opcode version", wat: refTypesWat, function: "isNull", flag: vmhost.WasmerHardeningFlag},
-	{name: "start function", wat: startFunctionWat, function: "get", flag: vmhost.WasmerHardeningFlag},
-	{name: "text format", wat: textFormatWat, text: true, function: "getMarker", flag: vmhost.WasmerHardeningFlag},
+	{name: "opcode version", wat: refTypesWat, function: "isNull", flag: vmhost.VMHardeningV1Flag},
+	{name: "start function", wat: startFunctionWat, function: "get", flag: vmhost.VMHardeningV1Flag},
+	{name: "text format", wat: textFormatWat, text: true, function: "getMarker", flag: vmhost.VMHardeningV1Flag},
 }
 
 func (tc *instanceSettingsCase) code() []byte {

@@ -66,7 +66,7 @@ func callNested(
 			testcommon.CreateInstanceContract(testcommon.ParentAddress).
 				WithCode(code).
 				WithBalance(1000)).
-		WithEnableEpochsHandler(enableEpochsHandlerWithFlag(vmhost.StackModelV1Flag, &stackModelOn)).
+		WithEnableEpochsHandler(enableEpochsHandlerWithFlag(vmhost.VMHardeningV1Flag, &stackModelOn)).
 		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithRecipientAddr(testcommon.ParentAddress).
 			WithFunction("nest").

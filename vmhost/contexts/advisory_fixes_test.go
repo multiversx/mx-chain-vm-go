@@ -23,7 +23,7 @@ func TestAsyncContext_InitState_ResetsCallType(t *testing.T) {
 			host, _ := initializeVMAndWasmerAsyncContext(t)
 			host.EnableEpochsHandlerField = &worldmock.EnableEpochsHandlerStub{
 				IsFlagEnabledCalled: func(flag core.EnableEpochFlag) bool {
-					return flag == vmhost.FixRawHooksCopyGasLimitsFlag && flagEnabled
+					return flag == vmhost.VMHardeningV1Flag && flagEnabled
 				},
 			}
 			async := makeAsyncContext(t, host, nil)
@@ -46,7 +46,7 @@ func TestRuntimeContext_VerifyCode_PopSetActiveState(t *testing.T) {
 			host := InitializeVMAndWasmer()
 			host.EnableEpochsHandlerField = &worldmock.EnableEpochsHandlerStub{
 				IsFlagEnabledCalled: func(flag core.EnableEpochFlag) bool {
-					return flag == vmhost.FixRawHooksCopyGasLimitsFlag && flagEnabled
+					return flag == vmhost.VMHardeningV1Flag && flagEnabled
 				},
 			}
 			runtimeCtx := makeDefaultRuntimeContext(t, host)
