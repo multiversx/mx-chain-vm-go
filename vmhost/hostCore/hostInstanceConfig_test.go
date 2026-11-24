@@ -207,6 +207,7 @@ func TestVMHost_GasScheduleChange(t *testing.T) {
 	flags := newInstanceConfigFlags()
 	flags.set(vmhost.VMHardeningV1Flag, true)
 	host, exec, _, metering, _ := newInstanceConfigTestHost(flags)
+	host.vmHardeningV1 = true
 	schedule := config.MakeGasMapForTests()
 
 	// a gas schedule change keeps the flag-selected config
@@ -219,6 +220,36 @@ func TestVMHost_GasScheduleChange(t *testing.T) {
 	exec.setInstanceConfigErr = errors.New("boom")
 	host.GasScheduleChange(schedule)
 	require.Equal(t, 2, exec.calls)
+}
+
+// GasScheduleChange must keep the flag state the executor is configured with, not read the
+// enable epochs handler's current epoch: at an epoch change, the handler may already be in the
+// new epoch while EpochConfirmed has not yet reached the host, depending on the order in which
+// the subscribers were registered. Only EpochConfirmed changes the flag state.
+func TestVMHost_GasScheduleChangeKeepsTheConfiguredFlagState(t *testing.T) {
+	flags := newInstanceConfigFlags()
+	host, exec, _, _, _ := newInstanceConfigTestHost(flags)
+	schedule := config.MakeGasMapForTests()
+
+	// the handler is already in the activation epoch, the host has not been told yet
+	flags.set(vmhost.VMHardeningV1Flag, true)
+	host.GasScheduleChange(schedule)
+	require.False(t, host.vmHardeningV1)
+	require.Equal(t, executor.OpcodeVersionV1_0, exec.config.OpcodeVersion)
+	require.Equal(t, executor.StackModelUnconstrained, exec.config.StackModelVersion)
+
+	// the epoch is confirmed: now the flag state changes
+	host.EpochConfirmed(5, 0)
+	require.True(t, host.vmHardeningV1)
+	require.Equal(t, executor.OpcodeVersionV1_1, exec.config.OpcodeVersion)
+	require.Equal(t, executor.StackModelV1_0, exec.config.StackModelVersion)
+
+	// and later gas schedule changes keep it, whatever the handler's current view says
+	flags.current[vmhost.VMHardeningV1Flag] = false
+	host.GasScheduleChange(schedule)
+	require.True(t, host.vmHardeningV1)
+	require.Equal(t, executor.OpcodeVersionV1_1, exec.config.OpcodeVersion)
+	require.Equal(t, 3, exec.calls)
 }
 
 // Every executor rule of VMHardeningV1Flag is off without it (the legacy behaviour, e.g. text

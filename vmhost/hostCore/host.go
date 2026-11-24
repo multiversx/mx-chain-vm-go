@@ -466,12 +466,16 @@ func (host *vmHost) reconfigureInstanceConfig(epoch uint32) {
 	}
 }
 
-// GasScheduleChange applies a new gas schedule to the host
+// GasScheduleChange applies a new gas schedule to the host. It keeps the vmhost.VMHardeningV1Flag
+// state the executor is configured with: only reconfigureInstanceConfig, called from
+// EpochConfirmed with the confirmed epoch, changes it. Reading the flag here instead would
+// depend on whether the enable epochs handler, a subscriber of the same notifier, has already
+// moved to the new epoch.
 func (host *vmHost) GasScheduleChange(newGasSchedule config.GasScheduleMap) {
 	host.mutExecution.Lock()
 	defer host.mutExecution.Unlock()
 
-	err := host.applyInstanceConfig(host.isVMHardeningV1Enabled(), newGasSchedule)
+	err := host.applyInstanceConfig(host.vmHardeningV1, newGasSchedule)
 	if err != nil {
 		log.Error("cannot apply new gas config", "err", err)
 	}
