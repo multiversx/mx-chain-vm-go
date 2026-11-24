@@ -1,7 +1,7 @@
 repo: https://github.com/multiversx/mx-vm-executor-rs
 branch: advisory2
-commit: a00c2906a95f3fc41c6153c6d1bf92f12249b2c9
-commit-message: wasmer 2 export name base validation
+commit: 6203e33f291cee538dc6c4c2be902da307e713d6
+commit-message: stack model per-function limits
 dirty: no
 wasmer-fork-commit: 294849966131e5ae981d731b5212d97def2b95cf
 wasmer-fork-patch: /Users/andreim/multiversx/chain/wasmer-fork-private

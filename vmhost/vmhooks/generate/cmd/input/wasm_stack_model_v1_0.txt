@@ -31,7 +31,26 @@
 # call, up to 15.5 KB for compiling a module of one function), so at most 10 levels * 17 KB = 170 KB
 # above the 10 * MAX_WEIGHT of the instances, 6% of it, and far inside the thread stack. The cgo and Go
 # frames of the call are not in that measurement; the 5x margin on the budget covers them.
+# MAX_FRAME_WEIGHT, MAX_CONTROL_DEPTH and MAX_OPEN_BLOCK_STATE are per-function limits: the prepass
+# refuses a module with a function over any of them, before compiling it.
+# - MAX_FRAME_WEIGHT caps the weight of any one function. The allowance (the heaviest function) is
+#   then at most a quarter of MAX_WEIGHT, so every frame that can run, the entry function included,
+#   is inside the budget. On chain the heaviest function weighs 24776 (3076 locals): 2.6x margin,
+#   and a function with the maximum of 4000 locals still fits, with room for ~1900 operand values.
+# - MAX_CONTROL_DEPTH caps the blocks (block, loop, if) open at once inside a function body, the
+#   body itself not counted, unreachable blocks counted. On chain the deepest is 264 (a large
+#   match), so 256 would be too low.
+# - MAX_OPEN_BLOCK_STATE caps the state that Singlepass keeps copies of: at every reachable block it
+#   clones its machine state (locals and operand values) and keeps the copy until the matching
+#   end. The state of a block is params + locals + operand height before the block operator; the
+#   limit is on the sum over the blocks open at once. On chain the largest is 21532: 12x margin.
+#   Depth and frame weight alone would allow about 1024 * 8K values held at once.
+# The on-chain figures are from the sc-inspector report `function-limits`. The middlewares add a
+# block or two of their own around calls; they are not counted.
 const MAX_WEIGHT 262144
+const MAX_FRAME_WEIGHT 65536
+const MAX_CONTROL_DEPTH 1024
+const MAX_OPEN_BLOCK_STATE 262144
 const FRAME_BASE 80
 const FRAME_PER_PARAM 16
 const FRAME_PER_LOCAL 8
