@@ -41,6 +41,12 @@ func newWASMValidator(
 	}
 }
 
+// verifyFunctions checks the exported function names against the reserved names, then the arity of
+// the functions.
+//
+// The format of the names (length, characters, first character) is checked by the executor when it
+// creates the instance, so every name seen here has a valid format, and the list of names is
+// complete: it cannot contain a NUL or a '|', which is what broke the list from the C API before.
 func (validator *wasmValidator) verifyFunctions(instance executor.Instance) error {
 	functionNames := instance.GetFunctionNames()
 	if functionNames == nil {
@@ -48,7 +54,7 @@ func (validator *wasmValidator) verifyFunctions(instance executor.Instance) erro
 	}
 
 	for _, functionName := range functionNames {
-		err := validator.verifyValidFunctionName(functionName)
+		err := validator.verifyNotReserved(functionName)
 		if err != nil {
 			return err
 		}
@@ -81,12 +87,18 @@ func (validator *wasmValidator) verifyProtectedFunctions(instance executor.Insta
 	return nil
 }
 
+// verifyValidFunctionName checks the format of a name that comes from outside the contract
+// exports (such as a callback name), and that it is not reserved.
 func (validator *wasmValidator) verifyValidFunctionName(functionName string) error {
 	err := verifyCallFunction(functionName)
 	if err != nil {
 		return err
 	}
 
+	return validator.verifyNotReserved(functionName)
+}
+
+func (validator *wasmValidator) verifyNotReserved(functionName string) error {
 	errInvalidName := fmt.Errorf("%w: %x", vmhost.ErrInvalidFunctionName, functionName)
 	if validator.reserved.IsReserved(functionName) {
 		return errInvalidName
@@ -95,6 +107,8 @@ func (validator *wasmValidator) verifyValidFunctionName(functionName string) err
 	return nil
 }
 
+// verifyCallFunction checks the format of a function name given by the caller (or the contract, for
+// callbacks). The exports of a contract are checked by the executor, with the same rules.
 func verifyCallFunction(functionName string) error {
 	const maxLengthOfFunctionName = 256
 

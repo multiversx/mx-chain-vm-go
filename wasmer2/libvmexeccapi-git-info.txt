@@ -1,8 +1,8 @@
 repo: https://github.com/multiversx/mx-vm-executor-rs
 branch: advisory2
-commit: c0ae01bec8080059045bab90cbb01701f0b9f009
-commit-message: wasmer 2 - clz/clt failing test
-dirty: yes
+commit: a00c2906a95f3fc41c6153c6d1bf92f12249b2c9
+commit-message: wasmer 2 export name base validation
+dirty: no
 wasmer-fork-commit: 294849966131e5ae981d731b5212d97def2b95cf
 wasmer-fork-patch: /Users/andreim/multiversx/chain/wasmer-fork-private
 wasmer-fork-patch-commit: b73e750b754967773f1ac74af3286d2a83c8f4cb

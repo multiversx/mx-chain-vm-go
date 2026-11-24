@@ -97,18 +97,31 @@ func TestValidator_VerifyFunctions_NilGetFunctionNames_Fails(t *testing.T) {
 	require.ErrorIs(t, errProtected, vmhost.ErrContractInvalid)
 }
 
-func TestValidator_VerifyFunctions_NulByteInExport_Fails(t *testing.T) {
-	validator := newWASMValidator(testImportNames(), builtInFunctions.NewBuiltInFunctionContainer(), worldmock.EnableEpochsHandlerStubAllFlags())
+// The format of the names is checked by the executor (see vmhost/hosttest/executor/function_names_test.go),
+// before the validator sees them. What is left here is the reserved names.
+func TestValidator_VerifyFunctions_ReservedNames(t *testing.T) {
+	builtInFuncContainer := builtInFunctions.NewBuiltInFunctionContainer()
+	_ = builtInFuncContainer.Add("protocolFunctionFoo", &mock.BuiltInFunctionStub{})
+	validator := newWASMValidator(testImportNames(), builtInFuncContainer, worldmock.EnableEpochsHandlerStubAllFlags())
 
-	mockInst := &instanceWithCustomFunctionNames{
-		InstanceMock:        contextmock.NewInstanceMock(nil),
-		customFunctionNames: []string{"a\x00", "transferValueOnly"},
+	verify := func(names ...string) error {
+		return validator.verifyFunctions(&instanceWithCustomFunctionNames{
+			InstanceMock:        contextmock.NewInstanceMock(nil),
+			customFunctionNames: names,
+		})
 	}
 
-	err := validator.verifyFunctions(mockInst)
-	require.ErrorIs(t, err, vmhost.ErrInvalidFunctionName)
+	require.Nil(t, verify("init", "callBack", "foo"))
+	require.ErrorIs(t, verify("init", "getArgument"), vmhost.ErrInvalidFunctionName)
+	require.ErrorIs(t, verify("protocolFunctionFoo"), vmhost.ErrInvalidFunctionName)
+	require.ErrorIs(t, verify("foo", vmhost.UpgradeFunctionName), vmhost.ErrInvalidFunctionName)
+	require.ErrorIs(t, verify(vmhost.DeleteFunctionName), vmhost.ErrInvalidFunctionName)
 
-	errProtected := validator.verifyProtectedFunctions(mockInst)
+	// protected names are a separate check
+	errProtected := validator.verifyProtectedFunctions(&instanceWithCustomFunctionNames{
+		InstanceMock:        contextmock.NewInstanceMock(nil),
+		customFunctionNames: []string{"a", "transferValueOnly"},
+	})
 	require.ErrorIs(t, errProtected, vmhost.ErrContractInvalid)
 }
 
