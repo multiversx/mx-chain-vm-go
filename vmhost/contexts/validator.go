@@ -49,7 +49,10 @@ func newWASMValidator(
 // complete: it cannot contain a NUL or a '|', which is what broke the list from the C API before.
 func (validator *wasmValidator) verifyFunctions(instance executor.Instance) error {
 	functionNames := instance.GetFunctionNames()
-	if functionNames == nil {
+	// nil: the executor could not give the names.
+	// empty: the contract exports no functions, which has always made it invalid (the names used to
+	// come as [""], and the empty name failed the format check).
+	if len(functionNames) == 0 {
 		return vmhost.ErrContractInvalid
 	}
 

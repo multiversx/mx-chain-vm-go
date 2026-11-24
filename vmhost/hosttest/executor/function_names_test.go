@@ -102,6 +102,39 @@ func TestDeploy_InvalidFunctionNames(t *testing.T) {
 	}
 }
 
+// A contract that exports no functions has always been invalid, with the flag off or on. (The host
+// used to get its names as one empty string, and an empty name failed the format check. The deploy
+// must not get as far as looking for "init".)
+func TestDeploy_NoExportedFunctions(t *testing.T) {
+	contracts := map[string]string{
+		"nothing but memory": `(module
+  (memory $mem 2)
+  (export "memory" (memory $mem))
+)`,
+		"functions, none exported": `(module
+  (memory $mem 2)
+  (func $init)
+  (func $other)
+  (export "memory" (memory $mem))
+)`,
+		"other exports only": `(module
+  (memory $mem 2)
+  (table $table 1 1 funcref)
+  (global $global (mut i32) (i32.const 66560))
+  (export "memory" (memory $mem))
+  (export "table" (table $table))
+  (export "global" (global $global))
+)`,
+	}
+	for name, wat := range contracts {
+		t.Run(name, func(t *testing.T) {
+			deployIgnoringFlag(t, testcommon.WatToWasm(wat), func(verify *testcommon.VMOutputVerifier) {
+				verify.ContractInvalid().ReturnMessage(vmhost.ErrContractInvalid.Error())
+			})
+		})
+	}
+}
+
 // The names that stay the host's to refuse.
 func TestDeploy_ReservedAndProtectedNames(t *testing.T) {
 	for _, name := range []string{

@@ -99,6 +99,19 @@ func TestValidator_VerifyFunctions_NilGetFunctionNames_Fails(t *testing.T) {
 	require.ErrorIs(t, errProtected, vmhost.ErrContractInvalid)
 }
 
+// A contract that exports no functions is invalid (it always was).
+func TestValidator_VerifyFunctions_NoFunctionNames_Fails(t *testing.T) {
+	validator := newWASMValidator(testImportNames(), builtInFunctions.NewBuiltInFunctionContainer(), worldmock.EnableEpochsHandlerStubAllFlags())
+
+	mockInst := &instanceWithCustomFunctionNames{
+		InstanceMock:        contextmock.NewInstanceMock(nil),
+		customFunctionNames: []string{},
+	}
+
+	err := validator.verifyFunctions(mockInst)
+	require.ErrorIs(t, err, vmhost.ErrContractInvalid)
+}
+
 // The format of the names is checked by the executor (see vmhost/hosttest/executor/function_names_test.go),
 // before the validator sees them. What is left here is the reserved names.
 func TestValidator_VerifyFunctions_ReservedNames(t *testing.T) {

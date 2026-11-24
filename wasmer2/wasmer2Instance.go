@@ -251,11 +251,16 @@ func (instance *Wasmer2Instance) getFunctionNamesConcat() (string, error) {
 	return "", nil
 }
 
-// GetFunctionNames returns a list of the function names exported by the contract.
+// GetFunctionNames returns a list of the function names exported by the contract, empty (not nil)
+// when it exports none.
 func (instance *Wasmer2Instance) GetFunctionNames() []string {
 	buffer, err := instance.getFunctionNamesConcat()
 	if err != nil {
 		return nil
+	}
+	if len(buffer) == 0 {
+		// strings.Split would give [""]
+		return []string{}
 	}
 	return strings.Split(buffer, "|")
 }
