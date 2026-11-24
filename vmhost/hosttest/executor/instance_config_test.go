@@ -69,31 +69,30 @@ func TestOpcodeV1_1Activation(t *testing.T) {
 	})
 }
 
-// instanceSettingsCase is a contract that runs while its flag is off, and must be refused once
-// it is on.
-type instanceSettingsCase struct {
+// instanceConfigCase is a contract that runs while vmhost.VMHardeningV1Flag is off, and must be
+// refused once it is on.
+type instanceConfigCase struct {
 	name string
 	wat  string
 	// text stores the contract as the WebAssembly text itself, not assembled
 	text     bool
 	function string
-	flag     core.EnableEpochFlag
 }
 
-var instanceSettingsCases = []instanceSettingsCase{
-	{name: "opcode version", wat: refTypesWat, function: "isNull", flag: vmhost.VMHardeningV1Flag},
-	{name: "start function", wat: startFunctionWat, function: "get", flag: vmhost.VMHardeningV1Flag},
-	{name: "text format", wat: textFormatWat, text: true, function: "getMarker", flag: vmhost.VMHardeningV1Flag},
+var instanceConfigCases = []instanceConfigCase{
+	{name: "opcode version", wat: refTypesWat, function: "isNull"},
+	{name: "start function", wat: startFunctionWat, function: "get"},
+	{name: "text format", wat: textFormatWat, text: true, function: "getMarker"},
 }
 
-func (tc *instanceSettingsCase) code() []byte {
+func (tc *instanceConfigCase) code() []byte {
 	if tc.text {
 		return []byte(tc.wat)
 	}
 	return testcommon.WatToWasm(tc.wat)
 }
 
-func instanceSettingsCaseInput(scAddress []byte, function string) *vmcommon.ContractCallInput {
+func instanceConfigCaseInput(scAddress []byte, function string) *vmcommon.ContractCallInput {
 	return testcommon.CreateTestContractCallInputBuilder().
 		WithRecipientAddr(scAddress).
 		WithGasProvided(100000).
@@ -101,13 +100,13 @@ func instanceSettingsCaseInput(scAddress []byte, function string) *vmcommon.Cont
 		Build()
 }
 
-// A host that outlives the activation epoch of one of the instance settings flags: the first
+// A host that outlives the activation epoch of vmhost.VMHardeningV1Flag: the first
 // call, before activation, leaves the contract both in the warm instance cache and in the
 // compiled code cache. Neither may serve the call after activation. The opcode whitelist is
 // applied at compile time only, and a warm instance is never re-instantiated, so either cache
 // hit would accept what a cold instantiation rejects.
-func TestInstanceSettings_EpochChangeInvalidatesCaches(t *testing.T) {
-	for _, tc := range instanceSettingsCases {
+func TestInstanceConfig_EpochChangeInvalidatesCaches(t *testing.T) {
+	for _, tc := range instanceConfigCases {
 		t.Run(tc.name, func(t *testing.T) {
 			world := worldmock.NewMockWorld()
 			scAddress := testcommon.MakeTestSCAddress(tc.name)
@@ -121,11 +120,11 @@ func TestInstanceSettings_EpochChangeInvalidatesCaches(t *testing.T) {
 			host := testcommon.NewTestHostBuilder(t).
 				WithBlockchainHook(world).
 				WithBuiltinFunctions().
-				WithEnableEpochsHandler(enableEpochsHandlerWithFlag(tc.flag, &flagEnabled)).
+				WithEnableEpochsHandler(enableEpochsHandlerWithFlag(vmhost.VMHardeningV1Flag, &flagEnabled)).
 				Build()
 			defer host.Reset()
 
-			input := instanceSettingsCaseInput(scAddress, tc.function)
+			input := instanceConfigCaseInput(scAddress, tc.function)
 
 			vmOutput, err := host.RunSmartContractCall(input)
 			testcommon.NewVMOutputVerifier(t, vmOutput, err).Ok()
@@ -144,12 +143,12 @@ func TestInstanceSettings_EpochChangeInvalidatesCaches(t *testing.T) {
 	}
 }
 
-// TestInstanceSettings_RecreatedHostDoesNotTrustRetainedCompiledCode makes sure that a host
+// TestInstanceConfig_RecreatedHostDoesNotTrustRetainedCompiledCode makes sure that a host
 // created after activation, over a compiled-code cache retained from a host created before,
-// does not run artifacts compiled under the old settings. The cache is keyed by code hash
+// does not run artifacts compiled under the old config. The cache is keyed by code hash
 // only, so a hit would accept what a miss rejects.
-func TestInstanceSettings_RecreatedHostDoesNotTrustRetainedCompiledCode(t *testing.T) {
-	for _, tc := range instanceSettingsCases {
+func TestInstanceConfig_RecreatedHostDoesNotTrustRetainedCompiledCode(t *testing.T) {
+	for _, tc := range instanceConfigCases {
 		t.Run(tc.name, func(t *testing.T) {
 			world := worldmock.NewMockWorld()
 			scAddress := testcommon.MakeTestSCAddress(tc.name)
@@ -163,11 +162,11 @@ func TestInstanceSettings_RecreatedHostDoesNotTrustRetainedCompiledCode(t *testi
 				return testcommon.NewTestHostBuilder(t).
 					WithBlockchainHook(world).
 					WithBuiltinFunctions().
-					WithEnableEpochsHandler(enableEpochsHandlerWithFlag(tc.flag, &flagEnabled)).
+					WithEnableEpochsHandler(enableEpochsHandlerWithFlag(vmhost.VMHardeningV1Flag, &flagEnabled)).
 					Build()
 			}
 
-			input := instanceSettingsCaseInput(scAddress, tc.function)
+			input := instanceConfigCaseInput(scAddress, tc.function)
 
 			hostBefore := buildHost(false)
 			vmOutput, err := hostBefore.RunSmartContractCall(input)

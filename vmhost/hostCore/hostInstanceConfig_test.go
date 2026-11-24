@@ -53,7 +53,7 @@ type instanceConfigBlockchainStub struct {
 
 func (b *instanceConfigBlockchainStub) ClearCompiledCodes() { b.codesCleared++ }
 
-// instanceConfigFlags holds the state of the two instance settings flags. The current epoch
+// instanceConfigFlags holds the state of the flags that select the instance config. The current epoch
 // view (IsFlagEnabled) and the per-epoch view (IsFlagEnabledInEpoch) are kept separate, to
 // check which one each code path consults.
 type instanceConfigFlags struct {
@@ -96,33 +96,25 @@ func newInstanceConfigTestHost(flags *instanceConfigFlags) (*vmHost, *instanceCo
 	return host, exec, runtime, metering, blockchain
 }
 
-func TestVMHost_GetInstanceSettingsForCurrentEpoch(t *testing.T) {
+func TestVMHost_IsVMHardeningV1Enabled(t *testing.T) {
 	flags := newInstanceConfigFlags()
 	host, _, _, _, _ := newInstanceConfigTestHost(flags)
 
-	require.Equal(t, instanceSettings{}, host.getInstanceSettingsForCurrentEpoch())
+	require.False(t, host.isVMHardeningV1Enabled())
 
 	flags.set(vmhost.VMHardeningV1Flag, true)
-	require.Equal(t, instanceSettings{
-		wasmerHardening:   true,
-		stackModelVersion: executor.StackModelV1_0,
-	}, host.getInstanceSettingsForCurrentEpoch())
+	require.True(t, host.isVMHardeningV1Enabled())
 
 	flags.set(vmhost.VMHardeningV1Flag, false)
-	require.Equal(t, instanceSettings{}, host.getInstanceSettingsForCurrentEpoch())
+	require.False(t, host.isVMHardeningV1Enabled())
 }
 
 func TestVMHost_ApplyInstanceConfig(t *testing.T) {
-	settings := instanceSettings{
-		wasmerHardening:   true,
-		stackModelVersion: executor.StackModelV1_0,
-	}
-
 	t.Run("success clears caches", func(t *testing.T) {
 		host, exec, runtime, metering, blockchain := newInstanceConfigTestHost(newInstanceConfigFlags())
 		schedule := config.MakeGasMapForTests()
 
-		err := host.applyInstanceConfig(settings, schedule)
+		err := host.applyInstanceConfig(true, schedule)
 		require.Nil(t, err)
 		require.Equal(t, executor.OpcodeVersionV1_1, exec.config.OpcodeVersion)
 		require.True(t, exec.config.DisallowStartFunction)
@@ -134,7 +126,7 @@ func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 		require.True(t, exec.config.UniformCompileError)
 		require.Equal(t, executor.StackModelV1_0, exec.config.StackModelVersion)
 		require.NotNil(t, exec.config.OpcodeCost)
-		require.Equal(t, settings, host.instanceSettings)
+		require.True(t, host.vmHardeningV1)
 		require.Equal(t, schedule, host.gasSchedule)
 		require.Equal(t, schedule, metering.schedule)
 		require.Equal(t, 1, runtime.warmCacheWipe)
@@ -143,7 +135,7 @@ func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 	t.Run("invalid gas schedule", func(t *testing.T) {
 		host, exec, runtime, _, blockchain := newInstanceConfigTestHost(newInstanceConfigFlags())
 
-		err := host.applyInstanceConfig(settings, config.GasScheduleMap{})
+		err := host.applyInstanceConfig(true, config.GasScheduleMap{})
 		require.NotNil(t, err)
 		require.Equal(t, 0, exec.calls)
 		require.Equal(t, 0, runtime.warmCacheWipe)
@@ -153,9 +145,9 @@ func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 		host, exec, runtime, metering, blockchain := newInstanceConfigTestHost(newInstanceConfigFlags())
 		exec.setInstanceConfigErr = errors.New("set instance config failed")
 
-		err := host.applyInstanceConfig(settings, config.MakeGasMapForTests())
+		err := host.applyInstanceConfig(true, config.MakeGasMapForTests())
 		require.Equal(t, exec.setInstanceConfigErr, err)
-		require.Equal(t, instanceSettings{}, host.instanceSettings)
+		require.False(t, host.vmHardeningV1)
 		require.Nil(t, host.gasSchedule)
 		require.Nil(t, metering.schedule)
 		require.Equal(t, 0, runtime.warmCacheWipe)
@@ -163,29 +155,28 @@ func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 	})
 }
 
-func TestVMHost_ReconfigureInstanceSettings(t *testing.T) {
+func TestVMHost_ReconfigureInstanceConfig(t *testing.T) {
 	flags := newInstanceConfigFlags()
 	host, exec, runtime, _, blockchain := newInstanceConfigTestHost(flags)
 	host.gasSchedule = config.MakeGasMapForTests()
 
-	// unchanged settings: nothing happens
-	host.reconfigureInstanceSettings(1)
+	// unchanged flag: nothing happens
+	host.reconfigureInstanceConfig(1)
 	require.Equal(t, 0, exec.calls)
 
 	// flag flips: executor reconfigured and caches wiped
 	flags.set(vmhost.VMHardeningV1Flag, true)
-	host.reconfigureInstanceSettings(2)
+	host.reconfigureInstanceConfig(2)
 	require.Equal(t, 1, exec.calls)
-	require.Equal(t, host.getInstanceSettingsForEpoch(2), host.instanceSettings)
+	require.True(t, host.vmHardeningV1)
 	require.Equal(t, 1, runtime.warmCacheWipe)
 	require.Equal(t, 1, blockchain.codesCleared)
 
-	// executor failure is only logged, the old settings are kept
-	appliedSettings := host.instanceSettings
+	// executor failure is only logged, the old config is kept
 	flags.set(vmhost.VMHardeningV1Flag, false)
 	exec.setInstanceConfigErr = errors.New("boom")
-	host.reconfigureInstanceSettings(3)
-	require.Equal(t, appliedSettings, host.instanceSettings)
+	host.reconfigureInstanceConfig(3)
+	require.True(t, host.vmHardeningV1)
 }
 
 // EpochConfirmed must decide on the epoch it is notified about, not on the enable epochs
@@ -209,6 +200,7 @@ func TestVMHost_EpochConfirmedUsesTheConfirmedEpoch(t *testing.T) {
 	require.True(t, exec.config.DisallowTextFormat)
 	require.True(t, exec.config.MeterLocalsPerFunction)
 	require.True(t, exec.config.UniformCompileError)
+	require.Equal(t, executor.StackModelV1_0, exec.config.StackModelVersion)
 }
 
 func TestVMHost_GasScheduleChange(t *testing.T) {
@@ -217,7 +209,7 @@ func TestVMHost_GasScheduleChange(t *testing.T) {
 	host, exec, _, metering, _ := newInstanceConfigTestHost(flags)
 	schedule := config.MakeGasMapForTests()
 
-	// a gas schedule change keeps the flag-selected settings
+	// a gas schedule change keeps the flag-selected config
 	host.GasScheduleChange(schedule)
 	require.Equal(t, executor.OpcodeVersionV1_1, exec.config.OpcodeVersion)
 	require.True(t, exec.config.DisallowStartFunction)
@@ -229,23 +221,26 @@ func TestVMHost_GasScheduleChange(t *testing.T) {
 	require.Equal(t, 2, exec.calls)
 }
 
-// Every executor rule of VMHardeningV1Flag is off without it (the legacy behaviour, e.g. text contracts
-// are assembled and accepted) and on with it.
-func TestMakeInstanceConfig_WasmerHardening(t *testing.T) {
+// Every executor rule of VMHardeningV1Flag is off without it (the legacy behaviour, e.g. text
+// contracts are assembled and accepted, no stack tracking) and on with it.
+func TestMakeInstanceConfig_VMHardeningV1(t *testing.T) {
 	for _, hardening := range []bool{false, true} {
-		instanceConfig, err := makeInstanceConfig(instanceSettings{wasmerHardening: hardening}, config.MakeGasMapForTests())
+		instanceConfig, err := makeInstanceConfig(hardening, config.MakeGasMapForTests())
 		require.Nil(t, err)
 		expectedOpcodeVersion := executor.OpcodeVersionV1_0
+		expectedStackModelVersion := executor.StackModelUnconstrained
 		if hardening {
 			expectedOpcodeVersion = executor.OpcodeVersionV1_1
+			expectedStackModelVersion = executor.StackModelV1_0
 		}
 		require.Equal(t, expectedOpcodeVersion, instanceConfig.OpcodeVersion)
+		require.Equal(t, expectedStackModelVersion, instanceConfig.StackModelVersion)
 		require.Equal(t, hardening, instanceConfig.DisallowStartFunction)
 		require.Equal(t, hardening, instanceConfig.DisallowRefParams)
 		require.Equal(t, hardening, instanceConfig.DisallowV128Declarations)
 		require.Equal(t, hardening, instanceConfig.DisallowFloatDeclarations)
 		require.Equal(t, hardening, instanceConfig.DisallowTextFormat)
 		require.Equal(t, hardening, instanceConfig.MeterLocalsPerFunction)
-		require.Equal(t, true, instanceConfig.UniformCompileError) // TODO: == hardening once the flag is moved under VMHardeningV1Flag
+		require.Equal(t, hardening, instanceConfig.UniformCompileError)
 	}
 }

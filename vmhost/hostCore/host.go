@@ -72,7 +72,7 @@ type vmHost struct {
 	managedTypesContext vmhost.ManagedTypesContext
 
 	gasSchedule          config.GasScheduleMap
-	instanceSettings     instanceSettings
+	vmHardeningV1        bool
 	builtInFuncContainer vmcommon.BuiltInFunctionContainer
 	esdtTransferParser   vmcommon.ESDTTransferParser
 	callArgsParser       vmhost.CallArgsParser
@@ -224,8 +224,8 @@ func NewVMHost(
 func (host *vmHost) createExecutor(hostParameters *vmhost.VMHostParameters) (executor.Executor, error) {
 	vmHooks := vmhooks.NewVMHooksImpl(host)
 
-	host.instanceSettings = host.getInstanceSettingsForCurrentEpoch()
-	instanceConfig, err := makeInstanceConfig(host.instanceSettings, host.gasSchedule)
+	host.vmHardeningV1 = host.isVMHardeningV1Enabled()
+	instanceConfig, err := makeInstanceConfig(host.vmHardeningV1, host.gasSchedule)
 	if err != nil {
 		return nil, err
 	}
@@ -365,38 +365,20 @@ func (host *vmHost) ClearContextStateStack() {
 	host.blockchainContext.ClearStateStack()
 }
 
-// instanceSettings are the parts of executor.InstanceConfig that are selected by enable epoch
-// flags. The rest of the config, the opcode costs, comes from the gas schedule.
-type instanceSettings struct {
-	// wasmerHardening and stackModelVersion are both selected by vmhost.VMHardeningV1Flag, see
-	// makeInstanceConfig for what they turn on. They are kept apart to be tested apart.
-	wasmerHardening   bool
-	stackModelVersion executor.StackModelVersion
+// isVMHardeningV1Enabled tells whether vmhost.VMHardeningV1Flag is on in the current epoch.
+// It is the only flag that selects parts of executor.InstanceConfig, see makeInstanceConfig.
+func (host *vmHost) isVMHardeningV1Enabled() bool {
+	return host.enableEpochsHandler.IsFlagEnabled(vmhost.VMHardeningV1Flag)
 }
 
-func (host *vmHost) getInstanceSettingsForCurrentEpoch() instanceSettings {
-	return getInstanceSettings(host.enableEpochsHandler.IsFlagEnabled)
+func (host *vmHost) isVMHardeningV1EnabledInEpoch(epoch uint32) bool {
+	return host.enableEpochsHandler.IsFlagEnabledInEpoch(vmhost.VMHardeningV1Flag, epoch)
 }
 
-func (host *vmHost) getInstanceSettingsForEpoch(epoch uint32) instanceSettings {
-	return getInstanceSettings(func(flag core.EnableEpochFlag) bool {
-		return host.enableEpochsHandler.IsFlagEnabledInEpoch(flag, epoch)
-	})
-}
-
-func getInstanceSettings(isFlagEnabled func(flag core.EnableEpochFlag) bool) instanceSettings {
-	if !isFlagEnabled(vmhost.VMHardeningV1Flag) {
-		return instanceSettings{}
-	}
-
-	return instanceSettings{
-		wasmerHardening:   true,
-		stackModelVersion: executor.StackModelV1_0,
-	}
-}
-
+// makeInstanceConfig builds the instance config from vmhost.VMHardeningV1Flag and the gas
+// schedule, which gives the opcode costs.
 func makeInstanceConfig(
-	settings instanceSettings,
+	vmHardeningV1 bool,
 	gasSchedule config.GasScheduleMap,
 ) (executor.InstanceConfig, error) {
 	gasCostConfig, err := config.CreateGasConfig(gasSchedule)
@@ -411,9 +393,9 @@ func makeInstanceConfig(
 		LocalAllocateCost:  gasCostConfig.WASMOpcodeCost.LocalAllocate,
 		MaxMemoryGrow:      gasCostConfig.WASMOpcodeCost.MaxMemoryGrow,
 		MaxMemoryGrowDelta: gasCostConfig.WASMOpcodeCost.MaxMemoryGrowDelta,
-		StackModelVersion:  settings.stackModelVersion,
+		StackModelVersion:  executor.StackModelUnconstrained,
 	}
-	if settings.wasmerHardening {
+	if vmHardeningV1 {
 		instanceConfig.OpcodeVersion = executor.OpcodeVersionV1_1
 		instanceConfig.DisallowStartFunction = true
 		instanceConfig.DisallowRefParams = true
@@ -421,17 +403,15 @@ func makeInstanceConfig(
 		instanceConfig.DisallowFloatDeclarations = true
 		instanceConfig.DisallowTextFormat = true
 		instanceConfig.MeterLocalsPerFunction = true
+		instanceConfig.StackModelVersion = executor.StackModelV1_0
+		instanceConfig.UniformCompileError = true
 	}
-
-	// Temporary, for import-db test.
-	// TODO: move under if settings.wasmerHardening for release
-	instanceConfig.UniformCompileError = true
 
 	return instanceConfig, nil
 }
 
-// applyInstanceConfig pushes the instance config, built from the given flag-selected settings
-// and gas schedule, to the executor, and the gas schedule to the metering context.
+// applyInstanceConfig pushes the instance config, built from the given vmhost.VMHardeningV1Flag
+// state and gas schedule, to the executor, and the gas schedule to the metering context.
 //
 // Everything in the instance config is either baked into compiled code (the opcode costs, by
 // the metering injected at compile time, and the opcode version, by the whitelist applied at
@@ -443,10 +423,10 @@ func makeInstanceConfig(
 //
 // Must be called under host.mutExecution.
 func (host *vmHost) applyInstanceConfig(
-	settings instanceSettings,
+	vmHardeningV1 bool,
 	gasSchedule config.GasScheduleMap,
 ) error {
-	instanceConfig, err := makeInstanceConfig(settings, gasSchedule)
+	instanceConfig, err := makeInstanceConfig(vmHardeningV1, gasSchedule)
 	if err != nil {
 		return err
 	}
@@ -457,7 +437,7 @@ func (host *vmHost) applyInstanceConfig(
 	}
 
 	host.gasSchedule = gasSchedule
-	host.instanceSettings = settings
+	host.vmHardeningV1 = vmHardeningV1
 
 	host.meteringContext.SetGasSchedule(gasSchedule)
 
@@ -467,22 +447,22 @@ func (host *vmHost) applyInstanceConfig(
 	return nil
 }
 
-// reconfigureInstanceSettings re-applies the instance config whenever the flag-selected
-// settings of the given epoch differ from the ones the executor was configured with. The
-// executor only samples them when the host creates it, so a host that outlives the activation
-// epoch of one of these flags would otherwise keep running with the old settings.
-func (host *vmHost) reconfigureInstanceSettings(epoch uint32) {
+// reconfigureInstanceConfig re-applies the instance config whenever vmhost.VMHardeningV1Flag
+// in the given epoch differs from the state the executor was configured with. The executor
+// only samples it when the host creates it, so a host that outlives the activation epoch of
+// the flag would otherwise keep running with the old config.
+func (host *vmHost) reconfigureInstanceConfig(epoch uint32) {
 	host.mutExecution.Lock()
 	defer host.mutExecution.Unlock()
 
-	settings := host.getInstanceSettingsForEpoch(epoch)
-	if settings == host.instanceSettings {
+	vmHardeningV1 := host.isVMHardeningV1EnabledInEpoch(epoch)
+	if vmHardeningV1 == host.vmHardeningV1 {
 		return
 	}
 
-	err := host.applyInstanceConfig(settings, host.gasSchedule)
+	err := host.applyInstanceConfig(vmHardeningV1, host.gasSchedule)
 	if err != nil {
-		log.Error("cannot apply new instance settings", "err", err)
+		log.Error("cannot apply new instance config", "err", err)
 	}
 }
 
@@ -491,7 +471,7 @@ func (host *vmHost) GasScheduleChange(newGasSchedule config.GasScheduleMap) {
 	host.mutExecution.Lock()
 	defer host.mutExecution.Unlock()
 
-	err := host.applyInstanceConfig(host.getInstanceSettingsForCurrentEpoch(), newGasSchedule)
+	err := host.applyInstanceConfig(host.isVMHardeningV1Enabled(), newGasSchedule)
 	if err != nil {
 		log.Error("cannot apply new gas config", "err", err)
 	}
@@ -775,9 +755,9 @@ func (host *vmHost) SetBuiltInFunctionsContainer(builtInFuncs vmcommon.BuiltInFu
 
 // EpochConfirmed is called whenever a new epoch is confirmed
 func (host *vmHost) EpochConfirmed(epoch uint32, _ uint64) {
-	// the executor samples the flag-selected instance settings when the host creates it, so a
-	// host that outlives the activation epoch of one of those flags must be told about it
-	host.reconfigureInstanceSettings(epoch)
+	// the executor samples the flag-selected instance config when the host creates it, so a
+	// host that outlives the activation epoch of vmhost.VMHardeningV1Flag must be told about it
+	host.reconfigureInstanceConfig(epoch)
 
 	_, ok := host.activationEpochMap[epoch]
 	if ok {
