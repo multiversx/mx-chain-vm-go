@@ -104,22 +104,30 @@ func TestToCWasmerInstanceConfig_CoversAllFields(t *testing.T) {
 	opcodeCost := executor.NewOpcodeCost(&wasmOps)
 
 	instanceConfig := executor.InstanceConfig{
-		OpcodeVersion:          executor.OpcodeVersionV1_1,
-		OpcodeCost:             opcodeCost,
-		MeterLocalsPerFunction: true,
-		UnmeteredLocals:        1,
-		LocalAllocateCost:      4,
-		MaxMemoryGrow:          2,
-		MaxMemoryGrowDelta:     3,
-		DisallowStartFunction:  true,
-		DisallowRefParams:      true,
-		StackModelVersion:      executor.StackModelV1_0,
+		OpcodeVersion:             executor.OpcodeVersionV1_1,
+		OpcodeCost:                opcodeCost,
+		MeterLocalsPerFunction:    true,
+		UnmeteredLocals:           1,
+		LocalAllocateCost:         4,
+		MaxMemoryGrow:             2,
+		MaxMemoryGrowDelta:        3,
+		DisallowStartFunction:     true,
+		DisallowRefParams:         true,
+		DisallowV128Declarations:  true,
+		DisallowFloatDeclarations: true,
+		DisallowTextFormat:        true,
+		StackModelVersion:         executor.StackModelV1_0,
+		UniformCompileError:       true,
 	}
 	cConfig := toCWasmerInstanceConfig(instanceConfig, opcodeCost)
 	require.Equal(t, uint32(instanceConfig.OpcodeVersion), uint32(cConfig.opcode_version))
 	require.Equal(t, uint32(instanceConfig.StackModelVersion), uint32(cConfig.stack_model_version))
+	require.True(t, bool(cConfig.uniform_compile_error))
 	require.True(t, bool(cConfig.disallow_start_function))
 	require.True(t, bool(cConfig.disallow_ref_params))
+	require.True(t, bool(cConfig.disallow_v128_declarations))
+	require.True(t, bool(cConfig.disallow_float_declarations))
+	require.True(t, bool(cConfig.disallow_text_format))
 	require.True(t, bool(cConfig.meter_locals_per_function))
 	require.Equal(t, uint32(1), uint32(cConfig.unmetered_locals))
 	require.Equal(t, uint32(4), uint32(cConfig.local_allocate_cost))
@@ -151,6 +159,12 @@ func TestInstanceConfig_FFILayout(t *testing.T) {
 	require.Equal(t, opcodeCost+20, unsafe.Offsetof(c.max_memory_grow_delta))
 	require.Equal(t, opcodeCost+24, unsafe.Offsetof(c.disallow_start_function))
 	require.Equal(t, opcodeCost+25, unsafe.Offsetof(c.disallow_ref_params))
-	require.Equal(t, opcodeCost+28, unsafe.Offsetof(c.stack_model_version))
-	require.Equal(t, opcodeCost+32, unsafe.Sizeof(c))
+	require.Equal(t, opcodeCost+26, unsafe.Offsetof(c.disallow_v128_declarations))
+	require.Equal(t, opcodeCost+27, unsafe.Offsetof(c.disallow_float_declarations))
+	require.Equal(t, opcodeCost+28, unsafe.Offsetof(c.disallow_text_format))
+	// 3 bytes of padding
+	require.Equal(t, opcodeCost+32, unsafe.Offsetof(c.stack_model_version))
+	require.Equal(t, opcodeCost+36, unsafe.Offsetof(c.uniform_compile_error))
+	// 3 bytes of padding
+	require.Equal(t, opcodeCost+40, unsafe.Sizeof(c))
 }

@@ -52,10 +52,7 @@ var allFlags = []core.EnableEpochFlag{
 	vmhost.FixCorrectSmallIntAndGasLimitsFlag,
 	vmhost.OutputRollbackOnDestContextFlag,
 	vmhost.FixRawHooksCopyGasLimitsFlag,
-	vmhost.OpcodeV1_1Flag,
-	vmhost.DisallowStartFunctionFlag,
-	vmhost.DisallowRefParamsFlag,
-	vmhost.MeterLocalsPerFunctionFlag,
+	vmhost.WasmerHardeningFlag,
 	vmhost.StackModelV1Flag,
 }
 
@@ -373,11 +370,9 @@ func (host *vmHost) ClearContextStateStack() {
 // instanceSettings are the parts of executor.InstanceConfig that are selected by enable epoch
 // flags. The rest of the config, the opcode costs, comes from the gas schedule.
 type instanceSettings struct {
-	opcodeVersion          executor.OpcodeVersion
-	disallowStartFunction  bool
-	disallowRefParams      bool
-	meterLocalsPerFunction bool
-	stackModelVersion      executor.StackModelVersion
+	// wasmerHardening is selected by vmhost.WasmerHardeningFlag, see makeInstanceConfig for what it turns on
+	wasmerHardening   bool
+	stackModelVersion executor.StackModelVersion
 }
 
 func (host *vmHost) getInstanceSettingsForCurrentEpoch() instanceSettings {
@@ -392,13 +387,7 @@ func (host *vmHost) getInstanceSettingsForEpoch(epoch uint32) instanceSettings {
 
 func getInstanceSettings(isFlagEnabled func(flag core.EnableEpochFlag) bool) instanceSettings {
 	settings := instanceSettings{
-		opcodeVersion:          executor.OpcodeVersionV1_0,
-		disallowStartFunction:  isFlagEnabled(vmhost.DisallowStartFunctionFlag),
-		disallowRefParams:      isFlagEnabled(vmhost.DisallowRefParamsFlag),
-		meterLocalsPerFunction: isFlagEnabled(vmhost.MeterLocalsPerFunctionFlag),
-	}
-	if isFlagEnabled(vmhost.OpcodeV1_1Flag) {
-		settings.opcodeVersion = executor.OpcodeVersionV1_1
+		wasmerHardening: isFlagEnabled(vmhost.WasmerHardeningFlag),
 	}
 	if isFlagEnabled(vmhost.StackModelV1Flag) {
 		settings.stackModelVersion = executor.StackModelV1_0
@@ -416,18 +405,30 @@ func makeInstanceConfig(
 		return executor.InstanceConfig{}, err
 	}
 
-	return executor.InstanceConfig{
-		OpcodeVersion:          settings.opcodeVersion,
-		OpcodeCost:             executor.NewOpcodeCost(gasCostConfig.WASMOpcodeCost),
-		MeterLocalsPerFunction: settings.meterLocalsPerFunction,
-		UnmeteredLocals:        gasCostConfig.WASMOpcodeCost.LocalsUnmetered,
-		LocalAllocateCost:      gasCostConfig.WASMOpcodeCost.LocalAllocate,
-		MaxMemoryGrow:          gasCostConfig.WASMOpcodeCost.MaxMemoryGrow,
-		MaxMemoryGrowDelta:     gasCostConfig.WASMOpcodeCost.MaxMemoryGrowDelta,
-		DisallowStartFunction:  settings.disallowStartFunction,
-		DisallowRefParams:      settings.disallowRefParams,
-		StackModelVersion:      settings.stackModelVersion,
-	}, nil
+	instanceConfig := executor.InstanceConfig{
+		OpcodeVersion:      executor.OpcodeVersionV1_0,
+		OpcodeCost:         executor.NewOpcodeCost(gasCostConfig.WASMOpcodeCost),
+		UnmeteredLocals:    gasCostConfig.WASMOpcodeCost.LocalsUnmetered,
+		LocalAllocateCost:  gasCostConfig.WASMOpcodeCost.LocalAllocate,
+		MaxMemoryGrow:      gasCostConfig.WASMOpcodeCost.MaxMemoryGrow,
+		MaxMemoryGrowDelta: gasCostConfig.WASMOpcodeCost.MaxMemoryGrowDelta,
+		StackModelVersion:  settings.stackModelVersion,
+	}
+	if settings.wasmerHardening {
+		instanceConfig.OpcodeVersion = executor.OpcodeVersionV1_1
+		instanceConfig.DisallowStartFunction = true
+		instanceConfig.DisallowRefParams = true
+		instanceConfig.DisallowV128Declarations = true
+		instanceConfig.DisallowFloatDeclarations = true
+		instanceConfig.DisallowTextFormat = true
+		instanceConfig.MeterLocalsPerFunction = true
+	}
+
+	// Temporary, for import-db test.
+	// TODO: move under if settings.wasmerHardening for release
+	instanceConfig.UniformCompileError = true
+
+	return instanceConfig, nil
 }
 
 // applyInstanceConfig pushes the instance config, built from the given flag-selected settings

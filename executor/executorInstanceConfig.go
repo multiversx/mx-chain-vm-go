@@ -44,9 +44,33 @@ type InstanceConfig struct {
 	// cannot handle those and panics, so the check runs before compilation.
 	DisallowRefParams bool
 
+	// DisallowV128Declarations makes the executor reject contracts that declare the v128 (SIMD) type
+	// anywhere (signatures, globals, locals, block types), and turns SIMD off in the engine.
+	// No SIMD opcode is allowed, but the compiler panics on some v128 declarations, and
+	// compiles others on x86_64 only.
+	DisallowV128Declarations bool
+
+	// DisallowFloatDeclarations makes the executor reject contracts that declare the f32 or f64 type
+	// anywhere (signatures, globals, locals, block types). The float opcodes are not allowed,
+	// so a declared float is never computed with.
+	DisallowFloatDeclarations bool
+
+	// DisallowTextFormat makes the executor accept contract code in the binary format only: code
+	// that does not start with the wasm magic and version 1 is rejected. Without it (legacy), code
+	// that does not start with the wasm magic is assembled as WebAssembly text, then checked and
+	// compiled, so text contracts can be deployed.
+	DisallowTextFormat bool
+
 	// StackModelVersion selects the stack model. When it is not StackModelUnconstrained, every
 	// wasm call is counted, and the instance traps when the estimated stack frames exceed the
 	// budget of the model, so that the reachable call depth no longer depends on the platform.
 	// The budget also bounds the depth, since every frame weighs at least the base weight.
 	StackModelVersion StackModelVersion
+
+	// UniformCompileError makes the executor refuse a module that fails to compile with one fixed
+	// error ("contract compilation failed"), whatever the compiler's reason, a compiler panic
+	// included. The compiler works on the functions in parallel, and when several fail, which error
+	// it reports depends on the threads; the text reaches return messages. Without it (legacy), the
+	// compiler's own error is returned.
+	UniformCompileError bool
 }

@@ -61,23 +61,36 @@ const refTypesWat = `(module
 func TestOpcodeV1_1Activation(t *testing.T) {
 	code := testcommon.WatToWasm(refTypesWat)
 
-	deployWithFlag(t, code, vmhost.OpcodeV1_1Flag, false, func(verify *testcommon.VMOutputVerifier) {
+	deployWithFlag(t, code, vmhost.WasmerHardeningFlag, false, func(verify *testcommon.VMOutputVerifier) {
 		verify.Ok()
 	})
-	deployWithFlag(t, code, vmhost.OpcodeV1_1Flag, true, func(verify *testcommon.VMOutputVerifier) {
+	deployWithFlag(t, code, vmhost.WasmerHardeningFlag, true, func(verify *testcommon.VMOutputVerifier) {
 		verify.ContractInvalid()
 	})
 }
 
-// Each case is a contract that runs while its flag is off, and must be refused once it is on.
-var instanceSettingsCases = []struct {
-	name     string
-	wat      string
+// instanceSettingsCase is a contract that runs while its flag is off, and must be refused once
+// it is on.
+type instanceSettingsCase struct {
+	name string
+	wat  string
+	// text stores the contract as the WebAssembly text itself, not assembled
+	text     bool
 	function string
 	flag     core.EnableEpochFlag
-}{
-	{name: "opcode version", wat: refTypesWat, function: "isNull", flag: vmhost.OpcodeV1_1Flag},
-	{name: "start function", wat: startFunctionWat, function: "get", flag: vmhost.DisallowStartFunctionFlag},
+}
+
+var instanceSettingsCases = []instanceSettingsCase{
+	{name: "opcode version", wat: refTypesWat, function: "isNull", flag: vmhost.WasmerHardeningFlag},
+	{name: "start function", wat: startFunctionWat, function: "get", flag: vmhost.WasmerHardeningFlag},
+	{name: "text format", wat: textFormatWat, text: true, function: "getMarker", flag: vmhost.WasmerHardeningFlag},
+}
+
+func (tc *instanceSettingsCase) code() []byte {
+	if tc.text {
+		return []byte(tc.wat)
+	}
+	return testcommon.WatToWasm(tc.wat)
 }
 
 func instanceSettingsCaseInput(scAddress []byte, function string) *vmcommon.ContractCallInput {
@@ -101,7 +114,7 @@ func TestInstanceSettings_EpochChangeInvalidatesCaches(t *testing.T) {
 			world.AcctMap.CreateSmartContractAccount(
 				testcommon.ParentAddress,
 				scAddress,
-				testcommon.WatToWasm(tc.wat),
+				tc.code(),
 				world)
 
 			flagEnabled := false
@@ -143,7 +156,7 @@ func TestInstanceSettings_RecreatedHostDoesNotTrustRetainedCompiledCode(t *testi
 			world.AcctMap.CreateSmartContractAccount(
 				testcommon.ParentAddress,
 				scAddress,
-				testcommon.WatToWasm(tc.wat),
+				tc.code(),
 				world)
 
 			buildHost := func(flagEnabled bool) vmhost.VMHost {

@@ -43,7 +43,7 @@ func TestDeploy_ImportSignature(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			code := testcommon.WatToWasm(fmt.Sprintf(importSignatureWatTemplate, test.hook, test.signature))
 			// every flag is on (the flag given is only the one the helper toggles)
-			deployWithFlag(t, code, vmhost.DisallowRefParamsFlag, true, func(verify *testcommon.VMOutputVerifier) {
+			deployWithFlag(t, code, vmhost.WasmerHardeningFlag, true, func(verify *testcommon.VMOutputVerifier) {
 				if test.valid {
 					verify.Ok()
 					return

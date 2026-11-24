@@ -1,5 +1,10 @@
 repo: https://github.com/multiversx/mx-vm-executor-rs
 branch: advisory2
-commit: bfba65118699e8578dd0b91c74437f6e851da807
+commit: b2a390f3445041eb7df2452213bb1001f88c3568
+commit-message: wasmer 2 - compilation determinism - always return ' contract compilation failed' for all compiplation errors, via InstanceConfig flag
 dirty: no
 wasmer-fork-commit: 294849966131e5ae981d731b5212d97def2b95cf
+wasmer-fork-patch: /Users/andreim/multiversx/chain/wasmer-fork-private
+wasmer-fork-patch-commit: b73e750b754967773f1ac74af3286d2a83c8f4cb
+wasmer-fork-patch-commit-message: singlepass x64: test the 32-bit operand of i32.clz/i32.ctz for zero with a 32-bit test
+wasmer-fork-patch-dirty: no
