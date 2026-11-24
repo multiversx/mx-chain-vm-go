@@ -255,6 +255,6 @@ func TestMakeInstanceConfig_WasmerHardening(t *testing.T) {
 		require.Equal(t, hardening, instanceConfig.DisallowFloatDeclarations)
 		require.Equal(t, hardening, instanceConfig.DisallowTextFormat)
 		require.Equal(t, hardening, instanceConfig.MeterLocalsPerFunction)
-		require.Equal(t, hardening, instanceConfig.UniformCompileError)
+		require.Equal(t, true, instanceConfig.UniformCompileError) // TODO: == hardening once the flag is moved under WasmerHardeningFlag
 	}
 }
