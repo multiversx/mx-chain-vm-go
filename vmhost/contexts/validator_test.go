@@ -2,9 +2,11 @@ package contexts
 
 import (
 	"runtime"
+	"strconv"
 	"strings"
 	"testing"
 
+	"github.com/multiversx/mx-chain-core-go/core"
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	"github.com/multiversx/mx-chain-vm-common-go/builtInFunctions"
@@ -123,6 +125,60 @@ func TestValidator_VerifyFunctions_ReservedNames(t *testing.T) {
 		customFunctionNames: []string{"a", "transferValueOnly"},
 	})
 	require.ErrorIs(t, errProtected, vmhost.ErrContractInvalid)
+}
+
+func TestValidator_VerifyProtectedFunctions_SCDeployAndSCUpgrade(t *testing.T) {
+	t.Parallel()
+
+	testCases := []struct {
+		name             string
+		funcName         string
+		expectErrFlagOff bool
+		expectErrFlagOn  bool
+	}{
+		{name: "SCDeploy", funcName: core.SCDeployIdentifier, expectErrFlagOff: false, expectErrFlagOn: true},
+		{name: "SCUpgrade", funcName: core.SCUpgradeIdentifier, expectErrFlagOff: false, expectErrFlagOn: true},
+		{name: "internalVMErrors", funcName: core.InternalVMErrorsOperation, expectErrFlagOff: true, expectErrFlagOn: true},
+		{name: "transferValueOnly", funcName: vmhost.TransferValueOnlyString, expectErrFlagOff: true, expectErrFlagOn: true},
+		{name: "writeLog", funcName: core.WriteLogIdentifier, expectErrFlagOff: true, expectErrFlagOn: true},
+		{name: "signalError", funcName: core.SignalErrorOperation, expectErrFlagOff: true, expectErrFlagOn: true},
+		{name: "completedTxEvent", funcName: core.CompletedTxEventIdentifier, expectErrFlagOff: true, expectErrFlagOn: true},
+		{name: "normalEndpoint", funcName: "myEndpoint", expectErrFlagOff: false, expectErrFlagOn: false},
+	}
+
+	for _, flagEnabled := range []bool{false, true} {
+		flagEnabled := flagEnabled
+		t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
+			t.Parallel()
+
+			epochsHandler := &worldmock.EnableEpochsHandlerStub{
+				IsFlagEnabledCalled: func(flag core.EnableEpochFlag) bool {
+					return flag == vmhost.VMHardeningV1Flag && flagEnabled
+				},
+			}
+			validator := newWASMValidator(testImportNames(), builtInFunctions.NewBuiltInFunctionContainer(), epochsHandler)
+
+			for _, tc := range testCases {
+				tc := tc
+				t.Run(tc.name, func(t *testing.T) {
+					mockInst := &instanceWithCustomFunctionNames{
+						InstanceMock:        contextmock.NewInstanceMock(nil),
+						customFunctionNames: []string{tc.funcName},
+					}
+					err := validator.verifyProtectedFunctions(mockInst)
+					expectErr := tc.expectErrFlagOff
+					if flagEnabled {
+						expectErr = tc.expectErrFlagOn
+					}
+					if expectErr {
+						require.ErrorIs(t, err, vmhost.ErrContractInvalid)
+					} else {
+						require.NoError(t, err)
+					}
+				})
+			}
+		})
+	}
 }
 
 func BenchmarkLockUnlockOSThread(b *testing.B) {

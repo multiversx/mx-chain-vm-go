@@ -36,7 +36,6 @@ var _ vmhost.VMHost = (*vmHost)(nil)
 var _ scenexec.VMInterface = (*vmHost)(nil)
 
 const minExecutionTimeout = time.Second
-const internalVMErrors = "internalVMErrors"
 const timeoutGracePeriod = 1 * time.Second
 
 // allFlags must have all flags used by mx-chain-vm-go in the current version
@@ -702,7 +701,7 @@ func (host *vmHost) createLogEntryFromErrors(sndAddress, rcvAddress []byte, func
 	}
 
 	logFromError := &vmcommon.LogEntry{
-		Identifier: []byte(internalVMErrors),
+		Identifier: []byte(core.InternalVMErrorsOperation),
 		Address:    sndAddress,
 		Topics:     [][]byte{rcvAddress, []byte(function)},
 		Data:       [][]byte{[]byte(formattedErrors.Error())},

@@ -26,6 +26,7 @@ type outputContext struct {
 	stateStack       []*vmcommon.VMOutput
 	codeUpdates      map[string]struct{}
 	crtTransferIndex uint32
+	numLogs          int
 	callArgsParser   vmcommon.CallArgsParser
 }
 
@@ -52,6 +53,7 @@ func (context *outputContext) InitState() {
 	context.outputState = newVMOutput()
 	context.codeUpdates = make(map[string]struct{})
 	context.crtTransferIndex = 1
+	context.numLogs = 0
 }
 
 func newVMOutput() *vmcommon.VMOutput {
@@ -322,6 +324,7 @@ func (context *outputContext) WriteLogWithIdentifier(address []byte, topics [][]
 	logOutput.Trace("log entry", "address", newLogEntry.Address, "data", newLogEntry.Data)
 
 	context.outputState.Logs = append(context.outputState.Logs, newLogEntry)
+	context.numLogs++
 	logOutput.Trace("log entry", "endpoint", newLogEntry.Identifier, "topics", newLogEntry.Topics)
 }
 
@@ -336,10 +339,16 @@ func cloneByteSlices(slices [][]byte) [][]byte {
 	return cloned
 }
 
+// NumLogs returns the total number of logs written during the current transaction.
+func (context *outputContext) NumLogs() int {
+	return context.numLogs
+}
+
 // WriteLog creates a new LogEntry and appends it to the logs of the current output state.
 func (context *outputContext) WriteLog(address []byte, topics [][]byte, data [][]byte) {
 	funcName := context.host.Runtime().FunctionName()
-	if isFixRawHooksCopyGasLimitsEnabled(context.host) && context.host.IsBuiltinFunctionCall([]byte(funcName)) {
+	if isFixRawHooksCopyGasLimitsEnabled(context.host) &&
+		(context.host.IsBuiltinFunctionCall([]byte(funcName)) || isProtectedFunctionName(funcName, true)) {
 		return
 	}
 	context.WriteLogWithIdentifier(address, topics, data, []byte(funcName))

@@ -2738,6 +2738,43 @@ func (context *VMHooksImpl) IsReservedFunctionName(nameHandle int32) int32 {
 	return 0
 }
 
+const (
+	minTopicGasBytes     = uint64(4)
+	logLowCostBytesLimit = uint64(256)
+)
+
+func progressiveLogBaseGas(metering vmhost.MeteringContext, numExistingLogs int) uint64 {
+	multiplier := uint64(1)
+	if numExistingLogs > 0 {
+		multiplier = math.AddUint64(uint64(numExistingLogs), 1)
+	}
+	return math.MulUint64(metering.GasSchedule().BaseOpsAPICost.Log, multiplier)
+}
+
+func computeLogGas(
+	metering vmhost.MeteringContext,
+	numExistingLogs int,
+	topics [][]byte,
+	dataLen uint64,
+) uint64 {
+	baseGas := progressiveLogBaseGas(metering, numExistingLogs)
+
+	totalBytes := dataLen
+	for _, topic := range topics {
+		topicLen := max(uint64(len(topic)), minTopicGasBytes)
+		totalBytes = math.AddUint64(totalBytes, topicLen)
+	}
+
+	baseOpCost := metering.GasSchedule().BaseOperationCost
+	if totalBytes <= logLowCostBytesLimit {
+		return math.AddUint64(baseGas, math.MulUint64(baseOpCost.DataCopyPerByte, totalBytes))
+	}
+
+	lowCostGas := math.MulUint64(baseOpCost.DataCopyPerByte, logLowCostBytesLimit)
+	persistGas := math.MulUint64(baseOpCost.PersistPerByte, totalBytes-logLowCostBytesLimit)
+	return math.AddUint64(baseGas, math.AddUint64(lowCostGas, persistGas))
+}
+
 // WriteLog VMHooks implementation.
 // @autogenerate(VMHooks)
 func (context *VMHooksImpl) WriteLog(
@@ -2752,6 +2789,9 @@ func (context *VMHooksImpl) WriteLog(
 	metering := context.GetMeteringContext()
 
 	gasToUse := metering.GasSchedule().BaseOpsAPICost.Log
+	if runtime.FixRawHooksCopyGasLimits() {
+		gasToUse = progressiveLogBaseGas(metering, output.NumLogs())
+	}
 	fullDataForGas := math.MulUint64(uint64(numTopics), vmhost.HashLen)
 	fullDataForGas = math.AddUint64(fullDataForGas, uint64(dataLength))
 	gas := math.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, fullDataForGas)
@@ -2814,11 +2854,20 @@ func (context *VMHooksImpl) WriteEventLog(
 		return
 	}
 
-	gasToUse := metering.GasSchedule().BaseOpsAPICost.Log
-	gasForData := math.MulUint64(
-		metering.GasSchedule().BaseOperationCost.DataCopyPerByte,
-		uint64(dataLength))
-	gasToUse = math.AddUint64(gasToUse, gasForData)
+	var gasToUse uint64
+	if runtime.FixRawHooksCopyGasLimits() {
+		if dataLength < 0 {
+			context.FailExecution(vmhost.ErrNegativeLength)
+			return
+		}
+		gasToUse = computeLogGas(metering, output.NumLogs(), topics, uint64(dataLength))
+	} else {
+		gasToUse = metering.GasSchedule().BaseOpsAPICost.Log
+		gasForData := math.MulUint64(
+			metering.GasSchedule().BaseOperationCost.DataCopyPerByte,
+			uint64(dataLength))
+		gasToUse = math.AddUint64(gasToUse, gasForData)
+	}
 	err = metering.UseGasBounded(gasToUse)
 	if err != nil {
 		context.FailExecution(err)

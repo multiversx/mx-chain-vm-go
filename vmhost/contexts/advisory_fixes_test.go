@@ -276,6 +276,98 @@ func TestOutputContext_WriteLog_SuppressesBuiltinSpoofing(t *testing.T) {
 	}
 }
 
+func TestOutputContext_WriteLog_SuppressesProtectedIdentifiers(t *testing.T) {
+	t.Parallel()
+
+	testCases := []struct {
+		name             string
+		funcName         string
+		expectSuppressed bool
+	}{
+		{name: "SCDeploy", funcName: core.SCDeployIdentifier, expectSuppressed: true},
+		{name: "SCUpgrade", funcName: core.SCUpgradeIdentifier, expectSuppressed: true},
+		{name: "internalVMErrors", funcName: core.InternalVMErrorsOperation, expectSuppressed: true},
+		{name: "transferValueOnly", funcName: vmhost.TransferValueOnlyString, expectSuppressed: true},
+		{name: "writeLog", funcName: core.WriteLogIdentifier, expectSuppressed: true},
+		{name: "signalError", funcName: core.SignalErrorOperation, expectSuppressed: true},
+		{name: "completedTxEvent", funcName: core.CompletedTxEventIdentifier, expectSuppressed: true},
+		{name: "normalEndpoint", funcName: "emitEvent", expectSuppressed: false},
+	}
+
+	for _, flagEnabled := range []bool{false, true} {
+		flagEnabled := flagEnabled
+		t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
+			t.Parallel()
+
+			for _, tc := range testCases {
+				tc := tc
+				t.Run(tc.name, func(t *testing.T) {
+					host := &contextmock.VMHostStub{
+						RuntimeCalled: func() vmhost.RuntimeContext {
+							return &contextmock.RuntimeContextMock{
+								CallFunction:                 tc.funcName,
+								FixRawHooksCopyGasLimitsFunc: func() bool { return flagEnabled },
+							}
+						},
+						IsBuiltinFunctionCallCalled: func(functionName []byte) bool {
+							return false
+						},
+					}
+					out, err := NewOutputContext(host)
+					require.NoError(t, err)
+
+					out.WriteLog([]byte("sc"), [][]byte{[]byte("t")}, [][]byte{[]byte("d")})
+					if flagEnabled && tc.expectSuppressed {
+						require.Empty(t, out.outputState.Logs)
+					} else {
+						require.Len(t, out.outputState.Logs, 1)
+						require.Equal(t, []byte(tc.funcName), out.outputState.Logs[0].Identifier)
+					}
+
+					// WriteLogWithIdentifier bypasses WriteLog filtering so internal protocol events (e.g. SCDeploy/SCUpgrade) still record.
+					out.WriteLogWithIdentifier([]byte("sc"), [][]byte{[]byte("t")}, [][]byte{[]byte("d")}, []byte(tc.funcName))
+					expectedLen := 1
+					if !(flagEnabled && tc.expectSuppressed) {
+						expectedLen = 2
+					}
+					require.Len(t, out.outputState.Logs, expectedLen)
+					require.Equal(t, []byte(tc.funcName), out.outputState.Logs[expectedLen-1].Identifier)
+				})
+			}
+		})
+	}
+}
+
+func TestOutputContext_NumLogs_PersistsAcrossCensorAndResetsOnInit(t *testing.T) {
+	t.Parallel()
+
+	host := &contextmock.VMHostStub{
+		RuntimeCalled: func() vmhost.RuntimeContext {
+			return &contextmock.RuntimeContextMock{}
+		},
+	}
+	out, err := NewOutputContext(host)
+	require.NoError(t, err)
+	require.Equal(t, 0, out.NumLogs())
+
+	out.WriteLogWithIdentifier([]byte("sc"), nil, nil, []byte("ev1"))
+	out.WriteLogWithIdentifier([]byte("sc"), nil, nil, []byte("ev2"))
+	require.Equal(t, 2, out.NumLogs())
+
+	// Nested ExecuteOnDestContext snapshots and censors outputState.Logs,
+	// while NumLogs must remain monotonic within the transaction.
+	out.PushState()
+	out.CensorVMOutput()
+	require.Empty(t, out.outputState.Logs)
+	require.Equal(t, 2, out.NumLogs())
+
+	out.WriteLogWithIdentifier([]byte("sc"), nil, nil, []byte("ev3"))
+	require.Equal(t, 3, out.NumLogs())
+
+	out.InitState()
+	require.Equal(t, 0, out.NumLogs())
+}
+
 func TestOutputContext_Transfer_ReadOnlyNoOpDoesNotAppendOutputTransfer(t *testing.T) {
 	t.Parallel()
 

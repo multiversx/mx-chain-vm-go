@@ -26,6 +26,7 @@ type OutputContextStub struct {
 	DeleteOutputAccountCalled         func(address []byte)
 	WriteLogCalled                    func(address []byte, topics [][]byte, data [][]byte)
 	WriteLogWithIdentifierCalled      func(address []byte, topics [][]byte, data [][]byte, identifier []byte)
+	NumLogsCalled                     func() int
 	TransferCalled                    func(destination []byte, sender []byte, gasLimit uint64, gasLocked uint64, value *big.Int, asyncData []byte, input []byte) error
 	TransferESDTCalled                func(transfersArgs *vmhost.ESDTTransfersArgs, input *vmcommon.ContractCallInput) (uint64, error)
 	GetRefundCalled                   func() uint64
@@ -160,6 +161,14 @@ func (o *OutputContextStub) WriteLogWithIdentifier(address []byte, topics [][]by
 	if o.WriteLogWithIdentifierCalled != nil {
 		o.WriteLogWithIdentifierCalled(address, topics, data, identifier)
 	}
+}
+
+// NumLogs mocked method
+func (o *OutputContextStub) NumLogs() int {
+	if o.NumLogsCalled != nil {
+		return o.NumLogsCalled()
+	}
+	return 0
 }
 
 // TransferValueOnly mocked method

@@ -175,6 +175,11 @@ func (o *OutputContextMock) WriteLog(_ []byte, _ [][]byte, _ [][]byte) {}
 func (o *OutputContextMock) WriteLogWithIdentifier(_ []byte, _ [][]byte, _ [][]byte, _ []byte) {
 }
 
+// NumLogs mocked method
+func (o *OutputContextMock) NumLogs() int {
+	return len(o.Logs)
+}
+
 // TransferValueOnly mocked method
 func (o *OutputContextMock) TransferValueOnly(_ []byte, _ []byte, _ *big.Int, _ bool) error {
 	return o.TransferResult
