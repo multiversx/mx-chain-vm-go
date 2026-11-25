@@ -523,6 +523,20 @@ func getExecutionTypeString(callType vm.CallType, isBackTransfer bool) string {
 	return vmhost.DirectCallString
 }
 
+const maxFreeESDTCallDataBytes = uint64(256)
+
+func encodedCallDataLength(function string, arguments [][]byte) uint64 {
+	if len(function) == 0 && len(arguments) == 0 {
+		return 0
+	}
+	length := uint64(len(function))
+	for _, arg := range arguments {
+		length = math.AddUint64(length, 1) // '@' separator
+		length = math.AddUint64(length, math.MulUint64(uint64(len(arg)), 2))
+	}
+	return length
+}
+
 // TransferESDT makes the esdt/nft transfer and exports the data if it is cross shard
 func (context *outputContext) TransferESDT(
 	transfersArgs *vmhost.ESDTTransfersArgs,
@@ -551,6 +565,24 @@ func (context *outputContext) TransferESDT(
 	vmOutput, gasConsumedByTransfer, err := context.host.ExecuteESDTTransfer(transfersArgs, executionType)
 	if err != nil {
 		return 0, err
+	}
+
+	if isFixRawHooksCopyGasLimitsEnabled(context.host) &&
+		context.host.Metering() != nil &&
+		!(sameShard && isSmartContract) &&
+		!transfersArgs.ReturnAfterError &&
+		callType != vm.AsynchronousCallBack {
+		callDataLen := encodedCallDataLength(transfersArgs.Function, transfersArgs.Arguments)
+		if callDataLen > maxFreeESDTCallDataBytes {
+			persistGas := math.MulUint64(
+				context.host.Metering().GasSchedule().BaseOperationCost.PersistPerByte,
+				callDataLen-maxFreeESDTCallDataBytes,
+			)
+			err = context.host.Metering().UseGasBounded(persistGas)
+			if err != nil {
+				return 0, err
+			}
+		}
 	}
 
 	gasRemaining := uint64(0)

@@ -2,14 +2,17 @@ package contexts
 
 import (
 	"bytes"
+	"math"
 	"math/big"
 	"strconv"
 	"testing"
 
 	"github.com/multiversx/mx-chain-core-go/core"
 	"github.com/multiversx/mx-chain-core-go/data/vm"
+	"github.com/multiversx/mx-chain-core-go/marshal"
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
+	"github.com/multiversx/mx-chain-vm-common-go/parsers"
 	"github.com/multiversx/mx-chain-vm-go/config"
 	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
@@ -555,4 +558,350 @@ func TestOutputContext_Transfer_ReadOnlyRejectsAsyncEmptyTransfer(t *testing.T) 
 	require.ErrorIs(t, err, vmhost.ErrInvalidCallOnReadOnlyMode)
 	destOut, exists := out.outputState.OutputAccounts[string(dest)]
 	require.True(t, !exists || len(destOut.OutputTransfers) == 0)
+}
+
+func TestAsyncContext_RegisterLegacyAsyncCall_PersistGas(t *testing.T) {
+	t.Parallel()
+
+	const (
+		asyncStepCost = uint64(100_000)
+		persistCost   = uint64(1_000)
+	)
+	sender := bytes.Repeat([]byte{0x01}, vmhost.AddressLen)
+	dest := bytes.Repeat([]byte{0x02}, vmhost.AddressLen)
+
+	testCases := []struct {
+		name              string
+		flagOn            bool
+		dataLen           int
+		initialGas        uint64
+		expectedErr       error
+		expectedGasLeft   uint64
+		expectedCallCount int
+	}{
+		{
+			name:              "payload <= 256B has 0 persist gas (flag on)",
+			flagOn:            true,
+			dataLen:           int(maxFreeLegacyAsyncCallDataBytes),
+			initialGas:        10_000_000,
+			expectedGasLeft:   0,
+			expectedCallCount: 1,
+		},
+		{
+			name:              "payload > 256B deducts persist gas before forwarding GasLimit (flag on)",
+			flagOn:            true,
+			dataLen:           300,
+			initialGas:        10_000_000,
+			expectedGasLeft:   0,
+			expectedCallCount: 1,
+		},
+		{
+			name:              "786KB payload OOG under 600M gas cap (flag on)",
+			flagOn:            true,
+			dataLen:           786_432,
+			initialGas:        600_000_000,
+			expectedErr:       vmhost.ErrNotEnoughGas,
+			expectedGasLeft:   0,
+			expectedCallCount: 0,
+		},
+		{
+			name:              "786KB payload allowed without flag (baseline bypass)",
+			flagOn:            false,
+			dataLen:           786_432,
+			initialGas:        600_000_000,
+			expectedGasLeft:   0,
+			expectedCallCount: 1,
+		},
+	}
+
+	for _, tc := range testCases {
+		tc := tc
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			rt := &contextmock.RuntimeContextMock{
+				SCAddress: sender,
+				VMInput: &vmcommon.ContractCallInput{
+					VMInput: vmcommon.VMInput{
+						CallType:    vm.DirectCall,
+						GasProvided: tc.initialGas,
+					},
+				},
+				FixRawHooksCopyGasLimitsFunc: func() bool { return tc.flagOn },
+			}
+			world := worldmock.NewMockWorld()
+			host := &contextmock.VMHostStub{
+				RuntimeCalled: func() vmhost.RuntimeContext { return rt },
+				EnableEpochsHandlerCalled: func() vmhost.EnableEpochsHandler {
+					return &worldmock.EnableEpochsHandlerStub{
+						IsFlagEnabledCalled: func(core.EnableEpochFlag) bool { return true },
+					}
+				},
+				AreInSameShardCalled: func(left, right []byte) bool {
+					return bytes.Equal(left, right)
+				},
+				IsBuiltinFunctionNameCalled: func(_ string) bool { return false },
+			}
+			bc, err := NewBlockchainContext(host, world)
+			require.NoError(t, err)
+			host.BlockchainCalled = func() vmhost.BlockchainContext { return bc }
+
+			storageCtx, err := NewStorageContext(host, world, reservedTestPrefix)
+			require.NoError(t, err)
+			host.StorageCalled = func() vmhost.StorageContext { return storageCtx }
+
+			outCtx, err := NewOutputContext(host)
+			require.NoError(t, err)
+			host.OutputCalled = func() vmhost.OutputContext { return outCtx }
+
+			gasMap := config.MakeGasMapForTests()
+			gasMap["BaseOperationCost"]["PersistPerByte"] = persistCost
+			gasMap["BaseOpsAPICost"]["AsyncCallStep"] = asyncStepCost
+			metering, err := NewMeteringContext(host, gasMap, math.MaxUint64)
+			require.NoError(t, err)
+			host.MeteringCalled = func() vmhost.MeteringContext { return metering }
+			metering.InitStateFromContractCallInput(&rt.VMInput.VMInput)
+
+			asyncCtx, err := NewAsyncContext(
+				host,
+				parsers.NewCallArgsParser(),
+				func() vmcommon.ESDTTransferParser {
+					p, _ := parsers.NewESDTTransferParser(worldmock.WorldMarshalizer)
+					return p
+				}(),
+				&marshal.GogoProtoMarshalizer{},
+			)
+			require.NoError(t, err)
+			asyncCtx.address = sender
+
+			payload := bytes.Repeat([]byte("a"), tc.dataLen)
+			err = asyncCtx.RegisterLegacyAsyncCall(dest, payload, nil)
+			if tc.expectedErr != nil {
+				require.ErrorIs(t, err, tc.expectedErr)
+				require.Empty(t, asyncCtx.asyncCallGroups)
+				return
+			}
+			require.NoError(t, err)
+			require.Equal(t, tc.expectedGasLeft, metering.GasLeft())
+			group, ok := asyncCtx.GetCallGroup(vmhost.LegacyAsyncCallGroupID)
+			require.True(t, ok)
+			require.Len(t, group.AsyncCalls, tc.expectedCallCount)
+
+			expectedPersist := uint64(0)
+			if tc.flagOn && uint64(tc.dataLen) > maxFreeLegacyAsyncCallDataBytes {
+				expectedPersist = (uint64(tc.dataLen) - maxFreeLegacyAsyncCallDataBytes) * persistCost
+			}
+			expectedForwardedGas := tc.initialGas - asyncStepCost - expectedPersist
+			require.Equal(t, expectedForwardedGas, group.AsyncCalls[0].GasLimit)
+		})
+	}
+}
+
+func TestOutputContext_TransferESDT_CallDataPersistGas(t *testing.T) {
+	t.Parallel()
+
+	const (
+		persistCost       = uint64(1_000)
+		builtInCost       = uint64(200_000)
+		largeRawArgBytes  = 393_188
+		mainnetBlockLimit = uint64(600_000_000)
+	)
+	senderSC := append(bytes.Repeat([]byte{0x00}, 10), bytes.Repeat([]byte{0x11}, 22)...)
+	destEOA := bytes.Repeat([]byte{0x22}, vmhost.AddressLen)
+	destSC := append(bytes.Repeat([]byte{0x00}, 10), bytes.Repeat([]byte{0x33}, 22)...)
+
+	testCases := []struct {
+		name             string
+		flagOn           bool
+		sameShard        bool
+		dest             []byte
+		function         string
+		arguments        [][]byte
+		withCallInput    bool
+		callType         vm.CallType
+		returnAfterError bool
+		initialGas       uint64
+		expectedErr      error
+		expectedUsed     uint64
+	}{
+		{
+			name:         "cross-shard EOA <= 256B has 0 persist gas (flag on)",
+			flagOn:       true,
+			sameShard:    false,
+			dest:         destEOA,
+			function:     "a",
+			arguments:    [][]byte{bytes.Repeat([]byte{0x00}, 100)}, // "a@" + 200 hex chars = 202B
+			initialGas:   10_000_000,
+			expectedUsed: builtInCost,
+		},
+		{
+			name:         "cross-shard EOA > 256B deducts exact persist gas (flag on)",
+			flagOn:       true,
+			sameShard:    false,
+			dest:         destEOA,
+			function:     "a",
+			arguments:    [][]byte{bytes.Repeat([]byte{0x00}, 200)}, // 1 + 1 + 400 = 402B -> 146*1000
+			initialGas:   10_000_000,
+			expectedUsed: builtInCost + (402-maxFreeESDTCallDataBytes)*persistCost,
+		},
+		{
+			name:         "cross-shard SC > 256B deducts exact persist gas (flag on)",
+			flagOn:       true,
+			sameShard:    false,
+			dest:         destSC,
+			function:     "fn",
+			arguments:    [][]byte{bytes.Repeat([]byte{0x00}, 200)}, // 2 + 1 + 400 = 403B -> 147*1000
+			initialGas:   10_000_000,
+			expectedUsed: builtInCost + (403-maxFreeESDTCallDataBytes)*persistCost,
+		},
+		{
+			name:        "cross-shard EOA with 393KB raw arg OOG under 600M cap (flag on)",
+			flagOn:      true,
+			sameShard:   false,
+			dest:        destEOA,
+			function:    "a",
+			arguments:   [][]byte{bytes.Repeat([]byte{0x00}, largeRawArgBytes)}, // 786,378B -> ~786.1M > 600M
+			initialGas:  mainnetBlockLimit,
+			expectedErr: vmhost.ErrNotEnoughGas,
+		},
+		{
+			name:         "cross-shard EOA with 393KB raw arg allowed without flag",
+			flagOn:       false,
+			sameShard:    false,
+			dest:         destEOA,
+			function:     "a",
+			arguments:    [][]byte{bytes.Repeat([]byte{0x00}, largeRawArgBytes)},
+			initialGas:   mainnetBlockLimit,
+			expectedUsed: builtInCost,
+		},
+		{
+			name:          "same-shard SC > 256B has 0 persist gas (flag on)",
+			flagOn:        true,
+			sameShard:     true,
+			dest:          destSC,
+			function:      "fn",
+			arguments:     [][]byte{bytes.Repeat([]byte{0x00}, 2_000)},
+			withCallInput: true,
+			initialGas:    10_000_000,
+			expectedUsed:  builtInCost,
+		},
+		{
+			name:         "same-shard EOA > 256B charges persist gas (flag on)",
+			flagOn:       true,
+			sameShard:    true,
+			dest:         destEOA,
+			function:     "a",
+			arguments:    [][]byte{bytes.Repeat([]byte{0x00}, 200)}, // 402B
+			initialGas:   10_000_000,
+			expectedUsed: builtInCost + (402-maxFreeESDTCallDataBytes)*persistCost,
+		},
+		{
+			name:             "ReturnAfterError skips persist gas",
+			flagOn:           true,
+			sameShard:        false,
+			dest:             destEOA,
+			function:         "a",
+			arguments:        [][]byte{bytes.Repeat([]byte{0x00}, 2_000)},
+			returnAfterError: true,
+			initialGas:       10_000_000,
+			expectedUsed:     builtInCost,
+		},
+		{
+			name:         "AsynchronousCallBack skips persist gas",
+			flagOn:       true,
+			sameShard:    false,
+			dest:         destSC,
+			function:     "callBack",
+			arguments:    [][]byte{bytes.Repeat([]byte{0x00}, 2_000)},
+			callType:     vm.AsynchronousCallBack,
+			initialGas:   10_000_000,
+			expectedUsed: builtInCost,
+		},
+		{
+			name:         "empty function and arguments charges 0 persist gas (no double charge with NFT metadata)",
+			flagOn:       true,
+			sameShard:    false,
+			dest:         destEOA,
+			function:     "",
+			arguments:    nil,
+			initialGas:   10_000_000,
+			expectedUsed: builtInCost,
+		},
+	}
+
+	for _, tc := range testCases {
+		tc := tc
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			metering := &contextmock.MeteringContextMock{
+				GasCost: &config.GasCost{
+					BaseOperationCost: config.BaseOperationCost{PersistPerByte: persistCost},
+				},
+				GasLeftMock: tc.initialGas,
+			}
+			rt := &contextmock.RuntimeContextMock{
+				SCAddress:                    senderSC,
+				VMInput:                      &vmcommon.ContractCallInput{VMInput: vmcommon.VMInput{CallerAddr: bytes.Repeat([]byte{0x99}, vmhost.AddressLen)}},
+				FixRawHooksCopyGasLimitsFunc: func() bool { return tc.flagOn },
+			}
+			world := worldmock.NewMockWorld()
+			host := &contextmock.VMHostStub{
+				RuntimeCalled:  func() vmhost.RuntimeContext { return rt },
+				MeteringCalled: func() vmhost.MeteringContext { return metering },
+				AreInSameShardCalled: func(_, _ []byte) bool {
+					return tc.sameShard
+				},
+				ExecuteESDTTransferCalled: func(_ *vmhost.ESDTTransfersArgs, _ vm.CallType) (*vmcommon.VMOutput, uint64, error) {
+					errUse := metering.UseGasBounded(builtInCost)
+					if errUse != nil {
+						return nil, tc.initialGas, errUse
+					}
+					return &vmcommon.VMOutput{ReturnCode: vmcommon.Ok}, builtInCost, nil
+				},
+			}
+			bc, err := NewBlockchainContext(host, world)
+			require.NoError(t, err)
+			host.BlockchainCalled = func() vmhost.BlockchainContext { return bc }
+
+			out, err := NewOutputContext(host)
+			require.NoError(t, err)
+			host.OutputCalled = func() vmhost.OutputContext { return out }
+
+			callType := tc.callType
+			var callInput *vmcommon.ContractCallInput
+			if tc.withCallInput || callType == vm.AsynchronousCallBack {
+				callInput = &vmcommon.ContractCallInput{
+					VMInput: vmcommon.VMInput{
+						CallType:    callType,
+						GasProvided: builtInCost,
+						Arguments:   tc.arguments,
+					},
+					Function:      tc.function,
+					RecipientAddr: tc.dest,
+				}
+			}
+
+			transfersArgs := &vmhost.ESDTTransfersArgs{
+				Destination:      tc.dest,
+				OriginalCaller:   senderSC,
+				Sender:           senderSC,
+				SenderForExec:    senderSC,
+				Function:         tc.function,
+				Arguments:        tc.arguments,
+				ReturnAfterError: tc.returnAfterError,
+				Transfers: []*vmcommon.ESDTTransfer{
+					{ESDTTokenName: []byte("TOK-abcdef"), ESDTValue: big.NewInt(1)},
+				},
+			}
+
+			_, err = out.TransferESDT(transfersArgs, callInput)
+			if tc.expectedErr != nil {
+				require.ErrorIs(t, err, tc.expectedErr)
+				return
+			}
+			require.NoError(t, err)
+			require.Equal(t, tc.expectedUsed, tc.initialGas-metering.GasLeft())
+		})
+	}
 }
