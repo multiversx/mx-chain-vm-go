@@ -57,8 +57,8 @@ github.com/multiversx/mx-chain-scenario-go v1.8.0 h1:1gKP5z5K3faHHwjUuImkovGgjBF
 github.com/multiversx/mx-chain-scenario-go v1.8.0/go.mod h1:w3pCtJYeey67WPQB0m3YgJDI8lJKR58ckRAtNQMAaSU=
 github.com/multiversx/mx-chain-storage-go v1.2.0 h1:c+T7NJdsnbZza5k7ez/pUEHeAT9BoytLvTphRaO7ZiA=
 github.com/multiversx/mx-chain-storage-go v1.2.0/go.mod h1:jzaisAV6n/TdrQpYiMX/+A35yl9Cd8LAG+4Afqi6J5s=
-github.com/multiversx/mx-chain-vm-common-go-ghsa-37wj-hm6p-8wm2 v1.7.4-0.20261117081321-5d612f4c7102 h1:owPgnTcFvMxHe3/dL5jMBqI1u0yXqw1QV8P1z1d/sXs=
-github.com/multiversx/mx-chain-vm-common-go-ghsa-37wj-hm6p-8wm2 v1.7.4-0.20261117081321-5d612f4c7102/go.mod h1:Lk2ZNxVCThYFbFhjXxy1S8PwqjcEnF7uvTQ0QvA4BbQ=
+github.com/multiversx/mx-chain-vm-common-go-ghsa-37wj-hm6p-8wm2 v1.7.4-0.20261125113612-3e1ad6955559 h1:0swnFLQKBUjchpBNUaXAO/k+dlsKmmK4XIcSK10ON50=
+github.com/multiversx/mx-chain-vm-common-go-ghsa-37wj-hm6p-8wm2 v1.7.4-0.20261125113612-3e1ad6955559/go.mod h1:Lk2ZNxVCThYFbFhjXxy1S8PwqjcEnF7uvTQ0QvA4BbQ=
 github.com/multiversx/mx-components-big-int v1.2.0 h1:PppI54XUxmghhFhsK4mT6pG/Ev9OuZKKlbKUfpsXklg=
 github.com/multiversx/mx-components-big-int v1.2.0/go.mod h1:HhZ2YdqsweLoOXeSufOTmDOdfyckZ1uBDSnr8n4tOe8=
 github.com/pelletier/go-toml v1.9.5 h1:4yBQzkHv+7BHq2PQUZF3Mx0IYxG7LsP222s7Agd3ve8=

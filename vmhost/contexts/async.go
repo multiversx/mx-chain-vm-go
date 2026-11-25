@@ -538,6 +538,8 @@ func (context *asyncContext) RegisterAsyncCall(groupID string, call *vmhost.Asyn
 	return nil
 }
 
+const maxFreeLegacyAsyncCallDataBytes = uint64(256)
+
 // RegisterLegacyAsyncCall builds a legacy AsyncCall from provided arguments,
 // computes the gas to lock depending on legacy configuration (non-dynamic gas
 // locking), then adds the AsyncCall to the predefined legacy
@@ -554,6 +556,15 @@ func (context *asyncContext) RegisterLegacyAsyncCall(address []byte, data []byte
 	_, exists := context.GetCallGroup(legacyGroupID)
 	if exists {
 		return vmhost.ErrOnlyOneLegacyAsyncCallAllowed
+	}
+
+	if isFixRawHooksCopyGasLimitsEnabled(context.host) && uint64(len(data)) > maxFreeLegacyAsyncCallDataBytes {
+		extraBytes := uint64(len(data)) - maxFreeLegacyAsyncCallDataBytes
+		persistGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, extraBytes)
+		err := metering.UseGasBounded(persistGas)
+		if err != nil {
+			return err
+		}
 	}
 
 	gasToLock, err := context.computeGasLockForLegacyAsyncCall()

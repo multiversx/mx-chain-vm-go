@@ -1063,3 +1063,193 @@ func TestHost_VM10_LocalAsyncBackTransfersAndGasLocked(t *testing.T) {
 		}
 	})
 }
+
+func TestHost_CrossShardESDTLegacyAsync_PersistGas(t *testing.T) {
+	t.Parallel()
+
+	const (
+		gasProvided     = uint64(10_000_000)
+		persistPerByte  = uint64(1_000)
+		dataCopyPerByte = uint64(50)
+		payloadBytes    = 10_000
+	)
+
+	setupCrossShardHost := func(host vmhost.VMHost, world *worldmock.MockWorld, flagEnabled bool) {
+		world.SelfShardID = 1
+		if world.AcctMap.GetAccount(test.UserAddress) == nil {
+			world.AcctMap.CreateAccount(test.UserAddress, world)
+		}
+		world.AcctMap.GetAccount(test.UserAddress).ShardID = 0
+
+		err := world.InitBuiltinFunctions(host.GetGasScheduleMap())
+		require.NoError(t, err)
+		host.SetBuiltInFunctionsContainer(world.BuiltinFuncs.Container)
+		setFixRawHooksFlag(host, flagEnabled)
+
+		gasSchedule := host.Metering().GasSchedule()
+		gasSchedule.BaseOperationCost.PersistPerByte = persistPerByte
+		gasSchedule.BaseOperationCost.DataCopyPerByte = dataCopyPerByte
+		gasSchedule.BaseOpsAPICost.AsyncCallStep = 10_000
+		gasSchedule.BaseOpsAPICost.AsyncCallbackGasLock = 10_000
+		gasSchedule.BaseOpsAPICost.CreateContract = 10_000
+		gasSchedule.BaseOpsAPICost.TransferValue = 10_000
+	}
+
+	runSubtest := func(t *testing.T, flagEnabled bool, contracts []test.MockTestSmartContract, methodName string, extraSetup func(vmhost.VMHost, *worldmock.MockWorld)) {
+		t.Helper()
+		_, err := test.BuildMockInstanceCallTest(t).
+			WithContracts(contracts...).
+			WithInput(test.CreateTestContractCallInputBuilder().
+				WithRecipientAddr(test.ParentAddress).
+				WithGasProvided(gasProvided).
+				WithFunction(methodName).
+				Build()).
+			WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
+				setupCrossShardHost(host, world, flagEnabled)
+				if extraSetup != nil {
+					extraSetup(host, world)
+				}
+			}).
+			AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+				if flagEnabled {
+					verify.OutOfGas()
+				} else {
+					verify.Ok()
+				}
+			})
+		require.NoError(t, err)
+	}
+
+	t.Run("Bypass1_CrossShardTransferESDTExecute_LargeArg", func(t *testing.T) {
+		for _, flagEnabled := range []bool{false, true} {
+			flagEnabled := flagEnabled
+			t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
+				contracts := []test.MockTestSmartContract{
+					test.CreateMockContract(test.ParentAddress).
+						WithShardID(1).
+						WithBalance(100_000_000).
+						WithMethods(func(parentInstance *contextmock.InstanceMock, _ interface{}) {
+							parentInstance.AddMockMethod("callTransferESDT", func() *contextmock.InstanceMock {
+								transfers := []*vmcommon.ESDTTransfer{
+									{ESDTTokenName: test.ESDTTestTokenName, ESDTValue: big.NewInt(1)},
+								}
+								_ = vmhooks.TransferESDTNFTExecuteWithTypedArgs(
+									parentInstance.Host,
+									test.UserAddress,
+									transfers,
+									0,
+									[]byte("a"),
+									[][]byte{bytes.Repeat([]byte{0xAA}, payloadBytes)},
+								)
+								return parentInstance
+							})
+						}),
+				}
+				runSubtest(t, flagEnabled, contracts, "callTransferESDT", func(_ vmhost.VMHost, world *worldmock.MockWorld) {
+					parentAccount := world.AcctMap.GetAccount(test.ParentAddress)
+					err := parentAccount.SetTokenBalanceUint64(test.ESDTTestTokenName, 0, 1_000)
+					require.NoError(t, err)
+				})
+			})
+		}
+	})
+
+	t.Run("Bypass2_CrossShardUpgradeFromSourceContract_LargeCode", func(t *testing.T) {
+		sourceAddr := test.MakeTestSCAddressWithDefaultVM("sourceSC")
+		for _, flagEnabled := range []bool{false, true} {
+			flagEnabled := flagEnabled
+			t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
+				contracts := []test.MockTestSmartContract{
+					test.CreateMockContract(test.ParentAddress).
+						WithShardID(1).
+						WithBalance(100_000_000).
+						WithMethods(func(parentInstance *contextmock.InstanceMock, _ interface{}) {
+							parentInstance.AddMockMethod("callUpgradeFromSource", func() *contextmock.InstanceMock {
+								vmhooks.UpgradeFromSourceContractWithTypedArgs(
+									parentInstance.Host,
+									sourceAddr,
+									test.ChildAddress,
+									big.NewInt(0).Bytes(),
+									nil,
+									100_000,
+									[]byte{1, 0},
+								)
+								return parentInstance
+							})
+						}),
+					test.CreateMockContract(sourceAddr).
+						WithShardID(1).
+						WithMethods(),
+					test.CreateMockContract(test.ChildAddress).
+						WithShardID(0).
+						WithMethods(),
+				}
+				runSubtest(t, flagEnabled, contracts, "callUpgradeFromSource", func(_ vmhost.VMHost, world *worldmock.MockWorld) {
+					world.AcctMap.GetAccount(sourceAddr).Code = bytes.Repeat([]byte{0xAA}, payloadBytes)
+				})
+			})
+		}
+	})
+
+	t.Run("Bypass2_CrossShardManagedDeleteContract_LargeArg", func(t *testing.T) {
+		for _, flagEnabled := range []bool{false, true} {
+			flagEnabled := flagEnabled
+			t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
+				contracts := []test.MockTestSmartContract{
+					test.CreateMockContract(test.ParentAddress).
+						WithShardID(1).
+						WithBalance(100_000_000).
+						WithMethods(func(parentInstance *contextmock.InstanceMock, _ interface{}) {
+							parentInstance.AddMockMethod("callManagedDelete", func() *contextmock.InstanceMock {
+								host := parentInstance.Host
+								mt := host.ManagedTypes()
+								destHandle := mt.NewManagedBufferFromBytes(test.ChildAddress)
+								argsHandle := mt.NewManagedBuffer()
+								require.NoError(t, mt.WriteManagedVecOfManagedBuffers(
+									[][]byte{bytes.Repeat([]byte{0xBB}, payloadBytes)},
+									argsHandle,
+								))
+								vmhooks.ManagedDeleteContractWithHost(host, destHandle, 100_000, argsHandle)
+								return parentInstance
+							})
+						}),
+					test.CreateMockContract(test.ChildAddress).
+						WithShardID(0).
+						WithMethods(),
+				}
+				runSubtest(t, flagEnabled, contracts, "callManagedDelete", nil)
+			})
+		}
+	})
+
+	t.Run("Bypass2_CrossShardManagedAsyncCall_LargeArg", func(t *testing.T) {
+		for _, flagEnabled := range []bool{false, true} {
+			flagEnabled := flagEnabled
+			t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
+				contracts := []test.MockTestSmartContract{
+					test.CreateMockContract(test.ParentAddress).
+						WithShardID(1).
+						WithBalance(100_000_000).
+						WithMethods(func(parentInstance *contextmock.InstanceMock, _ interface{}) {
+							parentInstance.AddMockMethod("callManagedAsync", func() *contextmock.InstanceMock {
+								host := parentInstance.Host
+								hooks := vmhooks.NewVMHooksImpl(host)
+								mt := host.ManagedTypes()
+								destHandle := mt.NewManagedBufferFromBytes(test.UserAddress)
+								valHandle := mt.NewBigIntFromInt64(0)
+								funcHandle := mt.NewManagedBufferFromBytes([]byte("a"))
+								argsHandle := mt.NewManagedBuffer()
+								require.NoError(t, mt.WriteManagedVecOfManagedBuffers(
+									[][]byte{bytes.Repeat([]byte{0xCC}, payloadBytes)},
+									argsHandle,
+								))
+								hooks.ManagedAsyncCall(destHandle, valHandle, funcHandle, argsHandle)
+								return parentInstance
+							})
+						}),
+				}
+				runSubtest(t, flagEnabled, contracts, "callManagedAsync", nil)
+			})
+		}
+	})
+}
