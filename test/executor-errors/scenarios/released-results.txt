@@ -3,9 +3,9 @@ deploy deep_blocks sync:     ok
 deploy deep_blocks async:    ok
 deploy deep_blocks fallible: ok
 deploy endpoint_with_params direct:   status  9, message "invalid contract code"
-deploy endpoint_with_params sync:     ok
-deploy endpoint_with_params async:    ok
-deploy endpoint_with_params fallible: ok
+deploy endpoint_with_params sync:     status 10, message "invalid function (nonvoid signature)"
+deploy endpoint_with_params async:    status 10, message "invalid function (nonvoid signature)"
+deploy endpoint_with_params fallible: status  1, message ""
 deploy float_op direct:   status  9, message "invalid contract code"
 deploy float_op sync:     status 10, message "could not create wasmer instance: WebAssembly translation error: Error in middleware metering_middleware: Unsupported operator: F32Const { value: Ieee32(1065353216) }"
 deploy float_op async:    status 10, message "could not create wasmer instance: WebAssembly translation error: Error in middleware metering_middleware: Unsupported operator: F32Const { value: Ieee32(1065353216) }"
@@ -35,8 +35,8 @@ deploy invalid_export_name sync:     ok
 deploy invalid_export_name async:    ok
 deploy invalid_export_name fallible: ok
 deploy malformed direct:   status  9, message "invalid contract code"
-deploy malformed sync:     status 10, message "could not create wasmer instance: Validation error: Unexpected EOF (at offset 10)"
-deploy malformed async:    status 10, message "could not create wasmer instance: Validation error: Unexpected EOF (at offset 10)"
+deploy malformed sync:     status 10, message "invalid contract code: section size exceeds bytecode length"
+deploy malformed async:    status 10, message "invalid contract code: section size exceeds bytecode length"
 deploy malformed fallible: status  1, message ""
 deploy memory_grow_count direct:   status  9, message "invalid contract code"
 deploy memory_grow_count sync:     status 10, message "could not create wasmer instance: WebAssembly translation error: Error in middleware MemoryGrowLimit: memory.grow limit exceeded"
@@ -66,10 +66,10 @@ deploy start_function direct:   ok
 deploy start_function sync:     ok
 deploy start_function async:    ok
 deploy start_function fallible: ok
-deploy table_no_max direct:   ok
-deploy table_no_max sync:     ok
-deploy table_no_max async:    ok
-deploy table_no_max fallible: ok
+deploy table_no_max direct:   status  9, message "invalid contract code"
+deploy table_no_max sync:     status 10, message "invalid contract code: table must specify a maximum size"
+deploy table_no_max async:    status 10, message "invalid contract code: table must specify a maximum size"
+deploy table_no_max fallible: status  1, message ""
 deploy unknown_import_module direct:   status  9, message "invalid contract code"
 deploy unknown_import_module sync:     status 10, message "could not create wasmer instance: Error while importing \"other\".\"getGasLeft\": unknown import. Expected Function(FunctionType { params: [], results: [I64] })"
 deploy unknown_import_module async:    status 10, message "could not create wasmer instance: Error while importing \"other\".\"getGasLeft\": unknown import. Expected Function(FunctionType { params: [], results: [I64] })"

@@ -14,8 +14,8 @@ text, so the corpus is written out as `.wasm` files there):
   `contracts/feature-tests/executor-errors-features/test-wasm`, assembled by `interactor/src/corpus.rs`.
   The executor has the same files, in `vm-executor-wasmer/tests/error_conformance`.
 - `output/executor-errors-features.mxsc.json`: the contract that deploys and calls.
-- `scenarios/released-results.txt`: the results of the released VM, which mainnet runs. It is kept
-  for reference and is not run here.
+- `scenarios/released-results.txt`: the results of the released VM (mx-chain-vm-go `master`,
+  `v1.5.53`), recorded there. It is kept for reference and is not run here.
 
 Recorded here:
 
@@ -54,16 +54,18 @@ cargo run -p executor-errors-interactor -- scenarios $VM/test/executor-errors/sc
 The recorder runs the scenarios of `scenarios/legacy` without their expectations, so they must
 exist first; any results file generates them.
 
-## Where legacy differs from mainnet
+## Where legacy differs from the released VM
 
 With the flag off, this VM differs from the released one (`diff released-results.txt
-legacy-results.txt`). In each of these cases, a contract can tell the difference:
+legacy-results.txt`, 12 lines). In each of these cases, a contract can tell the difference:
 
-| Module | Released (mainnet) | This VM, flag off |
+| Module | Released (`v1.5.53`) | This VM, flag off |
 |---|---|---|
-| `table_no_max` | deploys | refused: `table must declare a maximum size` |
 | `invalid_export_name` | deploys | refused: `invalid function (invalid name): bad\|name` |
-| `endpoint_with_params` | refused when a user deploys it, but deploys when a contract does | refused either way: `invalid function (nonvoid signature)` |
 | `import_memory` | `Error while importing "env"."memory": unknown import. ...` | `only function imports are allowed in smart contracts` |
-| `malformed` | `Validation error: Unexpected EOF (at offset 10)` | `malformed contract code: Unexpected EOF (at offset 10)` |
+| `malformed` | `invalid contract code: section size exceeds bytecode length` | `malformed contract code: Unexpected EOF (at offset 10)` |
+| `table_no_max` | `invalid contract code: table must specify a maximum size` | `table must declare a maximum size` |
 | `unknown_section` | `Validation error: invalid section code: 32 (at offset 10)` | `malformed contract code: unknown section id 32` |
+
+The messages are those of a deploy by a contract (`sync` and `async`); a deploy by a user gets
+`invalid contract code` in every case.
