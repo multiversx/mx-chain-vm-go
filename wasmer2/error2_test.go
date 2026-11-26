@@ -1,6 +1,8 @@
 package wasmer2
 
 import (
+	"errors"
+	"fmt"
 	"runtime"
 	"testing"
 
@@ -27,5 +29,26 @@ func TestGetLastError_ThreadPinning(t *testing.T) {
 
 	for i := 0; i < 10; i++ {
 		<-done
+	}
+}
+
+func TestExecutorError_WrappedShape(t *testing.T) {
+	executorError := &ExecutorError{Code: CodeNoMemory, Message: "no memory declared in smart contract"}
+	err := fmt.Errorf("%w: %w", ErrFailedInstantiation, executorError)
+
+	assert.Equal(t, "could not create wasmer instance: no memory declared in smart contract", err.Error())
+	assert.True(t, errors.Is(err, ErrFailedInstantiation))
+
+	var found *ExecutorError
+	assert.True(t, errors.As(err, &found))
+	assert.Equal(t, CodeNoMemory, found.Code)
+}
+
+func TestIsInstanceCreationCode(t *testing.T) {
+	for _, code := range []uint32{CodeNotBinaryWasm, CodeCompilation, CodeNoMemory, CodeSetupGlobalBase + GlobalAccessMissing, CodeCacheDeserialize} {
+		assert.True(t, IsInstanceCreationCode(code), code)
+	}
+	for _, code := range []uint32{codeOk, CodeCAPIError, CodePanic, CodeVMHooksAlreadySet, CodeFunctionNotFound, CodeResetFailed, CodeCacheSerialize} {
+		assert.False(t, IsInstanceCreationCode(code), code)
 	}
 }

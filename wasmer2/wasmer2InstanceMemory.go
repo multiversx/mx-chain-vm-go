@@ -46,16 +46,11 @@ func (memory *Wasmer2Memory) Grow(numberOfPages uint32) error {
 	var growResult = cWasmerMemoryGrow(memory.cgoInstance, cUint32T(numberOfPages))
 
 	if growResult != cWasmerOk {
-		var lastError, err = GetLastError()
-		var errorMessage = "Failed to grow the memory:\n    %s"
-
-		if err != nil {
-			errorMessage = fmt.Sprintf(errorMessage, "(unknown details)")
-		} else {
-			errorMessage = fmt.Sprintf(errorMessage, lastError)
+		executorError := newExecutorError(growResult)
+		if executorError.Message == "unknown details" {
+			executorError.Message = "(unknown details)"
 		}
-
-		return fmt.Errorf("memory grow error: %s", errorMessage)
+		return fmt.Errorf("memory grow error: Failed to grow the memory:\n    %w", executorError)
 	}
 
 	return nil

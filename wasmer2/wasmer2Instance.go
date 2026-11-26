@@ -204,7 +204,7 @@ func (instance *Wasmer2Instance) CallFunction(functionName string) error {
 
 	if callResult != cWasmerOk {
 		err := fmt.Errorf("failed to call the `%s` exported function", functionName)
-		return newWrappedError(err)
+		return newWrappedError(err, callResult)
 	}
 
 	return nil

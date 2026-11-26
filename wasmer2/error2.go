@@ -42,14 +42,52 @@ func GetLastError() (string, error) {
 	return cGoString(errorMessagePointer), nil
 }
 
-func newWrappedError(target error) error {
-	var lastError string
-	var err error
-	lastError, err = GetLastError()
+// ExecutorError is an error reported by the executor: its code (see errorCodes.go) and its
+// message. Errors returned by this package wrap it, so that the host can read the code with
+// errors.As.
+type ExecutorError struct {
+	Code    uint32
+	Message string
+}
 
+// Error returns the message of the executor.
+func (executorError *ExecutorError) Error() string {
+	return executorError.Message
+}
+
+// newExecutorError reads the message of the last error of the executor, for the given result.
+func newExecutorError(result cWasmerResultT) *ExecutorError {
+	lastError, err := GetLastError()
 	if err != nil {
 		lastError = "unknown details"
 	}
+	return &ExecutorError{
+		Code:    uint32(result),
+		Message: lastError,
+	}
+}
 
+// newWrappedError returns target, followed by the error of the executor for the given result
+// (`target: message`), wrapping both.
+func newWrappedError(target error, result cWasmerResultT) error {
+	return fmt.Errorf("%w: %w", target, newExecutorError(result))
+}
+
+// newWrappedLastError returns target, followed by the last error of the executor, for an error
+// found before any call to the executor. The last error is then left by an earlier call, possibly
+// of another operation (kept as it was, for now: the message is visible to contracts).
+func newWrappedLastError(target error) error {
+	lastError, err := GetLastError()
+	if err != nil {
+		lastError = "unknown details"
+	}
 	return fmt.Errorf("%w: %s", target, lastError)
+}
+
+// newInstantiationError is the error of a failed creation of an instance, or of a failed
+// configuration of the executor. It is the one place that decides, from the code of the error,
+// whether the message gets the ErrFailedInstantiation prefix. For now every error does, as before
+// the codes.
+func newInstantiationError(result cWasmerResultT) error {
+	return newWrappedError(ErrFailedInstantiation, result)
 }

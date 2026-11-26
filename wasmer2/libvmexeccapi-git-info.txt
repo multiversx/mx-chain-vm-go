@@ -1,8 +1,8 @@
 repo: https://github.com/multiversx/mx-vm-executor-rs
-branch: advisory2
-commit: b2a390f3445041eb7df2452213bb1001f88c3568
-commit-message: wasmer 2 - compilation determinism - always return ' contract compilation failed' for all compiplation errors, via InstanceConfig flag
-dirty: no
+branch: error-enum
+commit: 4af2bae394d8df8a2241b48eb5c306643bffc804
+commit-message: deterministic errors - further split into categories
+dirty: yes
 wasmer-fork-commit: 294849966131e5ae981d731b5212d97def2b95cf
 wasmer-fork-patch: /Users/andreim/multiversx/chain/wasmer-fork-private
 wasmer-fork-patch-commit: b73e750b754967773f1ac74af3286d2a83c8f4cb

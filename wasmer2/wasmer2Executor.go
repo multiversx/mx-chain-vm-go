@@ -44,7 +44,7 @@ func CreateExecutor() (*Wasmer2Executor, error) {
 	)
 
 	if result != cWasmerOk {
-		return nil, newWrappedError(ErrFailedInstantiation)
+		return nil, newInstantiationError(result)
 	}
 
 	cWasmerForceInstallSighandlers()
@@ -85,7 +85,7 @@ func (wasmerExecutor *Wasmer2Executor) SetInstanceConfig(instanceConfig executor
 	cInstanceConfig := toCWasmerInstanceConfig(instanceConfig, wasmerExecutor.opcodeCost)
 	result := cWasmerExecutorSetInstanceConfig(wasmerExecutor.cgoExecutor, &cInstanceConfig)
 	if result != cWasmerOk {
-		return newWrappedError(ErrFailedInstantiation)
+		return newInstantiationError(result)
 	}
 
 	return nil
@@ -115,7 +115,7 @@ func (wasmerExecutor *Wasmer2Executor) NewInstanceWithOptions(
 	var cInstance *cWasmerInstanceT
 
 	if len(contractCode) == 0 {
-		return nil, newWrappedError(ErrInvalidBytecode)
+		return nil, newWrappedLastError(ErrInvalidBytecode)
 	}
 
 	cOptions := toCWasmerCompilationOptions(options)
@@ -128,7 +128,7 @@ func (wasmerExecutor *Wasmer2Executor) NewInstanceWithOptions(
 	)
 
 	if compileResult != cWasmerOk {
-		return nil, newWrappedError(ErrFailedInstantiation)
+		return nil, newInstantiationError(compileResult)
 	}
 
 	return newInstance(cInstance)
@@ -146,7 +146,7 @@ func (wasmerExecutor *Wasmer2Executor) NewInstanceFromCompiledCodeWithOptions(
 	var cInstance *cWasmerInstanceT
 
 	if len(compiledCode) == 0 {
-		return nil, newWrappedError(ErrInvalidBytecode)
+		return nil, newWrappedLastError(ErrInvalidBytecode)
 	}
 
 	cOptions := toCWasmerCompilationOptions(options)
@@ -159,7 +159,7 @@ func (wasmerExecutor *Wasmer2Executor) NewInstanceFromCompiledCodeWithOptions(
 	)
 
 	if compileResult != cWasmerOk {
-		return nil, newWrappedError(ErrFailedInstantiation)
+		return nil, newInstantiationError(compileResult)
 	}
 
 	return newInstance(cInstance)
