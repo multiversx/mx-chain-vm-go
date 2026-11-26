@@ -25,7 +25,8 @@
             "",
             "A deploy or a call that fails inside a synchronous call fails the whole transaction, with the",
             "error as its message. Made through an async call, it does not: the callback gets the error code",
-            "and message, and stores them, where a later query (or a scenario `checkState`) can read them."
+            "and message, and stores them, where a later query (or a scenario `checkState`) can read them.",
+            "Made through a fallible sync call, it does not either, but the contract only gets an error code."
         ],
         "name": "ExecutorErrorsFeatures",
         "constructor": {

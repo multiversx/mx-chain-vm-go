@@ -30,10 +30,14 @@ deploy init_traps direct:   status 10, message "execution failed"
 deploy init_traps sync:     status 10, message "execution failed"
 deploy init_traps async:    status 10, message "execution failed"
 deploy init_traps fallible: status  1, message ""
-deploy invalid_export_name direct:   ok
-deploy invalid_export_name sync:     ok
-deploy invalid_export_name async:    ok
-deploy invalid_export_name fallible: ok
+deploy invalid_export_name_dash direct:   status  9, message "invalid contract code"
+deploy invalid_export_name_dash sync:     status 10, message "invalid function (invalid name): bad-name"
+deploy invalid_export_name_dash async:    status 10, message "invalid function (invalid name): bad-name"
+deploy invalid_export_name_dash fallible: status  1, message ""
+deploy invalid_export_name_pipe direct:   ok
+deploy invalid_export_name_pipe sync:     ok
+deploy invalid_export_name_pipe async:    ok
+deploy invalid_export_name_pipe fallible: ok
 deploy malformed direct:   status  9, message "invalid contract code"
 deploy malformed sync:     status 10, message "invalid contract code: section size exceeds bytecode length"
 deploy malformed async:    status 10, message "invalid contract code: section size exceeds bytecode length"

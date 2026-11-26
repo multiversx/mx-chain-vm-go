@@ -61,7 +61,7 @@ legacy-results.txt`, 12 lines). In each of these cases, a contract can tell the 
 
 | Module | Released (`v1.5.53`) | This VM, flag off |
 |---|---|---|
-| `invalid_export_name` | deploys | refused: `invalid function (invalid name): bad\|name` |
+| `invalid_export_name_pipe` | deploys | refused: `invalid function (invalid name): bad\|name` |
 | `import_memory` | `Error while importing "env"."memory": unknown import. ...` | `only function imports are allowed in smart contracts` |
 | `malformed` | `invalid contract code: section size exceeds bytecode length` | `malformed contract code: Unexpected EOF (at offset 10)` |
 | `table_no_max` | `invalid contract code: table must specify a maximum size` | `table must declare a maximum size` |
