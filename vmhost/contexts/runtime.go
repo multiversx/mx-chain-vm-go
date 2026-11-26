@@ -244,6 +244,18 @@ func (context *runtimeContext) makeInstanceFromCompiledCode(gasLimit uint64, new
 func (context *runtimeContext) makeInstanceFromContractByteCode(contract []byte, gasLimit uint64, newCode bool) error {
 	shouldVerifyCode := newCode || (!context.FixRawHooksCopyGasLimits() && context.verifyCode)
 
+	// Before VMHardeningV1Flag, the bytecode check of the released VM runs first: its errors are
+	// part of consensus. (The released VM ran it again in VerifyContractCode, on the same code,
+	// which can only give the same result.)
+	if shouldVerifyCode && !context.isVMHardeningV1() && bytes.HasPrefix(contract, wasmMagicNumber) {
+		err := context.validator.verifyContractBytecode(contract)
+		if err != nil {
+			context.iTracker.UnsetInstance()
+			logRuntime.Trace("instance creation", "from", "bytecode", "verifyContractBytecode", "error", err)
+			return err
+		}
+	}
+
 	options := executor.CompilationOptions{
 		GasLimit:    gasLimit,
 		OpcodeTrace: false,
@@ -731,6 +743,11 @@ func (context *runtimeContext) OutputRollbackOnDestContext() bool {
 
 // FixRawHooksCopyGasLimits returns true when flag is activated
 func (context *runtimeContext) FixRawHooksCopyGasLimits() bool {
+	return context.host.EnableEpochsHandler().IsFlagEnabled(vmhost.VMHardeningV1Flag)
+}
+
+// isVMHardeningV1 tells whether vmhost.VMHardeningV1Flag is on.
+func (context *runtimeContext) isVMHardeningV1() bool {
 	return context.host.EnableEpochsHandler().IsFlagEnabled(vmhost.VMHardeningV1Flag)
 }
 

@@ -62,7 +62,7 @@
         {
             "step": "scCall",
             "txId": "sync",
-            "comment": "deployed by a contract, in the transaction: status 10: could not create wasmer instance: table must declare a maximum size",
+            "comment": "deployed by a contract, in the transaction: status 10: invalid contract code: table must specify a maximum size",
             "tx": {
                 "from": "address:owner",
                 "to": "sc:recorder",
@@ -75,7 +75,7 @@
             "expect": {
                 "out": "*",
                 "status": "10",
-                "message": "str:could not create wasmer instance: table must declare a maximum size",
+                "message": "str:invalid contract code: table must specify a maximum size",
                 "logs": "*",
                 "gas": "*",
                 "refund": "*"
@@ -84,7 +84,7 @@
         {
             "step": "scCall",
             "txId": "async",
-            "comment": "deployed by a contract, through an async call, whose callback stores the error: status 10: could not create wasmer instance: table must declare a maximum size",
+            "comment": "deployed by a contract, through an async call, whose callback stores the error: status 10: invalid contract code: table must specify a maximum size",
             "tx": {
                 "from": "address:owner",
                 "to": "sc:recorder",
@@ -111,7 +111,7 @@
                     "balance": "*",
                     "storage": {
                         "str:lastErrorCode": "10",
-                        "str:lastErrorMessage": "str:could not create wasmer instance: table must declare a maximum size",
+                        "str:lastErrorMessage": "str:invalid contract code: table must specify a maximum size",
                         "str:outcomeCount": "1",
                         "+": ""
                     },

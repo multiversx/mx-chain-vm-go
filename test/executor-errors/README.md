@@ -12,7 +12,6 @@ text, so the corpus is written out as `.wasm` files there):
 - `test-wasm/`: the corpus. It has one module per kind of error, and `runtime.wasm`, a valid
   contract whose endpoints fail at run time. Its source is the WebAssembly text in mx-sdk-rs, in
   `contracts/feature-tests/executor-errors-features/test-wasm`, assembled by `interactor/src/corpus.rs`.
-  The executor has the same files, in `vm-executor-wasmer/tests/error_conformance`.
 - `output/executor-errors-features.mxsc.json`: the contract that deploys and calls.
 - `scenarios/released-results.txt`: the results of the released VM (mx-chain-vm-go `master`,
   `v1.5.53`), recorded there. It is kept for reference and is not run here.
@@ -56,16 +55,26 @@ exist first; any results file generates them.
 
 ## Where legacy differs from the released VM
 
-With the flag off, this VM differs from the released one (`diff released-results.txt
-legacy-results.txt`, 12 lines). In each of these cases, a contract can tell the difference:
+With the flag off, this VM gives the messages of the released one (`diff released-results.txt
+legacy-results.txt`), with one exception:
 
-| Module | Released (`v1.5.53`) | This VM, flag off |
+| Module | Released (`v1.5.53`) | This VM, flag off and on |
 |---|---|---|
 | `invalid_export_name_pipe` | deploys | refused: `invalid function (invalid name): bad\|name` |
-| `import_memory` | `Error while importing "env"."memory": unknown import. ...` | `only function imports are allowed in smart contracts` |
-| `malformed` | `invalid contract code: section size exceeds bytecode length` | `malformed contract code: Unexpected EOF (at offset 10)` |
-| `table_no_max` | `invalid contract code: table must specify a maximum size` | `table must declare a maximum size` |
-| `unknown_section` | `Validation error: invalid section code: 32 (at offset 10)` | `malformed contract code: unknown section id 32` |
 
-The messages are those of a deploy by a contract (`sync` and `async`); a deploy by a user gets
-`invalid contract code` in every case.
+The released VM split the export names it got from the executor at `|`, so this module exported
+`bad` and `name` there. This is a bug fix, released without a flag.
+
+The released messages come from different components, and are kept that way when the flag is off:
+
+- the bytecode check of the released VM runs again before compilation
+  (`vmhost/contexts/legacyBytecodeValidator.go`): `malformed`, `table_no_max`;
+- the executor lets Wasmer's validator run before its own checks (`InstanceConfig.CentralizedErrors`
+  off): `unknown_section`;
+- the executor leaves imports other than functions to instantiation
+  (`InstanceConfig.DisallowNonFunctionImports` off): `import_memory`;
+- the executor checks the export names now, but its error gets no `could not create wasmer
+  instance` prefix (code 306, see `wasmer2/error2.go`), since the released VM made that check
+  itself: `invalid_export_name_dash`.
+
+With the flag on, the executor's checks run first, with its own messages (`hardened-results.txt`).

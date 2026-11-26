@@ -2,6 +2,10 @@ deploy deep_blocks direct:   ok
 deploy deep_blocks sync:     ok
 deploy deep_blocks async:    ok
 deploy deep_blocks fallible: ok
+deploy empty direct:   status  9, message "invalid contract code"
+deploy empty sync:     status 10, message "account not found: 000000000000000005006465706c6f7965642d73796e635f5f5f5f5f5f5f5f5f"
+deploy empty async:    status 10, message "account not found: 000000000000000005006465706c6f7965642d73796e635f5f5f5f5f5f5f5f5f"
+deploy empty fallible: status  1, message ""
 deploy endpoint_with_params direct:   status  9, message "invalid contract code"
 deploy endpoint_with_params sync:     status 10, message "invalid function (nonvoid signature)"
 deploy endpoint_with_params async:    status 10, message "invalid function (nonvoid signature)"

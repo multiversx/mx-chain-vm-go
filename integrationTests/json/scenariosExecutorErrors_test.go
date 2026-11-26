@@ -37,8 +37,7 @@ import (
 // reference: it is not run here. Where it differs from legacy-results.txt, the legacy behaviour of
 // this VM differs from mainnet (see executor-errors/README.md).
 //
-// The same corpus and generator are in mx-sdk-rs (contracts/feature-tests/executor-errors-features),
-// and the executor has the same corpus, checked at its own level.
+// The same corpus and generator are in mx-sdk-rs (contracts/feature-tests/executor-errors-features).
 
 const executorErrorsFolder = "executor-errors/scenarios"
 

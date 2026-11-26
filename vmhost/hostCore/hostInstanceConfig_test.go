@@ -123,7 +123,7 @@ func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 		require.True(t, exec.config.DisallowFloatDeclarations)
 		require.True(t, exec.config.DisallowTextFormat)
 		require.True(t, exec.config.MeterLocalsPerFunction)
-		require.True(t, exec.config.UniformCompileError)
+		require.True(t, exec.config.CentralizedErrors)
 		require.Equal(t, executor.StackModelV1_0, exec.config.StackModelVersion)
 		require.NotNil(t, exec.config.OpcodeCost)
 		require.True(t, host.vmHardeningV1)
@@ -199,7 +199,7 @@ func TestVMHost_EpochConfirmedUsesTheConfirmedEpoch(t *testing.T) {
 	require.True(t, exec.config.DisallowFloatDeclarations)
 	require.True(t, exec.config.DisallowTextFormat)
 	require.True(t, exec.config.MeterLocalsPerFunction)
-	require.True(t, exec.config.UniformCompileError)
+	require.True(t, exec.config.CentralizedErrors)
 	require.Equal(t, executor.StackModelV1_0, exec.config.StackModelVersion)
 }
 
@@ -272,6 +272,7 @@ func TestMakeInstanceConfig_VMHardeningV1(t *testing.T) {
 		require.Equal(t, hardening, instanceConfig.DisallowFloatDeclarations)
 		require.Equal(t, hardening, instanceConfig.DisallowTextFormat)
 		require.Equal(t, hardening, instanceConfig.MeterLocalsPerFunction)
-		require.Equal(t, hardening, instanceConfig.UniformCompileError)
+		require.Equal(t, hardening, instanceConfig.CentralizedErrors)
+		require.Equal(t, hardening, instanceConfig.DisallowNonFunctionImports)
 	}
 }

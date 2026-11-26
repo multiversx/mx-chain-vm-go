@@ -6,7 +6,10 @@ import (
 	"runtime"
 	"testing"
 
+	"github.com/multiversx/mx-chain-vm-go/config"
+	"github.com/multiversx/mx-chain-vm-go/executor"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestGetLastError_ThreadPinning(t *testing.T) {
@@ -51,4 +54,72 @@ func TestIsInstanceCreationCode(t *testing.T) {
 	for _, code := range []uint32{codeOk, CodeCAPIError, CodePanic, CodeVMHooksAlreadySet, CodeFunctionNotFound, CodeResetFailed, CodeCacheSerialize} {
 		assert.False(t, IsInstanceCreationCode(code), code)
 	}
+}
+
+// newInstanceError creates an instance of the module, which must fail, and returns the error.
+func newInstanceError(t *testing.T, wat string) error {
+	code, err := WatToWasm([]byte(wat))
+	require.Nil(t, err)
+
+	gasCostConfig, err := config.CreateGasConfig(config.MakeGasMapForTests())
+	require.Nil(t, err)
+
+	exec, err := ExecutorFactory().CreateExecutor(executor.ExecutorFactoryArgs{
+		InstanceConfig: executor.InstanceConfig{
+			OpcodeVersion: executor.OpcodeVersionV1_1,
+			OpcodeCost:    executor.NewOpcodeCost(gasCostConfig.WASMOpcodeCost),
+		},
+	})
+	require.Nil(t, err)
+
+	instance, err := exec.NewInstanceWithOptions(code, executor.CompilationOptions{GasLimit: 1_000_000})
+	require.Nil(t, instance)
+	require.NotNil(t, err)
+	return err
+}
+
+// The code of the error crosses the C API, and decides the prefix of the message.
+func TestNewInstance_ErrorCodeAndPrefix(t *testing.T) {
+	t.Run("no memory: prefixed", func(t *testing.T) {
+		err := newInstanceError(t, `(module (func $f) (export "init" (func $f)))`)
+		assert.Equal(t, "could not create wasmer instance: no memory declared in smart contract", err.Error())
+		assert.True(t, errors.Is(err, ErrFailedInstantiation))
+
+		var executorError *ExecutorError
+		require.True(t, errors.As(err, &executorError))
+		assert.Equal(t, CodeNoMemory, executorError.Code)
+	})
+
+	t.Run("invalid export name: not prefixed, as in the released VM", func(t *testing.T) {
+		err := newInstanceError(t, `(module (memory $m 1) (func $f) (export "memory" (memory $m)) (export "bad-name" (func $f)))`)
+		assert.Equal(t, "invalid function (invalid name): bad-name", err.Error())
+		assert.False(t, errors.Is(err, ErrFailedInstantiation))
+
+		var executorError *ExecutorError
+		require.True(t, errors.As(err, &executorError))
+		assert.Equal(t, CodeInvalidExportName, executorError.Code)
+	})
+}
+
+// Empty code is refused before the executor is called: the error does not depend on what an
+// earlier call left as the last error of the executor.
+func TestNewInstance_EmptyBytecode(t *testing.T) {
+	gasCostConfig, err := config.CreateGasConfig(config.MakeGasMapForTests())
+	require.Nil(t, err)
+	exec, err := ExecutorFactory().CreateExecutor(executor.ExecutorFactoryArgs{
+		InstanceConfig: executor.InstanceConfig{
+			OpcodeVersion: executor.OpcodeVersionV1_1,
+			OpcodeCost:    executor.NewOpcodeCost(gasCostConfig.WASMOpcodeCost),
+		},
+	})
+	require.Nil(t, err)
+
+	// leaves a last error
+	_ = newInstanceError(t, `(module (func $f) (export "init" (func $f)))`)
+
+	options := executor.CompilationOptions{GasLimit: 1_000_000}
+	_, err = exec.NewInstanceWithOptions(nil, options)
+	assert.Equal(t, ErrInvalidBytecode, err)
+	_, err = exec.NewInstanceFromCompiledCodeWithOptions(nil, options)
+	assert.Equal(t, ErrInvalidBytecode, err)
 }

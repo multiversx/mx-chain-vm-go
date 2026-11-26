@@ -2,6 +2,10 @@ deploy deep_blocks direct:   ok
 deploy deep_blocks sync:     ok
 deploy deep_blocks async:    ok
 deploy deep_blocks fallible: ok
+deploy empty direct:   status  9, message "invalid contract code"
+deploy empty sync:     status 10, message "account not found: 000000000000000005006465706c6f7965642d73796e635f5f5f5f5f5f5f5f5f"
+deploy empty async:    status 10, message "account not found: 000000000000000005006465706c6f7965642d73796e635f5f5f5f5f5f5f5f5f"
+deploy empty fallible: status  1, message ""
 deploy endpoint_with_params direct:   status  9, message "invalid contract code"
 deploy endpoint_with_params sync:     status 10, message "invalid function (nonvoid signature)"
 deploy endpoint_with_params async:    status 10, message "invalid function (nonvoid signature)"
@@ -15,8 +19,8 @@ deploy float_param sync:     ok
 deploy float_param async:    ok
 deploy float_param fallible: ok
 deploy import_memory direct:   status  9, message "invalid contract code"
-deploy import_memory sync:     status 10, message "could not create wasmer instance: only function imports are allowed in smart contracts"
-deploy import_memory async:    status 10, message "could not create wasmer instance: only function imports are allowed in smart contracts"
+deploy import_memory sync:     status 10, message "could not create wasmer instance: Error while importing \"env\".\"memory\": unknown import. Expected Memory(MemoryType { minimum: 1 pages, maximum: None, shared: false })"
+deploy import_memory async:    status 10, message "could not create wasmer instance: Error while importing \"env\".\"memory\": unknown import. Expected Memory(MemoryType { minimum: 1 pages, maximum: None, shared: false })"
 deploy import_memory fallible: status  1, message ""
 deploy import_wrong_signature direct:   status  9, message "invalid contract code"
 deploy import_wrong_signature sync:     status 10, message "could not create wasmer instance: Error while importing \"env\".\"getGasLeft\": incompatible import type. Expected Function(FunctionType { params: [I32], results: [] }) but received Function(FunctionType { params: [], results: [I64] })"
@@ -31,16 +35,16 @@ deploy init_traps sync:     status 10, message "execution failed"
 deploy init_traps async:    status 10, message "execution failed"
 deploy init_traps fallible: status  1, message ""
 deploy invalid_export_name_dash direct:   status  9, message "invalid contract code"
-deploy invalid_export_name_dash sync:     status 10, message "could not create wasmer instance: invalid function (invalid name): bad-name"
-deploy invalid_export_name_dash async:    status 10, message "could not create wasmer instance: invalid function (invalid name): bad-name"
+deploy invalid_export_name_dash sync:     status 10, message "invalid function (invalid name): bad-name"
+deploy invalid_export_name_dash async:    status 10, message "invalid function (invalid name): bad-name"
 deploy invalid_export_name_dash fallible: status  1, message ""
 deploy invalid_export_name_pipe direct:   status  9, message "invalid contract code"
-deploy invalid_export_name_pipe sync:     status 10, message "could not create wasmer instance: invalid function (invalid name): bad|name"
-deploy invalid_export_name_pipe async:    status 10, message "could not create wasmer instance: invalid function (invalid name): bad|name"
+deploy invalid_export_name_pipe sync:     status 10, message "invalid function (invalid name): bad|name"
+deploy invalid_export_name_pipe async:    status 10, message "invalid function (invalid name): bad|name"
 deploy invalid_export_name_pipe fallible: status  1, message ""
 deploy malformed direct:   status  9, message "invalid contract code"
-deploy malformed sync:     status 10, message "could not create wasmer instance: malformed contract code: Unexpected EOF (at offset 10)"
-deploy malformed async:    status 10, message "could not create wasmer instance: malformed contract code: Unexpected EOF (at offset 10)"
+deploy malformed sync:     status 10, message "invalid contract code: section size exceeds bytecode length"
+deploy malformed async:    status 10, message "invalid contract code: section size exceeds bytecode length"
 deploy malformed fallible: status  1, message ""
 deploy memory_grow_count direct:   status  9, message "invalid contract code"
 deploy memory_grow_count sync:     status 10, message "could not create wasmer instance: WebAssembly translation error: Error in middleware MemoryGrowLimit: memory.grow limit exceeded"
@@ -71,8 +75,8 @@ deploy start_function sync:     ok
 deploy start_function async:    ok
 deploy start_function fallible: ok
 deploy table_no_max direct:   status  9, message "invalid contract code"
-deploy table_no_max sync:     status 10, message "could not create wasmer instance: table must declare a maximum size"
-deploy table_no_max async:    status 10, message "could not create wasmer instance: table must declare a maximum size"
+deploy table_no_max sync:     status 10, message "invalid contract code: table must specify a maximum size"
+deploy table_no_max async:    status 10, message "invalid contract code: table must specify a maximum size"
 deploy table_no_max fallible: status  1, message ""
 deploy unknown_import_module direct:   status  9, message "invalid contract code"
 deploy unknown_import_module sync:     status 10, message "could not create wasmer instance: Error while importing \"other\".\"getGasLeft\": unknown import. Expected Function(FunctionType { params: [], results: [I64] })"
@@ -83,8 +87,8 @@ deploy unknown_import sync:     status 10, message "could not create wasmer inst
 deploy unknown_import async:    status 10, message "could not create wasmer instance: Error while importing \"env\".\"noSuchHostFunction\": unknown import. Expected Function(FunctionType { params: [], results: [] })"
 deploy unknown_import fallible: status  1, message ""
 deploy unknown_section direct:   status  9, message "invalid contract code"
-deploy unknown_section sync:     status 10, message "could not create wasmer instance: malformed contract code: unknown section id 32"
-deploy unknown_section async:    status 10, message "could not create wasmer instance: malformed contract code: unknown section id 32"
+deploy unknown_section sync:     status 10, message "could not create wasmer instance: Validation error: invalid section code: 32 (at offset 10)"
+deploy unknown_section async:    status 10, message "could not create wasmer instance: Validation error: invalid section code: 32 (at offset 10)"
 deploy unknown_section fallible: status  1, message ""
 deploy valid direct:   ok
 deploy valid sync:     ok

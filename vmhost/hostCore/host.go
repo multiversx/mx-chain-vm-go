@@ -403,7 +403,8 @@ func makeInstanceConfig(
 		instanceConfig.DisallowTextFormat = true
 		instanceConfig.MeterLocalsPerFunction = true
 		instanceConfig.StackModelVersion = executor.StackModelV1_0
-		instanceConfig.UniformCompileError = true
+		instanceConfig.CentralizedErrors = true
+		instanceConfig.DisallowNonFunctionImports = true
 	}
 
 	return instanceConfig, nil

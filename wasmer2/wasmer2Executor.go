@@ -115,7 +115,9 @@ func (wasmerExecutor *Wasmer2Executor) NewInstanceWithOptions(
 	var cInstance *cWasmerInstanceT
 
 	if len(contractCode) == 0 {
-		return nil, newWrappedLastError(ErrInvalidBytecode)
+		// found before any call to the executor: there is no error of the executor to add (the
+		// released VM added the last one, left by an earlier call, possibly on another contract)
+		return nil, ErrInvalidBytecode
 	}
 
 	cOptions := toCWasmerCompilationOptions(options)
@@ -146,7 +148,9 @@ func (wasmerExecutor *Wasmer2Executor) NewInstanceFromCompiledCodeWithOptions(
 	var cInstance *cWasmerInstanceT
 
 	if len(compiledCode) == 0 {
-		return nil, newWrappedLastError(ErrInvalidBytecode)
+		// found before any call to the executor: there is no error of the executor to add (the
+		// released VM added the last one, left by an earlier call, possibly on another contract)
+		return nil, ErrInvalidBytecode
 	}
 
 	cOptions := toCWasmerCompilationOptions(options)

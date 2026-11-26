@@ -73,21 +73,18 @@ func newWrappedError(target error, result cWasmerResultT) error {
 	return fmt.Errorf("%w: %w", target, newExecutorError(result))
 }
 
-// newWrappedLastError returns target, followed by the last error of the executor, for an error
-// found before any call to the executor. The last error is then left by an earlier call, possibly
-// of another operation (kept as it was, for now: the message is visible to contracts).
-func newWrappedLastError(target error) error {
-	lastError, err := GetLastError()
-	if err != nil {
-		lastError = "unknown details"
-	}
-	return fmt.Errorf("%w: %s", target, lastError)
-}
-
 // newInstantiationError is the error of a failed creation of an instance, or of a failed
 // configuration of the executor. It is the one place that decides, from the code of the error,
-// whether the message gets the ErrFailedInstantiation prefix. For now every error does, as before
-// the codes.
+// whether the message gets the ErrFailedInstantiation prefix: the messages are visible to
+// contracts, and must stay those of the released VM.
+//
+// Every error gets the prefix, except CodeInvalidExportName: the released VM checked the export
+// names itself, after the instance was created, and its error had no prefix
+// ("invalid function (invalid name): <name>"). The executor checks them now, with the same message.
 func newInstantiationError(result cWasmerResultT) error {
-	return newWrappedError(ErrFailedInstantiation, result)
+	executorError := newExecutorError(result)
+	if executorError.Code == CodeInvalidExportName {
+		return executorError
+	}
+	return fmt.Errorf("%w: %w", ErrFailedInstantiation, executorError)
 }

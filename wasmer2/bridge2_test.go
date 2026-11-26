@@ -104,25 +104,27 @@ func TestToCWasmerInstanceConfig_CoversAllFields(t *testing.T) {
 	opcodeCost := executor.NewOpcodeCost(&wasmOps)
 
 	instanceConfig := executor.InstanceConfig{
-		OpcodeVersion:             executor.OpcodeVersionV1_1,
-		OpcodeCost:                opcodeCost,
-		MeterLocalsPerFunction:    true,
-		UnmeteredLocals:           1,
-		LocalAllocateCost:         4,
-		MaxMemoryGrow:             2,
-		MaxMemoryGrowDelta:        3,
-		DisallowStartFunction:     true,
-		DisallowRefParams:         true,
-		DisallowV128Declarations:  true,
-		DisallowFloatDeclarations: true,
-		DisallowTextFormat:        true,
-		StackModelVersion:         executor.StackModelV1_0,
-		UniformCompileError:       true,
+		OpcodeVersion:              executor.OpcodeVersionV1_1,
+		OpcodeCost:                 opcodeCost,
+		MeterLocalsPerFunction:     true,
+		UnmeteredLocals:            1,
+		LocalAllocateCost:          4,
+		MaxMemoryGrow:              2,
+		MaxMemoryGrowDelta:         3,
+		DisallowStartFunction:      true,
+		DisallowRefParams:          true,
+		DisallowV128Declarations:   true,
+		DisallowFloatDeclarations:  true,
+		DisallowTextFormat:         true,
+		StackModelVersion:          executor.StackModelV1_0,
+		CentralizedErrors:          true,
+		DisallowNonFunctionImports: true,
 	}
 	cConfig := toCWasmerInstanceConfig(instanceConfig, opcodeCost)
 	require.Equal(t, uint32(instanceConfig.OpcodeVersion), uint32(cConfig.opcode_version))
 	require.Equal(t, uint32(instanceConfig.StackModelVersion), uint32(cConfig.stack_model_version))
-	require.True(t, bool(cConfig.uniform_compile_error))
+	require.True(t, bool(cConfig.centralized_errors))
+	require.True(t, bool(cConfig.disallow_non_function_imports))
 	require.True(t, bool(cConfig.disallow_start_function))
 	require.True(t, bool(cConfig.disallow_ref_params))
 	require.True(t, bool(cConfig.disallow_v128_declarations))
@@ -164,7 +166,8 @@ func TestInstanceConfig_FFILayout(t *testing.T) {
 	require.Equal(t, opcodeCost+28, unsafe.Offsetof(c.disallow_text_format))
 	// 3 bytes of padding
 	require.Equal(t, opcodeCost+32, unsafe.Offsetof(c.stack_model_version))
-	require.Equal(t, opcodeCost+36, unsafe.Offsetof(c.uniform_compile_error))
-	// 3 bytes of padding
+	require.Equal(t, opcodeCost+36, unsafe.Offsetof(c.centralized_errors))
+	require.Equal(t, opcodeCost+37, unsafe.Offsetof(c.disallow_non_function_imports))
+	// 2 bytes of padding
 	require.Equal(t, opcodeCost+40, unsafe.Sizeof(c))
 }

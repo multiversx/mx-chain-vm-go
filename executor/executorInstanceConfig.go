@@ -67,10 +67,18 @@ type InstanceConfig struct {
 	// The budget also bounds the depth, since every frame weighs at least the base weight.
 	StackModelVersion StackModelVersion
 
-	// UniformCompileError makes the executor refuse a module that fails to compile with one fixed
-	// error ("contract compilation failed"), whatever the compiler's reason, a compiler panic
-	// included. The compiler works on the functions in parallel, and when several fail, which error
-	// it reports depends on the threads; the text reaches return messages. Without it (legacy), the
-	// compiler's own error is returned.
-	UniformCompileError bool
+	// CentralizedErrors makes the errors of the creation of an instance the executor's own, and
+	// deterministic: its own checks on the raw bytes (the prepass) run before anything else reads
+	// them, and a module that fails to compile is refused with one fixed error ("contract
+	// compilation failed"), whatever the compiler's reason, a compiler panic included (the
+	// compiler works on the functions in parallel, and when several fail, which error it reports
+	// depends on the threads). Without it (legacy), the errors are those of the released VM: the
+	// validator of the compiler runs first ("Validation error: ..."), and the compiler's own error
+	// is returned.
+	CentralizedErrors bool
+
+	// DisallowNonFunctionImports makes the prepass refuse a module that imports a table, a memory
+	// or a global. Without it (legacy), instantiation refuses it, with Wasmer's error ("Error while
+	// importing ...: unknown import ..."), as in the released VM.
+	DisallowNonFunctionImports bool
 }

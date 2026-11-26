@@ -166,7 +166,7 @@ func TestRuntimeContext_NewWasmerInstance(t *testing.T) {
 	var dummy []byte
 	err := runtimeCtx.StartWasmerInstance(dummy, gasLimit, false)
 	require.NotNil(t, err)
-	require.EqualError(t, err, "invalid bytecode: ")
+	require.EqualError(t, err, "invalid bytecode")
 	require.Zero(t, runtimeCtx.GetSCCodeSize())
 
 	gasLimit = uint64(100000000)

@@ -62,7 +62,7 @@
         {
             "step": "scCall",
             "txId": "sync",
-            "comment": "deployed by a contract, in the transaction: status 10: could not create wasmer instance: only function imports are allowed in smart contracts",
+            "comment": "deployed by a contract, in the transaction: status 10: could not create wasmer instance: Error while importing \"env\".\"memory\": unknown import. Expected Memory(MemoryType { minimum: 1 pages, maximum: None, shared: false })",
             "tx": {
                 "from": "address:owner",
                 "to": "sc:recorder",
@@ -75,7 +75,7 @@
             "expect": {
                 "out": "*",
                 "status": "10",
-                "message": "str:could not create wasmer instance: only function imports are allowed in smart contracts",
+                "message": "0x636f756c64206e6f7420637265617465207761736d657220696e7374616e63653a204572726f72207768696c6520696d706f7274696e672022656e76222e226d656d6f7279223a20756e6b6e6f776e20696d706f72742e204578706563746564204d656d6f7279284d656d6f727954797065207b206d696e696d756d3a20312070616765732c206d6178696d756d3a204e6f6e652c207368617265643a2066616c7365207d29",
                 "logs": "*",
                 "gas": "*",
                 "refund": "*"
@@ -84,7 +84,7 @@
         {
             "step": "scCall",
             "txId": "async",
-            "comment": "deployed by a contract, through an async call, whose callback stores the error: status 10: could not create wasmer instance: only function imports are allowed in smart contracts",
+            "comment": "deployed by a contract, through an async call, whose callback stores the error: status 10: could not create wasmer instance: Error while importing \"env\".\"memory\": unknown import. Expected Memory(MemoryType { minimum: 1 pages, maximum: None, shared: false })",
             "tx": {
                 "from": "address:owner",
                 "to": "sc:recorder",
@@ -111,7 +111,7 @@
                     "balance": "*",
                     "storage": {
                         "str:lastErrorCode": "10",
-                        "str:lastErrorMessage": "str:could not create wasmer instance: only function imports are allowed in smart contracts",
+                        "str:lastErrorMessage": "0x636f756c64206e6f7420637265617465207761736d657220696e7374616e63653a204572726f72207768696c6520696d706f7274696e672022656e76222e226d656d6f7279223a20756e6b6e6f776e20696d706f72742e204578706563746564204d656d6f7279284d656d6f727954797065207b206d696e696d756d3a20312070616765732c206d6178696d756d3a204e6f6e652c207368617265643a2066616c7365207d29",
                         "str:outcomeCount": "1",
                         "+": ""
                     },
