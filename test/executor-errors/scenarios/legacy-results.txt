@@ -1,0 +1,116 @@
+deploy deep_blocks direct:   ok
+deploy deep_blocks sync:     ok
+deploy deep_blocks async:    ok
+deploy deep_blocks fallible: ok
+deploy endpoint_with_params direct:   status  9, message "invalid contract code"
+deploy endpoint_with_params sync:     status 10, message "invalid function (nonvoid signature)"
+deploy endpoint_with_params async:    status 10, message "invalid function (nonvoid signature)"
+deploy endpoint_with_params fallible: status  1, message ""
+deploy float_op direct:   status  9, message "invalid contract code"
+deploy float_op sync:     status 10, message "could not create wasmer instance: WebAssembly translation error: Error in middleware metering_middleware: Unsupported operator: F32Const { value: Ieee32(1065353216) }"
+deploy float_op async:    status 10, message "could not create wasmer instance: WebAssembly translation error: Error in middleware metering_middleware: Unsupported operator: F32Const { value: Ieee32(1065353216) }"
+deploy float_op fallible: status  1, message ""
+deploy float_param direct:   ok
+deploy float_param sync:     ok
+deploy float_param async:    ok
+deploy float_param fallible: ok
+deploy import_memory direct:   status  9, message "invalid contract code"
+deploy import_memory sync:     status 10, message "could not create wasmer instance: only function imports are allowed in smart contracts"
+deploy import_memory async:    status 10, message "could not create wasmer instance: only function imports are allowed in smart contracts"
+deploy import_memory fallible: status  1, message ""
+deploy import_wrong_signature direct:   status  9, message "invalid contract code"
+deploy import_wrong_signature sync:     status 10, message "could not create wasmer instance: Error while importing \"env\".\"getGasLeft\": incompatible import type. Expected Function(FunctionType { params: [I32], results: [] }) but received Function(FunctionType { params: [], results: [I64] })"
+deploy import_wrong_signature async:    status 10, message "could not create wasmer instance: Error while importing \"env\".\"getGasLeft\": incompatible import type. Expected Function(FunctionType { params: [I32], results: [] }) but received Function(FunctionType { params: [], results: [I64] })"
+deploy import_wrong_signature fallible: status  1, message ""
+deploy init_traps_named direct:   status 10, message "execution failed"
+deploy init_traps_named sync:     status 10, message "execution failed"
+deploy init_traps_named async:    status 10, message "execution failed"
+deploy init_traps_named fallible: status  1, message ""
+deploy init_traps direct:   status 10, message "execution failed"
+deploy init_traps sync:     status 10, message "execution failed"
+deploy init_traps async:    status 10, message "execution failed"
+deploy init_traps fallible: status  1, message ""
+deploy invalid_export_name direct:   status  9, message "invalid contract code"
+deploy invalid_export_name sync:     status 10, message "could not create wasmer instance: invalid function (invalid name): bad|name"
+deploy invalid_export_name async:    status 10, message "could not create wasmer instance: invalid function (invalid name): bad|name"
+deploy invalid_export_name fallible: status  1, message ""
+deploy malformed direct:   status  9, message "invalid contract code"
+deploy malformed sync:     status 10, message "could not create wasmer instance: malformed contract code: Unexpected EOF (at offset 10)"
+deploy malformed async:    status 10, message "could not create wasmer instance: malformed contract code: Unexpected EOF (at offset 10)"
+deploy malformed fallible: status  1, message ""
+deploy memory_grow_count direct:   status  9, message "invalid contract code"
+deploy memory_grow_count sync:     status 10, message "could not create wasmer instance: WebAssembly translation error: Error in middleware MemoryGrowLimit: memory.grow limit exceeded"
+deploy memory_grow_count async:    status 10, message "could not create wasmer instance: WebAssembly translation error: Error in middleware MemoryGrowLimit: memory.grow limit exceeded"
+deploy memory_grow_count fallible: status  1, message ""
+deploy memory_grow_limit direct:   ok
+deploy memory_grow_limit sync:     ok
+deploy memory_grow_limit async:    ok
+deploy memory_grow_limit fallible: ok
+deploy memory_too_large direct:   status  9, message "invalid contract code"
+deploy memory_too_large sync:     status 10, message "could not create wasmer instance: memory size exceeds maximum allowed"
+deploy memory_too_large async:    status 10, message "could not create wasmer instance: memory size exceeds maximum allowed"
+deploy memory_too_large fallible: status  1, message ""
+deploy no_memory direct:   status  9, message "invalid contract code"
+deploy no_memory sync:     status 10, message "could not create wasmer instance: no memory declared in smart contract"
+deploy no_memory async:    status 10, message "could not create wasmer instance: no memory declared in smart contract"
+deploy no_memory fallible: status  1, message ""
+deploy not_binary direct:   ok
+deploy not_binary sync:     ok
+deploy not_binary async:    ok
+deploy not_binary fallible: ok
+deploy ref_param direct:   ok
+deploy ref_param sync:     ok
+deploy ref_param async:    ok
+deploy ref_param fallible: ok
+deploy start_function direct:   ok
+deploy start_function sync:     ok
+deploy start_function async:    ok
+deploy start_function fallible: ok
+deploy table_no_max direct:   status  9, message "invalid contract code"
+deploy table_no_max sync:     status 10, message "could not create wasmer instance: table must declare a maximum size"
+deploy table_no_max async:    status 10, message "could not create wasmer instance: table must declare a maximum size"
+deploy table_no_max fallible: status  1, message ""
+deploy unknown_import_module direct:   status  9, message "invalid contract code"
+deploy unknown_import_module sync:     status 10, message "could not create wasmer instance: Error while importing \"other\".\"getGasLeft\": unknown import. Expected Function(FunctionType { params: [], results: [I64] })"
+deploy unknown_import_module async:    status 10, message "could not create wasmer instance: Error while importing \"other\".\"getGasLeft\": unknown import. Expected Function(FunctionType { params: [], results: [I64] })"
+deploy unknown_import_module fallible: status  1, message ""
+deploy unknown_import direct:   status  9, message "invalid contract code"
+deploy unknown_import sync:     status 10, message "could not create wasmer instance: Error while importing \"env\".\"noSuchHostFunction\": unknown import. Expected Function(FunctionType { params: [], results: [] })"
+deploy unknown_import async:    status 10, message "could not create wasmer instance: Error while importing \"env\".\"noSuchHostFunction\": unknown import. Expected Function(FunctionType { params: [], results: [] })"
+deploy unknown_import fallible: status  1, message ""
+deploy unknown_section direct:   status  9, message "invalid contract code"
+deploy unknown_section sync:     status 10, message "could not create wasmer instance: malformed contract code: unknown section id 32"
+deploy unknown_section async:    status 10, message "could not create wasmer instance: malformed contract code: unknown section id 32"
+deploy unknown_section fallible: status  1, message ""
+deploy valid direct:   ok
+deploy valid sync:     ok
+deploy valid async:    ok
+deploy valid fallible: ok
+deploy validation_error direct:   status  9, message "invalid contract code"
+deploy validation_error sync:     status 10, message "could not create wasmer instance: Validation error: type mismatch: expected i32 but nothing on stack (at offset 52)"
+deploy validation_error async:    status 10, message "could not create wasmer instance: Validation error: type mismatch: expected i32 but nothing on stack (at offset 52)"
+deploy validation_error fallible: status  1, message ""
+call deep_recursion direct:   status 10, message "execution failed"
+call deep_recursion async:    status 10, message "execution failed"
+call deep_recursion fallible: status  1, message ""
+call infinite_loop direct:   status  5, message "not enough gas"
+call infinite_loop async:    status  5, message "not enough gas"
+call infinite_loop fallible: status  1, message ""
+call no_such_endpoint direct:   status  1, message "invalid function (not found)"
+call no_such_endpoint async:    status  1, message "invalid function (not found)"
+call no_such_endpoint fallible: status  1, message ""
+call ok direct:   ok
+call ok async:    ok
+call ok fallible: ok
+call signal_error direct:   status  4, message "custom error"
+call signal_error async:    status  4, message "custom error"
+call signal_error fallible: status  1, message ""
+call trap_div_zero direct:   status 10, message "execution failed"
+call trap_div_zero async:    status 10, message "execution failed"
+call trap_div_zero fallible: status  1, message ""
+call trap_out_of_bounds direct:   status 10, message "execution failed"
+call trap_out_of_bounds async:    status 10, message "execution failed"
+call trap_out_of_bounds fallible: status  1, message ""
+call trap_unreachable direct:   status 10, message "execution failed"
+call trap_unreachable async:    status 10, message "execution failed"
+call trap_unreachable fallible: status  1, message ""
