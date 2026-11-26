@@ -123,3 +123,27 @@ func TestNewInstance_EmptyBytecode(t *testing.T) {
 	_, err = exec.NewInstanceFromCompiledCodeWithOptions(nil, options)
 	assert.Equal(t, ErrInvalidBytecode, err)
 }
+
+// With CentralizedErrors, empty code goes to the executor, which refuses it with its own error.
+func TestNewInstance_EmptyBytecode_CentralizedErrors(t *testing.T) {
+	gasCostConfig, err := config.CreateGasConfig(config.MakeGasMapForTests())
+	require.Nil(t, err)
+	exec, err := ExecutorFactory().CreateExecutor(executor.ExecutorFactoryArgs{
+		InstanceConfig: executor.InstanceConfig{
+			OpcodeVersion:     executor.OpcodeVersionV1_1,
+			OpcodeCost:        executor.NewOpcodeCost(gasCostConfig.WASMOpcodeCost),
+			CentralizedErrors: true,
+		},
+	})
+	require.Nil(t, err)
+
+	for _, code := range [][]byte{nil, {}} {
+		instance, err := exec.NewInstanceWithOptions(code, executor.CompilationOptions{GasLimit: 1_000_000})
+		require.Nil(t, instance)
+		assert.Equal(t, "could not create wasmer instance: contract code is empty", err.Error())
+
+		var executorError *ExecutorError
+		require.True(t, errors.As(err, &executorError))
+		assert.Equal(t, CodeEmptyCode, executorError.Code)
+	}
+}

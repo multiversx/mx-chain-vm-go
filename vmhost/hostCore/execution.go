@@ -799,6 +799,15 @@ func (host *vmHost) CreateNewContract(input *vmcommon.ContractCreateInput, creat
 		return
 	}
 
+	// Unlike a deploy by a user, or an upgrade, the code is not compiled here: the init call below
+	// gets it back from the new account. Empty code is not found there, and the error came from the
+	// blockchain hook, with its own text. Under VMHardeningV1Flag, it is refused here, with the
+	// error of a deploy by a user.
+	if len(codeDeployInput.ContractCode) == 0 && host.isVMHardeningV1Enabled() {
+		err = vmhost.ErrContractInvalid
+		return
+	}
+
 	codeDeployInput.ContractAddress = newContractAddress
 	output.DeployCode(codeDeployInput)
 

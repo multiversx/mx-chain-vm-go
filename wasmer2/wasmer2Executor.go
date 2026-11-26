@@ -20,6 +20,10 @@ type Wasmer2Executor struct {
 	vmHooksPtrPtr  unsafe.Pointer
 
 	opcodeCost *executor.OpcodeCost
+
+	// centralizedErrors is executor.InstanceConfig.CentralizedErrors, as last set: the executor
+	// then refuses empty code itself.
+	centralizedErrors bool
 }
 
 // CreateExecutor creates a new wasmer executor.
@@ -87,6 +91,7 @@ func (wasmerExecutor *Wasmer2Executor) SetInstanceConfig(instanceConfig executor
 	if result != cWasmerOk {
 		return newInstantiationError(result)
 	}
+	wasmerExecutor.centralizedErrors = instanceConfig.CentralizedErrors
 
 	return nil
 }
@@ -114,7 +119,11 @@ func (wasmerExecutor *Wasmer2Executor) NewInstanceWithOptions(
 
 	var cInstance *cWasmerInstanceT
 
-	if len(contractCode) == 0 {
+	// with CentralizedErrors, the executor refuses empty code itself (passed as a null pointer)
+	var codePointer *cUchar
+	if len(contractCode) > 0 {
+		codePointer = (*cUchar)(unsafe.Pointer(&contractCode[0]))
+	} else if !wasmerExecutor.centralizedErrors {
 		// found before any call to the executor: there is no error of the executor to add (the
 		// released VM added the last one, left by an earlier call, possibly on another contract)
 		return nil, ErrInvalidBytecode
@@ -124,7 +133,7 @@ func (wasmerExecutor *Wasmer2Executor) NewInstanceWithOptions(
 	var compileResult = cWasmerInstantiateWithOptions(
 		wasmerExecutor.cgoExecutor,
 		&cInstance,
-		(*cUchar)(unsafe.Pointer(&contractCode[0])),
+		codePointer,
 		cUint(len(contractCode)),
 		&cOptions,
 	)

@@ -21,6 +21,7 @@ const (
 
 	// InstanceCreationError (2xx): the checks before compilation, and compilation
 	CodeNotBinaryWasm               uint32 = 201
+	CodeEmptyCode                   uint32 = 219
 	CodeWatConversion               uint32 = 202
 	CodeMalformed                   uint32 = 203
 	CodeUnknownSection              uint32 = 204

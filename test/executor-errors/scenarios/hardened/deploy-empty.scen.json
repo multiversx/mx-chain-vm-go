@@ -62,7 +62,7 @@
         {
             "step": "scCall",
             "txId": "sync",
-            "comment": "deployed by a contract, in the transaction: status 10: account not found: 000000000000000005006465706c6f7965642d73796e635f5f5f5f5f5f5f5f5f",
+            "comment": "deployed by a contract, in the transaction: status 10: invalid contract code",
             "tx": {
                 "from": "address:owner",
                 "to": "sc:recorder",
@@ -75,7 +75,7 @@
             "expect": {
                 "out": "*",
                 "status": "10",
-                "message": "str:account not found: 000000000000000005006465706c6f7965642d73796e635f5f5f5f5f5f5f5f5f",
+                "message": "str:invalid contract code",
                 "logs": "*",
                 "gas": "*",
                 "refund": "*"
@@ -84,7 +84,7 @@
         {
             "step": "scCall",
             "txId": "async",
-            "comment": "deployed by a contract, through an async call, whose callback stores the error: status 10: account not found: 000000000000000005006465706c6f7965642d73796e635f5f5f5f5f5f5f5f5f",
+            "comment": "deployed by a contract, through an async call, whose callback stores the error: status 10: invalid contract code",
             "tx": {
                 "from": "address:owner",
                 "to": "sc:recorder",
@@ -111,7 +111,7 @@
                     "balance": "*",
                     "storage": {
                         "str:lastErrorCode": "10",
-                        "str:lastErrorMessage": "str:account not found: 000000000000000005006465706c6f7965642d73796e635f5f5f5f5f5f5f5f5f",
+                        "str:lastErrorMessage": "str:invalid contract code",
                         "str:outcomeCount": "1",
                         "+": ""
                     },
