@@ -48,7 +48,7 @@ func CreateExecutor() (*Wasmer2Executor, error) {
 	)
 
 	if result != cWasmerOk {
-		return nil, newInstantiationError(result)
+		return nil, newInstantiationError(result, false)
 	}
 
 	cWasmerForceInstallSighandlers()
@@ -89,7 +89,7 @@ func (wasmerExecutor *Wasmer2Executor) SetInstanceConfig(instanceConfig executor
 	cInstanceConfig := toCWasmerInstanceConfig(instanceConfig, wasmerExecutor.opcodeCost)
 	result := cWasmerExecutorSetInstanceConfig(wasmerExecutor.cgoExecutor, &cInstanceConfig)
 	if result != cWasmerOk {
-		return newInstantiationError(result)
+		return newInstantiationError(result, instanceConfig.CentralizedErrors)
 	}
 	wasmerExecutor.centralizedErrors = instanceConfig.CentralizedErrors
 
@@ -139,10 +139,10 @@ func (wasmerExecutor *Wasmer2Executor) NewInstanceWithOptions(
 	)
 
 	if compileResult != cWasmerOk {
-		return nil, newInstantiationError(compileResult)
+		return nil, newInstantiationError(compileResult, wasmerExecutor.centralizedErrors)
 	}
 
-	return newInstance(cInstance)
+	return newInstance(cInstance, wasmerExecutor.centralizedErrors)
 }
 
 // NewInstanceFromCompiledCodeWithOptions creates a new Wasmer instance from
@@ -172,10 +172,10 @@ func (wasmerExecutor *Wasmer2Executor) NewInstanceFromCompiledCodeWithOptions(
 	)
 
 	if compileResult != cWasmerOk {
-		return nil, newInstantiationError(compileResult)
+		return nil, newInstantiationError(compileResult, wasmerExecutor.centralizedErrors)
 	}
 
-	return newInstance(cInstance)
+	return newInstance(cInstance, wasmerExecutor.centralizedErrors)
 }
 
 // IsInterfaceNil returns true if underlying object is nil

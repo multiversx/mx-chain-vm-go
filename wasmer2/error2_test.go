@@ -140,10 +140,44 @@ func TestNewInstance_EmptyBytecode_CentralizedErrors(t *testing.T) {
 	for _, code := range [][]byte{nil, {}} {
 		instance, err := exec.NewInstanceWithOptions(code, executor.CompilationOptions{GasLimit: 1_000_000})
 		require.Nil(t, instance)
-		assert.Equal(t, "could not create wasmer instance: contract code is empty", err.Error())
+		assert.Equal(t, "could not create wasmer instance: empty code", err.Error())
 
 		var executorError *ExecutorError
 		require.True(t, errors.As(err, &executorError))
 		assert.Equal(t, CodeEmptyCode, executorError.Code)
+	}
+}
+
+// With CentralizedErrors, the message is the short one of the executor, with its own prefix.
+func TestNewInstance_ShortMessages_CentralizedErrors(t *testing.T) {
+	gasCostConfig, err := config.CreateGasConfig(config.MakeGasMapForTests())
+	require.Nil(t, err)
+	exec, err := ExecutorFactory().CreateExecutor(executor.ExecutorFactoryArgs{
+		InstanceConfig: executor.InstanceConfig{
+			OpcodeVersion:     executor.OpcodeVersionV1_1,
+			OpcodeCost:        executor.NewOpcodeCost(gasCostConfig.WASMOpcodeCost),
+			CentralizedErrors: true,
+		},
+	})
+	require.Nil(t, err)
+
+	for _, test := range []struct {
+		wat     string
+		code    uint32
+		message string
+	}{
+		{`(module (func $f) (export "init" (func $f)))`, CodeNoMemory, "could not create wasmer instance: no memory"},
+		{`(module (memory $m 1) (func $f) (export "memory" (memory $m)) (export "bad-name" (func $f)))`, CodeInvalidExportName, "could not create wasmer instance: invalid export name"},
+		{`(module (import "env" "noSuchHook" (func)) (memory $m 1) (export "memory" (memory $m)))`, CodeUnknownImport, "could not create wasmer instance: unknown import"},
+	} {
+		code, err := WatToWasm([]byte(test.wat))
+		require.Nil(t, err)
+		instance, err := exec.NewInstanceWithOptions(code, executor.CompilationOptions{GasLimit: 1_000_000})
+		require.Nil(t, instance)
+		assert.Equal(t, test.message, err.Error())
+
+		var executorError *ExecutorError
+		require.True(t, errors.As(err, &executorError))
+		assert.Equal(t, test.code, executorError.Code)
 	}
 }

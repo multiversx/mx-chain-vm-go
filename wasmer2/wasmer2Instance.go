@@ -30,6 +30,10 @@ type Wasmer2Instance struct {
 
 	AlreadyClean bool
 	id           string
+
+	// centralizedErrors is executor.InstanceConfig.CentralizedErrors when the instance was created:
+	// its errors then carry the short messages of the executor.
+	centralizedErrors bool
 }
 
 func emptyInstance() *Wasmer2Instance {
@@ -45,14 +49,16 @@ func NewEmptyInstanceForTest() *Wasmer2Instance {
 	return emptyInstance()
 }
 
-func newInstance(c_instance *cWasmerInstanceT) (*Wasmer2Instance, error) {
+func newInstance(c_instance *cWasmerInstanceT, centralizedErrors bool) (*Wasmer2Instance, error) {
 	id := atomic.AddUint64(&instanceIDCounter, 1)
 	return &Wasmer2Instance{
 		cgoInstance: c_instance,
 		memory: Wasmer2Memory{
-			cgoInstance: c_instance,
+			cgoInstance:       c_instance,
+			centralizedErrors: centralizedErrors,
 		},
-		id: fmt.Sprintf("%p-%d", c_instance, id),
+		id:                fmt.Sprintf("%p-%d", c_instance, id),
+		centralizedErrors: centralizedErrors,
 	}, nil
 }
 
@@ -204,7 +210,7 @@ func (instance *Wasmer2Instance) CallFunction(functionName string) error {
 
 	if callResult != cWasmerOk {
 		err := fmt.Errorf("failed to call the `%s` exported function", functionName)
-		return newWrappedError(err, callResult)
+		return newWrappedError(err, callResult, instance.centralizedErrors)
 	}
 
 	return nil

@@ -50,6 +50,8 @@ const (
 	CodeMultipleMemories            uint32 = 304
 	CodeMemoryTooLarge              uint32 = 305
 	CodeInvalidExportName           uint32 = 306
+	CodeUnknownImport               uint32 = 307
+	CodeIncompatibleImport          uint32 = 308
 	CodeSetupGlobalBase             uint32 = 310 // + the GlobalAccessError offset
 
 	// InstanceFromCacheError (4xx)

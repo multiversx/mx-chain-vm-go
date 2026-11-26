@@ -4,6 +4,12 @@
 #include <stdlib.h>
 
 /**
+ * The size of a buffer that holds any short message, with its trailing null character
+ * (`MAX_SHORT_MESSAGE_LEN` + 1, checked by a test).
+ */
+#define VM_EXEC_SHORT_MESSAGE_BUFFER_LEN 128
+
+/**
  * The result of a C API function: [`VM_EXEC_OK`], or the code of the error.
  *
  * The codes of the errors of the executor are those of `multiversx_chain_vm_executor::ErrorCode`
@@ -550,6 +556,23 @@ int vm_exec_last_error_length(void);
  * C API function, works with raw object pointers.
  */
 int vm_exec_last_error_message(char *dest_buffer, int dest_buffer_len);
+
+/**
+ * Gets the short message of the last error into the provided buffer, `buffer` up to the given
+ * `length`, with a trailing null character: see `CodedError::short_message`. A buffer of
+ * `VM_EXEC_SHORT_MESSAGE_BUFFER_LEN` bytes holds any short message.
+ *
+ * The short message is empty for an error of the C API itself, or a panic: the host then has
+ * only the code, and the last error message.
+ *
+ * The function returns the number of bytes written, the null character included (0 when the
+ * short message is empty), `-1` if an error occurs: the buffer is a null pointer, or too small.
+ *
+ * # Safety
+ *
+ * C API function, works with raw object pointers.
+ */
+int vm_exec_last_error_short_message(char *dest_buffer, int dest_buffer_len);
 
 /**
  * Creates a new VM executor.

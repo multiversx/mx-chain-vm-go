@@ -261,6 +261,16 @@ func cWasmerLastErrorLength() cInt {
 	return (cInt)(C.vm_exec_last_error_length())
 }
 
+// cShortMessageBufferLen is the size of a buffer that holds any short message.
+const cShortMessageBufferLen = C.VM_EXEC_SHORT_MESSAGE_BUFFER_LEN
+
+func cWasmerLastErrorShortMessage(buffer *cChar, length cInt) cInt {
+	return (cInt)(C.vm_exec_last_error_short_message(
+		(*C.char)(buffer),
+		(C.int)(length),
+	))
+}
+
 func cWasmerLastErrorMessage(buffer *cChar, length cInt) cInt {
 	return (cInt)(C.vm_exec_last_error_message(
 		(*C.char)(buffer),
