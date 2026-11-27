@@ -1,88 +1,93 @@
 package wasmer2
 
+// #include "./libvmexeccapi.h"
+import "C"
+
 // The codes that the executor's C API returns, instead of a plain failure: one per error, so that
 // the host can tell the errors apart without reading their text.
 //
-// They mirror the error module of the executor (mx-vm-executor-rs, vm-executor/src/error, see
-// error_code.rs and README.md there, whose ErrorCode enum holds them all, with explicit numbers): a
-// code is never reused for another error. One range of 100 per operation.
+// They come from the C header, which the executor generates from its ErrorCode enum
+// (mx-vm-executor-rs, vm-executor/src/error/error_code.rs): a code that is renamed or removed
+// there no longer compiles here, and one that is renumbered changes with it. The header hash
+// (headerHash.go) makes sure that the library was built with the same header. A code is never
+// reused for another error. One range of 100 per operation.
 const (
 	// codeOk is the result of a call that succeeded.
-	codeOk uint32 = 1
+	codeOk = uint32(C.VM_EXEC_OK)
 	// CodeCAPIError is an error of the C API itself: a null pointer, an argument that cannot be
 	// converted.
-	CodeCAPIError uint32 = 2
+	CodeCAPIError = uint32(C.VM_EXEC_ERROR)
 	// CodePanic is a panic, contained at the C API boundary.
-	CodePanic uint32 = 3
+	CodePanic = uint32(C.VM_EXEC_PANIC)
 
-	// ExecutorInitError (1xx)
-	CodeVMHooksAlreadySet       uint32 = 101
-	CodeInstanceConfigWriteLock uint32 = 102
+	// ExecutorInitError
+	CodeVMHooksAlreadySet       = uint32(C.VM_EXEC_ERROR_CODE_VM_HOOKS_ALREADY_SET)
+	CodeInstanceConfigWriteLock = uint32(C.VM_EXEC_ERROR_CODE_INSTANCE_CONFIG_WRITE_LOCK)
 
-	// InstanceCreationError (2xx): the checks before compilation, and compilation
-	CodeEmptyCode                   uint32 = 201
-	CodeNotBinaryWasm               uint32 = 202
-	CodeWatConversion               uint32 = 203
-	CodeMalformed                   uint32 = 204
-	CodeUnknownSection              uint32 = 205
-	CodeModuleLinkingSection        uint32 = 206
-	CodeStartFunctionNotAllowed     uint32 = 207
-	CodeValueTypeNotAllowed         uint32 = 208
-	CodeNonFunctionImportNotAllowed uint32 = 209
-	CodeTableElementTypeNotFuncref  uint32 = 210
-	CodeTableMaximumMissing         uint32 = 211
-	CodeTableMinimumOverMaximum     uint32 = 212
-	CodeTableMaximumOverLimit       uint32 = 213
-	CodeOperatorNotAllowed          uint32 = 214
-	CodeMemoryGrowLimitExceeded     uint32 = 215
-	CodeFunctionOverLimit           uint32 = 216
-	CodeNoFrameWeights              uint32 = 217
-	CodeMemoryMinimumOverMaximum    uint32 = 218
-	CodeCompilationFailed           uint32 = 230
-	CodeCompilation                 uint32 = 231
+	// InstanceCreationError: the checks before compilation, and compilation
+	CodeEmptyCode                   = uint32(C.VM_EXEC_ERROR_CODE_EMPTY_CODE)
+	CodeNotBinaryWasm               = uint32(C.VM_EXEC_ERROR_CODE_NOT_BINARY_WASM)
+	CodeWatConversion               = uint32(C.VM_EXEC_ERROR_CODE_WAT_CONVERSION)
+	CodeMalformed                   = uint32(C.VM_EXEC_ERROR_CODE_MALFORMED)
+	CodeUnknownSection              = uint32(C.VM_EXEC_ERROR_CODE_UNKNOWN_SECTION)
+	CodeModuleLinkingSection        = uint32(C.VM_EXEC_ERROR_CODE_MODULE_LINKING_SECTION)
+	CodeStartFunctionNotAllowed     = uint32(C.VM_EXEC_ERROR_CODE_START_FUNCTION_NOT_ALLOWED)
+	CodeValueTypeNotAllowed         = uint32(C.VM_EXEC_ERROR_CODE_VALUE_TYPE_NOT_ALLOWED)
+	CodeNonFunctionImportNotAllowed = uint32(C.VM_EXEC_ERROR_CODE_NON_FUNCTION_IMPORT_NOT_ALLOWED)
+	CodeTableElementTypeNotFuncref  = uint32(C.VM_EXEC_ERROR_CODE_TABLE_ELEMENT_TYPE_NOT_FUNCREF)
+	CodeTableMaximumMissing         = uint32(C.VM_EXEC_ERROR_CODE_TABLE_MAXIMUM_MISSING)
+	CodeTableMinimumOverMaximum     = uint32(C.VM_EXEC_ERROR_CODE_TABLE_MINIMUM_OVER_MAXIMUM)
+	CodeTableMaximumOverLimit       = uint32(C.VM_EXEC_ERROR_CODE_TABLE_MAXIMUM_OVER_LIMIT)
+	CodeOperatorNotAllowed          = uint32(C.VM_EXEC_ERROR_CODE_OPERATOR_NOT_ALLOWED)
+	CodeMemoryGrowLimitExceeded     = uint32(C.VM_EXEC_ERROR_CODE_MEMORY_GROW_LIMIT_EXCEEDED)
+	CodeFunctionOverLimit           = uint32(C.VM_EXEC_ERROR_CODE_FUNCTION_OVER_LIMIT)
+	CodeNoFrameWeights              = uint32(C.VM_EXEC_ERROR_CODE_NO_FRAME_WEIGHTS)
+	CodeMemoryMinimumOverMaximum    = uint32(C.VM_EXEC_ERROR_CODE_MEMORY_MINIMUM_OVER_MAXIMUM)
+	CodeCompilationFailed           = uint32(C.VM_EXEC_ERROR_CODE_COMPILATION_FAILED)
+	CodeCompilation                 = uint32(C.VM_EXEC_ERROR_CODE_COMPILATION)
 
-	// InstanceSetupError (3xx): instantiation and the checks on the instance, shared by the
-	// creation from wasm and from the cache
-	CodeSetupInstanceConfigReadLock uint32 = 301
-	CodeInstantiation               uint32 = 302
-	CodeNoMemory                    uint32 = 303
-	CodeMultipleMemories            uint32 = 304
-	CodeMemoryTooLarge              uint32 = 305
-	CodeInvalidExportName           uint32 = 306
-	CodeUnknownImport               uint32 = 307
-	CodeIncompatibleImport          uint32 = 308
-	CodeSetupGlobalBase             uint32 = 310 // + the GlobalAccessError offset
+	// InstanceSetupError: shared by the creation from wasm and from the cache
+	CodeSetupInstanceConfigReadLock = uint32(C.VM_EXEC_ERROR_CODE_SETUP_INSTANCE_CONFIG_READ_LOCK)
+	CodeInstantiation               = uint32(C.VM_EXEC_ERROR_CODE_INSTANTIATION)
+	CodeNoMemory                    = uint32(C.VM_EXEC_ERROR_CODE_NO_MEMORY)
+	CodeMultipleMemories            = uint32(C.VM_EXEC_ERROR_CODE_MULTIPLE_MEMORIES)
+	CodeMemoryTooLarge              = uint32(C.VM_EXEC_ERROR_CODE_MEMORY_TOO_LARGE)
+	CodeInvalidExportName           = uint32(C.VM_EXEC_ERROR_CODE_INVALID_EXPORT_NAME)
+	CodeUnknownImport               = uint32(C.VM_EXEC_ERROR_CODE_UNKNOWN_IMPORT)
+	CodeIncompatibleImport          = uint32(C.VM_EXEC_ERROR_CODE_INCOMPATIBLE_IMPORT)
+	CodeSetupGlobalMissing          = uint32(C.VM_EXEC_ERROR_CODE_SETUP_GLOBAL_MISSING)
+	CodeSetupGlobalIncompatibleType = uint32(C.VM_EXEC_ERROR_CODE_SETUP_GLOBAL_INCOMPATIBLE_TYPE)
+	CodeSetupGlobalNotI64           = uint32(C.VM_EXEC_ERROR_CODE_SETUP_GLOBAL_NOT_I64)
+	CodeSetupGlobalSet              = uint32(C.VM_EXEC_ERROR_CODE_SETUP_GLOBAL_SET)
 
-	// InstanceFromCacheError (4xx)
-	CodeCacheHeaderMissing   uint32 = 401
-	CodeCacheHeaderTruncated uint32 = 402
-	CodeCacheHeaderCorrupted uint32 = 403
-	CodeCacheConfigMismatch  uint32 = 404
-	CodeCacheDeserialize     uint32 = 405
+	// InstanceFromCacheError
+	CodeCacheHeaderMissing   = uint32(C.VM_EXEC_ERROR_CODE_CACHE_HEADER_MISSING)
+	CodeCacheHeaderTruncated = uint32(C.VM_EXEC_ERROR_CODE_CACHE_HEADER_TRUNCATED)
+	CodeCacheHeaderCorrupted = uint32(C.VM_EXEC_ERROR_CODE_CACHE_HEADER_CORRUPTED)
+	CodeCacheConfigMismatch  = uint32(C.VM_EXEC_ERROR_CODE_CACHE_CONFIG_MISMATCH)
+	CodeCacheDeserialize     = uint32(C.VM_EXEC_ERROR_CODE_CACHE_DESERIALIZE)
 
-	// InstanceRuntimeError (5xx)
-	CodeFunctionNotFound       uint32 = 501
-	CodeCallFailed             uint32 = 502
-	CodeUnknownBreakpointValue uint32 = 503
-	CodeMemoryGrow             uint32 = 504
-	CodeRuntimeGlobalBase      uint32 = 510 // + the GlobalAccessError offset
-	CodeStackCounterResetBase  uint32 = 520 // + the GlobalAccessError offset
+	// InstanceRuntimeError
+	CodeFunctionNotFound              = uint32(C.VM_EXEC_ERROR_CODE_FUNCTION_NOT_FOUND)
+	CodeCallFailed                    = uint32(C.VM_EXEC_ERROR_CODE_CALL_FAILED)
+	CodeUnknownBreakpointValue        = uint32(C.VM_EXEC_ERROR_CODE_UNKNOWN_BREAKPOINT_VALUE)
+	CodeMemoryGrow                    = uint32(C.VM_EXEC_ERROR_CODE_MEMORY_GROW)
+	CodeRuntimeGlobalMissing          = uint32(C.VM_EXEC_ERROR_CODE_RUNTIME_GLOBAL_MISSING)
+	CodeRuntimeGlobalIncompatibleType = uint32(C.VM_EXEC_ERROR_CODE_RUNTIME_GLOBAL_INCOMPATIBLE_TYPE)
+	CodeRuntimeGlobalNotI64           = uint32(C.VM_EXEC_ERROR_CODE_RUNTIME_GLOBAL_NOT_I64)
+	CodeRuntimeGlobalSet              = uint32(C.VM_EXEC_ERROR_CODE_RUNTIME_GLOBAL_SET)
+	CodeStackCounterMissing           = uint32(C.VM_EXEC_ERROR_CODE_STACK_COUNTER_MISSING)
+	CodeStackCounterIncompatibleType  = uint32(C.VM_EXEC_ERROR_CODE_STACK_COUNTER_INCOMPATIBLE_TYPE)
+	CodeStackCounterNotI64            = uint32(C.VM_EXEC_ERROR_CODE_STACK_COUNTER_NOT_I64)
+	CodeStackCounterSet               = uint32(C.VM_EXEC_ERROR_CODE_STACK_COUNTER_SET)
 
-	// InstanceResetError (6xx)
-	CodeResetInstanceConfigReadLock uint32 = 601
-	CodeInstanceConfigChanged       uint32 = 602
-	CodeResetFailed                 uint32 = 603
+	// InstanceResetError
+	CodeResetInstanceConfigReadLock = uint32(C.VM_EXEC_ERROR_CODE_RESET_INSTANCE_CONFIG_READ_LOCK)
+	CodeInstanceConfigChanged       = uint32(C.VM_EXEC_ERROR_CODE_INSTANCE_CONFIG_CHANGED)
+	CodeResetFailed                 = uint32(C.VM_EXEC_ERROR_CODE_RESET_FAILED)
 
-	// InstanceCacheError (7xx)
-	CodeCacheSerialize uint32 = 701
-)
-
-// The offsets of a GlobalAccessError, in the range of 10 of the error that contains it.
-const (
-	GlobalAccessMissing          uint32 = 1
-	GlobalAccessIncompatibleType uint32 = 2
-	GlobalAccessNotI64           uint32 = 3
-	GlobalAccessSet              uint32 = 4
+	// InstanceCacheError
+	CodeCacheSerialize = uint32(C.VM_EXEC_ERROR_CODE_CACHE_SERIALIZE)
 )
 
 // IsInstanceCreationCode says whether the code is that of an error of the creation of an

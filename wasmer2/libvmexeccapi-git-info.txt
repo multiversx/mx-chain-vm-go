@@ -1,7 +1,7 @@
 repo: https://github.com/multiversx/mx-vm-executor-rs
-branch: error-enum
-commit: ae0b592d62b4d9f9beb039f74897d366d854fe6f
-commit-message: wasmer 2 - value type check refactor - type name in error
+branch: advisory2
+commit: f94b30c6b204a24288adc96c199571fb9cdd3865
+commit-message: CAPI - error code exported via cbindgen
 dirty: no
 wasmer-fork-commit: 294849966131e5ae981d731b5212d97def2b95cf
 wasmer-fork-patch: /Users/andreim/multiversx/chain/wasmer-fork-private

@@ -49,7 +49,7 @@ func TestExecutorError_WrappedShape(t *testing.T) {
 }
 
 func TestIsInstanceCreationCode(t *testing.T) {
-	for _, code := range []uint32{CodeNotBinaryWasm, CodeCompilation, CodeNoMemory, CodeSetupGlobalBase + GlobalAccessMissing, CodeCacheDeserialize} {
+	for _, code := range []uint32{CodeNotBinaryWasm, CodeCompilation, CodeNoMemory, CodeSetupGlobalMissing, CodeCacheDeserialize} {
 		assert.True(t, IsInstanceCreationCode(code), code)
 	}
 	for _, code := range []uint32{codeOk, CodeCAPIError, CodePanic, CodeVMHooksAlreadySet, CodeFunctionNotFound, CodeResetFailed, CodeCacheSerialize} {
