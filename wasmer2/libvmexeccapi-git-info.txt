@@ -1,8 +1,8 @@
 repo: https://github.com/multiversx/mx-vm-executor-rs
 branch: error-enum
-commit: f8c15d533fb74e11506d3cca7fa8145f63279ca2
-commit-message: executor error - short vs legacy messages
-dirty: yes
+commit: 49e844dd29705f6d8efbefcc9c2f3751a8c950de
+commit-message: executor error codes enum
+dirty: no
 wasmer-fork-commit: 294849966131e5ae981d731b5212d97def2b95cf
 wasmer-fork-patch: /Users/andreim/multiversx/chain/wasmer-fork-private
 wasmer-fork-patch-commit: b73e750b754967773f1ac74af3286d2a83c8f4cb
