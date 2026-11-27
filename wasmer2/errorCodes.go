@@ -39,6 +39,7 @@ const (
 	CodeMemoryGrowLimitExceeded     uint32 = 217
 	CodeFunctionOverLimit           uint32 = 218
 	CodeNoFrameWeights              uint32 = 219
+	CodeMemoryMinimumOverMaximum    uint32 = 220
 	CodeCompilationFailed           uint32 = 230
 	CodeCompilation                 uint32 = 231
 

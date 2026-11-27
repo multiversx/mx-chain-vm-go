@@ -63,8 +63,8 @@ deploy memory_grow_limit sync:     ok
 deploy memory_grow_limit async:    ok
 deploy memory_grow_limit fallible: ok
 deploy memory_max_below_min direct:   status  9, message "invalid contract code"
-deploy memory_max_below_min sync:     status 10, message "could not create wasmer instance: compilation failed"
-deploy memory_max_below_min async:    status 10, message "could not create wasmer instance: compilation failed"
+deploy memory_max_below_min sync:     status 10, message "could not create wasmer instance: memory minimum over maximum"
+deploy memory_max_below_min async:    status 10, message "could not create wasmer instance: memory minimum over maximum"
 deploy memory_max_below_min fallible: status  1, message ""
 deploy memory_not_exported direct:   status  9, message "invalid contract code"
 deploy memory_not_exported sync:     status 10, message "could not create wasmer instance: no memory"
@@ -75,8 +75,8 @@ deploy memory_too_large sync:     status 10, message "could not create wasmer in
 deploy memory_too_large async:    status 10, message "could not create wasmer instance: memory too large"
 deploy memory_too_large fallible: status  1, message ""
 deploy multiple_memories direct:   status  9, message "invalid contract code"
-deploy multiple_memories sync:     status 10, message "could not create wasmer instance: compilation failed"
-deploy multiple_memories async:    status 10, message "could not create wasmer instance: compilation failed"
+deploy multiple_memories sync:     status 10, message "could not create wasmer instance: multiple memories"
+deploy multiple_memories async:    status 10, message "could not create wasmer instance: multiple memories"
 deploy multiple_memories fallible: status  1, message ""
 deploy no_memory direct:   status  9, message "invalid contract code"
 deploy no_memory sync:     status 10, message "could not create wasmer instance: no memory"
