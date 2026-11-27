@@ -77,4 +77,7 @@ The released messages come from different components, and are kept that way when
   instance` prefix (code 306, see `wasmer2/error2.go`), since the released VM made that check
   itself: `invalid_export_name_dash`.
 
-With the flag on, the executor's checks run first, with its own messages (`hardened-results.txt`).
+With the flag on, the executor's checks run first, and the messages are the executor's short
+messages (`hardened-results.txt`): `could not create wasmer instance: <reason>`, one fixed reason
+per error code, with nothing from the contract or from Wasmer (see the error module of the
+executor, `vm-executor/src/error/README.md`).
