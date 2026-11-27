@@ -4,8 +4,8 @@ package wasmer2
 // the host can tell the errors apart without reading their text.
 //
 // They mirror the error module of the executor (mx-vm-executor-rs, vm-executor/src/error, see
-// error_code.rs and README.md there), which pins every one of them: a code is never reused for
-// another error. One range of 100 per operation.
+// error_code.rs and README.md there, whose ErrorCode enum holds them all, with explicit numbers): a
+// code is never reused for another error. One range of 100 per operation.
 const (
 	// codeOk is the result of a call that succeeded.
 	codeOk uint32 = 1
@@ -20,25 +20,25 @@ const (
 	CodeInstanceConfigWriteLock uint32 = 102
 
 	// InstanceCreationError (2xx): the checks before compilation, and compilation
-	CodeNotBinaryWasm               uint32 = 201
-	CodeEmptyCode                   uint32 = 219
-	CodeWatConversion               uint32 = 202
-	CodeMalformed                   uint32 = 203
-	CodeUnknownSection              uint32 = 204
-	CodeModuleLinkingSection        uint32 = 205
-	CodeStartFunctionNotAllowed     uint32 = 206
-	CodeRefTypesNotAllowed          uint32 = 207
-	CodeV128NotAllowed              uint32 = 208
-	CodeFloatNotAllowed             uint32 = 209
-	CodeNonFunctionImportNotAllowed uint32 = 210
-	CodeTableElementTypeNotFuncref  uint32 = 211
-	CodeTableMaximumMissing         uint32 = 212
-	CodeTableMinimumOverMaximum     uint32 = 213
-	CodeTableMaximumOverLimit       uint32 = 214
-	CodeOperatorNotAllowed          uint32 = 215
-	CodeMemoryGrowLimitExceeded     uint32 = 216
-	CodeFunctionOverLimit           uint32 = 217
-	CodeNoFrameWeights              uint32 = 218
+	CodeEmptyCode                   uint32 = 201
+	CodeNotBinaryWasm               uint32 = 202
+	CodeWatConversion               uint32 = 203
+	CodeMalformed                   uint32 = 204
+	CodeUnknownSection              uint32 = 205
+	CodeModuleLinkingSection        uint32 = 206
+	CodeStartFunctionNotAllowed     uint32 = 207
+	CodeRefTypesNotAllowed          uint32 = 208
+	CodeV128NotAllowed              uint32 = 209
+	CodeFloatNotAllowed             uint32 = 210
+	CodeNonFunctionImportNotAllowed uint32 = 211
+	CodeTableElementTypeNotFuncref  uint32 = 212
+	CodeTableMaximumMissing         uint32 = 213
+	CodeTableMinimumOverMaximum     uint32 = 214
+	CodeTableMaximumOverLimit       uint32 = 215
+	CodeOperatorNotAllowed          uint32 = 216
+	CodeMemoryGrowLimitExceeded     uint32 = 217
+	CodeFunctionOverLimit           uint32 = 218
+	CodeNoFrameWeights              uint32 = 219
 	CodeCompilationFailed           uint32 = 230
 	CodeCompilation                 uint32 = 231
 
