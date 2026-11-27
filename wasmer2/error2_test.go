@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"runtime"
+	"strings"
 	"testing"
 
 	"github.com/multiversx/mx-chain-vm-go/config"
@@ -180,4 +181,16 @@ func TestNewInstance_ShortMessages_CentralizedErrors(t *testing.T) {
 		require.True(t, errors.As(err, &executorError))
 		assert.Equal(t, test.code, executorError.Code)
 	}
+}
+
+// A legacy message longer than the short message buffer comes whole, from the last error.
+func TestNewInstance_LongLegacyMessage(t *testing.T) {
+	name := strings.Repeat("x", 300)
+	err := newInstanceError(t, `(module (import "env" "`+name+`" (func)) (memory $m 1) (export "memory" (memory $m)))`)
+	expected := `could not create wasmer instance: Error while importing "env"."` + name + `": unknown import. Expected Function(FunctionType { params: [], results: [] })`
+	assert.Equal(t, expected, err.Error())
+
+	var executorError *ExecutorError
+	require.True(t, errors.As(err, &executorError))
+	assert.Equal(t, CodeUnknownImport, executorError.Code)
 }

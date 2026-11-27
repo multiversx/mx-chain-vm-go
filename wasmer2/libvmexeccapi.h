@@ -4,17 +4,18 @@
 #include <stdlib.h>
 
 /**
- * The size of a buffer that holds any short message, with its trailing null character
- * (`MAX_SHORT_MESSAGE_LEN` + 1, checked by a test).
+ * The size of the buffer of [`vm_exec_error_t`], with its trailing null character. Any short
+ * message fits (`MAX_SHORT_MESSAGE_LEN` + 1, checked by a test).
  */
-#define VM_EXEC_SHORT_MESSAGE_BUFFER_LEN 128
+#define VM_EXEC_MESSAGE_BUFFER_LEN 128
 
 /**
  * The result of a C API function: [`VM_EXEC_OK`], or the code of the error.
  *
  * The codes of the errors of the executor are those of `multiversx_chain_vm_executor::ErrorCode`
  * (see the `error_code` module of `vm-executor`): one per error, grouped by operation (1xx to
- * 7xx). The message of the error is the last error (`vm_exec_last_error_message`).
+ * 7xx). The short message of the error is in the `vm_exec_error_t` that the caller passes, the
+ * legacy one is the last error (see `capi_error`).
  */
 typedef uint32_t vm_exec_result_t;
 
@@ -28,6 +29,14 @@ typedef uint32_t vm_exec_result_t;
 typedef struct vm_exec_instance_t {
 
 } vm_exec_instance_t;
+
+/**
+ * The short message of the error of a failed call, null-terminated, written by the function in
+ * a struct that the caller provides. Written on failure only. The caller may pass a null pointer.
+ */
+typedef struct vm_exec_error_t {
+  char short_message[128];
+} vm_exec_error_t;
 
 typedef struct vm_exec_executor_t {
 
@@ -506,14 +515,14 @@ typedef struct vm_exec_instance_config_t {
 /**
  * Sets the runtime breakpoint value for the given instance.
  *
- * This function returns `VM_EXEC_OK` upon success, the code of the error otherwise. You can
- * use `vm_exec_last_error_message()` to get the error message.
+ * This function returns `VM_EXEC_OK` upon success, the code of the error otherwise,
+ * with its short message in `error`, and its legacy message as the last error (see `capi_error`).
  *
  * # Safety
  *
  * C API function, works with raw object pointers.
  */
-vm_exec_result_t vm_exec_instance_set_breakpoint_value(const struct vm_exec_instance_t *instance_ptr, uint64_t value);
+vm_exec_result_t vm_exec_instance_set_breakpoint_value(const struct vm_exec_instance_t *instance_ptr, uint64_t value, struct vm_exec_error_t *error);
 
 /**
  * Returns the runtime breakpoint value from the given instance.
@@ -558,30 +567,13 @@ int vm_exec_last_error_length(void);
 int vm_exec_last_error_message(char *dest_buffer, int dest_buffer_len);
 
 /**
- * Gets the short message of the last error into the provided buffer, `buffer` up to the given
- * `length`, with a trailing null character: see `CodedError::short_message`. A buffer of
- * `VM_EXEC_SHORT_MESSAGE_BUFFER_LEN` bytes holds any short message.
- *
- * The short message is empty for an error of the C API itself, or a panic: the host then has
- * only the code, and the last error message.
- *
- * The function returns the number of bytes written, the null character included (0 when the
- * short message is empty), `-1` if an error occurs: the buffer is a null pointer, or too small.
- *
- * # Safety
- *
- * C API function, works with raw object pointers.
- */
-int vm_exec_last_error_short_message(char *dest_buffer, int dest_buffer_len);
-
-/**
  * Creates a new VM executor.
  *
  * # Safety
  *
  * C API function, works with raw object pointers.
  */
-vm_exec_result_t vm_exec_new_executor(struct vm_exec_executor_t **executor, struct vm_exec_vm_hook_c_func_pointers **vm_hook_pointers_ptr_ptr);
+vm_exec_result_t vm_exec_new_executor(struct vm_exec_executor_t **executor, struct vm_exec_vm_hook_c_func_pointers **vm_hook_pointers_ptr_ptr, struct vm_exec_error_t *error);
 
 /**
  * Forces reinstalling the sighandlers.
@@ -606,7 +598,7 @@ void vm_force_sighandler_reinstall(void);
  *
  * C API function, works with raw object pointers.
  */
-vm_exec_result_t vm_exec_executor_set_vm_hooks_ptr(struct vm_exec_executor_t *executor_ptr, void *vm_hooks_ptr);
+vm_exec_result_t vm_exec_executor_set_vm_hooks_ptr(struct vm_exec_executor_t *executor_ptr, void *vm_hooks_ptr, struct vm_exec_error_t *error);
 
 /**
  * Destroys a VM executor object.
@@ -637,15 +629,15 @@ uint64_t vm_exec_header_hash(void);
  *
  * C API function, works with raw object pointers.
  */
-vm_exec_result_t vm_exec_new_instance(struct vm_exec_executor_t *executor_ptr, struct vm_exec_instance_t **instance_ptr_ptr, uint8_t *wasm_bytes_ptr, uint32_t wasm_bytes_len, const struct vm_exec_compilation_options_t *options_ptr);
+vm_exec_result_t vm_exec_new_instance(struct vm_exec_executor_t *executor_ptr, struct vm_exec_instance_t **instance_ptr_ptr, uint8_t *wasm_bytes_ptr, uint32_t wasm_bytes_len, const struct vm_exec_compilation_options_t *options_ptr, struct vm_exec_error_t *error);
 
 /**
  * Calls an exported function of a WebAssembly instance by `name`
  * with the provided parameters. The exported function results are
  * stored on the provided `results` pointer.
  *
- * This function returns `VM_EXEC_OK` upon success, the code of the error otherwise. You can
- * use `vm_exec_last_error_message()` to get the error message.
+ * This function returns `VM_EXEC_OK` upon success, the code of the error otherwise,
+ * with its short message in `error`, and its legacy message as the last error (see `capi_error`).
  *
  * Potential errors are the following:
  *
@@ -657,7 +649,7 @@ vm_exec_result_t vm_exec_new_instance(struct vm_exec_executor_t *executor_ptr, s
  *
  * C API function, works with raw object pointers.
  */
-vm_exec_result_t vm_exec_instance_call(struct vm_exec_instance_t *instance_ptr, const char *func_name_ptr);
+vm_exec_result_t vm_exec_instance_call(struct vm_exec_instance_t *instance_ptr, const char *func_name_ptr, struct vm_exec_error_t *error);
 
 /**
  * Checks that all public module functions (SC endpoints) have no arguments or results.
@@ -668,7 +660,7 @@ vm_exec_result_t vm_exec_instance_call(struct vm_exec_instance_t *instance_ptr, 
  *
  * C API function, works with raw object pointers.
  */
-vm_exec_result_t vm_check_signatures(struct vm_exec_instance_t *instance_ptr);
+vm_exec_result_t vm_check_signatures(struct vm_exec_instance_t *instance_ptr, struct vm_exec_error_t *error);
 
 /**
  * Checks whether SC has an endpoint with given name.
@@ -733,7 +725,7 @@ void vm_exec_instance_destroy(struct vm_exec_instance_t *instance_ptr);
  *
  * C API function, works with raw object pointers.
  */
-vm_exec_result_t vm_exec_instance_reset(struct vm_exec_instance_t *instance_ptr);
+vm_exec_result_t vm_exec_instance_reset(struct vm_exec_instance_t *instance_ptr, struct vm_exec_error_t *error);
 
 /**
  * Caches an instance.
@@ -742,7 +734,7 @@ vm_exec_result_t vm_exec_instance_reset(struct vm_exec_instance_t *instance_ptr)
  *
  * C API function, works with raw object pointers.
  */
-vm_exec_result_t vm_exec_instance_cache(const struct vm_exec_instance_t *instance_ptr, const uint8_t **cache_bytes_ptr, uint32_t *cache_bytes_len);
+vm_exec_result_t vm_exec_instance_cache(const struct vm_exec_instance_t *instance_ptr, const uint8_t **cache_bytes_ptr, uint32_t *cache_bytes_len, struct vm_exec_error_t *error);
 
 /**
  * Creates a new VM executor instance from cache.
@@ -753,12 +745,16 @@ vm_exec_result_t vm_exec_instance_cache(const struct vm_exec_instance_t *instanc
  *
  * C API function, works with raw object pointers.
  */
-vm_exec_result_t vm_exec_instance_from_cache(struct vm_exec_executor_t *executor_ptr, struct vm_exec_instance_t **instance_ptr_ptr, uint8_t *cache_bytes_ptr, uint32_t cache_bytes_len, const struct vm_exec_compilation_options_t *options_ptr);
+vm_exec_result_t vm_exec_instance_from_cache(struct vm_exec_executor_t *executor_ptr, struct vm_exec_instance_t **instance_ptr_ptr, uint8_t *cache_bytes_ptr, uint32_t cache_bytes_len, const struct vm_exec_compilation_options_t *options_ptr, struct vm_exec_error_t *error);
 
 /**
  * Sets the log level.
+ *
+ * # Safety
+ *
+ * C API function, works with raw object pointers.
  */
-vm_exec_result_t vm_exec_set_log_level(uint64_t value);
+vm_exec_result_t vm_exec_set_log_level(uint64_t value, struct vm_exec_error_t *error);
 
 /**
  * Gets the size in bytes of the memory data.
@@ -789,53 +785,52 @@ uint8_t *vm_exec_instance_memory_data(struct vm_exec_instance_t *instance_ptr);
 /**
  * Grows a memory by the given number of pages (of 65Kb each).
  *
- * The functions return `VM_EXEC_OK` upon success, the code of the error otherwise. Use
- * `vm_exec_last_error_length()` with `vm_exec_last_error_message()` to
- * read the error message.
+ * The functions return `VM_EXEC_OK` upon success, the code of the error otherwise,
+ * with its short message in `error`, and its legacy message as the last error (see `capi_error`).
  *
  * # Safety
  *
  * C API function, works with raw object pointers.
  */
-vm_exec_result_t vm_exec_instance_memory_grow(struct vm_exec_instance_t *instance_ptr, uint32_t by_num_pages);
+vm_exec_result_t vm_exec_instance_memory_grow(struct vm_exec_instance_t *instance_ptr, uint32_t by_num_pages, struct vm_exec_error_t *error);
 
 /**
  * Sets the instance configuration (opcode version, opcode costs, start
  * function policy) for the given executor. It applies to every instance
  * created afterwards, from bytecode or from cache.
  *
- * This function returns `VM_EXEC_OK` upon success, the code of the error otherwise. You can
- * use `vm_exec_last_error_message()` to get the error message.
+ * This function returns `VM_EXEC_OK` upon success, the code of the error otherwise,
+ * with its short message in `error`, and its legacy message as the last error (see `capi_error`).
  *
  * # Safety
  *
  * C API function, works with raw object pointers.
  */
-vm_exec_result_t vm_exec_set_instance_config(struct vm_exec_executor_t *executor_ptr, const struct vm_exec_instance_config_t *instance_config_ptr);
+vm_exec_result_t vm_exec_set_instance_config(struct vm_exec_executor_t *executor_ptr, const struct vm_exec_instance_config_t *instance_config_ptr, struct vm_exec_error_t *error);
 
 /**
  * Sets the number of points(gas) limit for the given instance.
  *
- * This function returns `VM_EXEC_OK` upon success, the code of the error otherwise. You can
- * use `vm_exec_last_error_message()` to get the error message.
+ * This function returns `VM_EXEC_OK` upon success, the code of the error otherwise,
+ * with its short message in `error`, and its legacy message as the last error (see `capi_error`).
  *
  * # Safety
  *
  * C API function, works with raw object pointers.
  */
-vm_exec_result_t vm_exec_instance_set_points_limit(const struct vm_exec_instance_t *instance_ptr, uint64_t limit);
+vm_exec_result_t vm_exec_instance_set_points_limit(const struct vm_exec_instance_t *instance_ptr, uint64_t limit, struct vm_exec_error_t *error);
 
 /**
  * Sets the number of points(gas) for the given instance.
  *
- * This function returns `VM_EXEC_OK` upon success, the code of the error otherwise. You can
- * use `vm_exec_last_error_message()` to get the error message.
+ * This function returns `VM_EXEC_OK` upon success, the code of the error otherwise,
+ * with its short message in `error`, and its legacy message as the last error (see `capi_error`).
  *
  * # Safety
  *
  * C API function, works with raw object pointers.
  */
-vm_exec_result_t vm_exec_instance_set_points_used(const struct vm_exec_instance_t *instance_ptr, uint64_t points);
+vm_exec_result_t vm_exec_instance_set_points_used(const struct vm_exec_instance_t *instance_ptr, uint64_t points, struct vm_exec_error_t *error);
 
 /**
  * Returns the number of points(gas) used by the given instance.
@@ -853,10 +848,10 @@ uint64_t vm_exec_instance_get_points_used(const struct vm_exec_instance_t *insta
  *
  * Writes the binary into `dest_buffer` and returns its length. If the buffer is too small,
  * nothing is written and the required length is returned, so the caller can retry with a
- * bigger buffer. Returns `-1` on error, see `vm_exec_last_error_message`.
+ * bigger buffer. Returns `-1` on error, with the message in `error`.
  *
  * # Safety
  *
  * C API function, works with raw pointers.
  */
-int vm_wat_to_wasm(const uint8_t *wat_ptr, int wat_len, uint8_t *dest_buffer, int dest_buffer_len);
+int vm_wat_to_wasm(const uint8_t *wat_ptr, int wat_len, uint8_t *dest_buffer, int dest_buffer_len, struct vm_exec_error_t *error);

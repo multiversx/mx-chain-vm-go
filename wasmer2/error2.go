@@ -19,7 +19,8 @@ var ErrCachingFailed = errors.New("instance caching failed")
 // package was compiled with.
 var ErrHeaderMismatch = errors.New("the executor library does not match its C header (libvmexeccapi.h): rebuild the library or update the header")
 
-// GetLastError returns the last error message if any, otherwise returns an error.
+// GetLastError returns the last error message if any, otherwise returns an error: the legacy
+// message of the last error of the executor on this thread.
 func GetLastError() (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -42,21 +43,6 @@ func GetLastError() (string, error) {
 	return cGoString(errorMessagePointer), nil
 }
 
-// GetLastShortError returns the short message of the last error: `<prefix>: <reason>`, at most
-// 127 bytes (see the error module of the executor). Empty when the last error has none: an error
-// of the C API itself, or a panic.
-func GetLastShortError() string {
-	runtime.LockOSThread()
-	defer runtime.UnlockOSThread()
-
-	var buffer = make([]cChar, cShortMessageBufferLen)
-	var bufferPointer = (*cChar)(unsafe.Pointer(&buffer[0]))
-	if cWasmerLastErrorShortMessage(bufferPointer, cInt(len(buffer))) <= 0 {
-		return ""
-	}
-	return cGoString(bufferPointer)
-}
-
 // ExecutorError is an error reported by the executor: its code (see errorCodes.go) and its
 // message. Errors returned by this package wrap it, so that the host can read the code with
 // errors.As.
@@ -73,11 +59,13 @@ func (executorError *ExecutorError) Error() string {
 	return executorError.Message
 }
 
-// newExecutorError reads the message of the last error of the executor, for the given result:
-// the short one with centralizedErrors, when there is one.
-func newExecutorError(result cWasmerResultT, centralizedErrors bool) *ExecutorError {
+// newExecutorError is the error of a failed call of the executor. The executor writes it in two
+// places: with centralizedErrors, its short message is read from the error struct of the call;
+// otherwise, its legacy message is the last error of the thread (the caller locks the thread
+// around the call). The last error is meant to go away with the flag.
+func newExecutorError(result cWasmerResultT, cError *cWasmerErrorT, centralizedErrors bool) *ExecutorError {
 	if centralizedErrors {
-		shortMessage := GetLastShortError()
+		shortMessage := cWasmerShortMessage(cError)
 		if shortMessage != "" {
 			return &ExecutorError{
 				Code:    uint32(result),
@@ -98,8 +86,8 @@ func newExecutorError(result cWasmerResultT, centralizedErrors bool) *ExecutorEr
 // newWrappedError returns target, followed by the error of the executor for the given result
 // (`target: message`), wrapping both. With centralizedErrors, the short message of the executor
 // already names the operation, and is returned alone.
-func newWrappedError(target error, result cWasmerResultT, centralizedErrors bool) error {
-	executorError := newExecutorError(result, centralizedErrors)
+func newWrappedError(target error, result cWasmerResultT, cError *cWasmerErrorT, centralizedErrors bool) error {
+	executorError := newExecutorError(result, cError, centralizedErrors)
 	if centralizedErrors && executorError.Code > CodePanic {
 		return executorError
 	}
@@ -116,11 +104,11 @@ func newWrappedError(target error, result cWasmerResultT, centralizedErrors bool
 // Without it, the messages must stay those of the released VM: every error gets the prefix,
 // except CodeInvalidExportName, since the released VM checked the export names itself, after the
 // instance was created, and its error had no prefix ("invalid function (invalid name): <name>").
-func newInstantiationError(result cWasmerResultT, centralizedErrors bool) error {
+func newInstantiationError(result cWasmerResultT, cError *cWasmerErrorT, centralizedErrors bool) error {
 	if centralizedErrors {
-		return newWrappedError(ErrFailedInstantiation, result, true)
+		return newWrappedError(ErrFailedInstantiation, result, cError, true)
 	}
-	executorError := newExecutorError(result, false)
+	executorError := newExecutorError(result, cError, false)
 	if executorError.Code == CodeInvalidExportName {
 		return executorError
 	}

@@ -46,10 +46,11 @@ func (memory *Wasmer2Memory) Grow(numberOfPages uint32) error {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 
-	var growResult = cWasmerMemoryGrow(memory.cgoInstance, cUint32T(numberOfPages))
+	var cError cWasmerErrorT
+	var growResult = cWasmerMemoryGrow(memory.cgoInstance, cUint32T(numberOfPages), &cError)
 
 	if growResult != cWasmerOk {
-		executorError := newExecutorError(growResult, memory.centralizedErrors)
+		executorError := newExecutorError(growResult, &cError, memory.centralizedErrors)
 		if memory.centralizedErrors {
 			return executorError
 		}

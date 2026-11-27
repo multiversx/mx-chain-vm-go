@@ -30,6 +30,10 @@ type cWasmerCompilationOptions C.vm_exec_compilation_options_t
 type cWasmerInstanceConfigT C.vm_exec_instance_config_t
 type cWasmerVmHookPointers = C.vm_exec_vm_hook_c_func_pointers
 
+// cWasmerErrorT holds the short message of the error of one call of the executor: the call fills
+// it on failure.
+type cWasmerErrorT C.vm_exec_error_t
+
 const cWasmerOk = C.VM_EXEC_OK
 
 // toCWasmerCompilationOptions converts field-by-field instead of reinterpreting
@@ -75,9 +79,11 @@ func cWasmerHeaderHash() uint64 {
 
 func cWasmerSetLogLevel(
 	value uint64,
+	cError *cWasmerErrorT,
 ) cWasmerResultT {
 	return (cWasmerResultT)(C.vm_exec_set_log_level(
 		(C.uint64_t)(value),
+		(*C.vm_exec_error_t)(cError),
 	))
 }
 
@@ -88,24 +94,28 @@ func cWasmerForceInstallSighandlers() {
 func cWasmerExecutorSetInstanceConfig(
 	executor *cWasmerExecutorT,
 	instanceConfig *cWasmerInstanceConfigT,
+	cError *cWasmerErrorT,
 ) cWasmerResultT {
 	return (cWasmerResultT)(C.vm_exec_set_instance_config(
 		(*C.vm_exec_executor_t)(executor),
 		(*C.vm_exec_instance_config_t)(instanceConfig),
+		(*C.vm_exec_error_t)(cError),
 	))
 }
 
-func cWasmerInstanceSetGasLimit(instance *cWasmerInstanceT, gasLimit uint64) cWasmerResultT {
+func cWasmerInstanceSetGasLimit(instance *cWasmerInstanceT, gasLimit uint64, cError *cWasmerErrorT) cWasmerResultT {
 	return (cWasmerResultT)(C.vm_exec_instance_set_points_limit(
 		(*C.vm_exec_instance_t)(instance),
 		(C.uint64_t)(gasLimit),
+		(*C.vm_exec_error_t)(cError),
 	))
 }
 
-func cWasmerInstanceSetPointsUsed(instance *cWasmerInstanceT, points uint64) cWasmerResultT {
+func cWasmerInstanceSetPointsUsed(instance *cWasmerInstanceT, points uint64, cError *cWasmerErrorT) cWasmerResultT {
 	return (cWasmerResultT)(C.vm_exec_instance_set_points_used(
 		(*C.vm_exec_instance_t)(instance),
 		(C.uint64_t)(points),
+		(*C.vm_exec_error_t)(cError),
 	))
 }
 
@@ -115,10 +125,11 @@ func cWasmerInstanceGetPointsUsed(instance *cWasmerInstanceT) uint64 {
 	))
 }
 
-func cWasmerInstanceSetBreakpointValue(instance *cWasmerInstanceT, value uint64) cWasmerResultT {
+func cWasmerInstanceSetBreakpointValue(instance *cWasmerInstanceT, value uint64, cError *cWasmerErrorT) cWasmerResultT {
 	return (cWasmerResultT)(C.vm_exec_instance_set_breakpoint_value(
 		(*C.vm_exec_instance_t)(instance),
 		(C.uint64_t)(value),
+		(*C.vm_exec_error_t)(cError),
 	))
 }
 
@@ -132,11 +143,13 @@ func cWasmerInstanceCache(
 	instance *cWasmerInstanceT,
 	cacheBytes **cUchar,
 	cacheLen *cUint32T,
+	cError *cWasmerErrorT,
 ) cWasmerResultT {
 	return (cWasmerResultT)(C.vm_exec_instance_cache(
 		(*C.vm_exec_instance_t)(instance),
 		(**C.uchar)(unsafe.Pointer(cacheBytes)),
 		(*C.uint32_t)(cacheLen),
+		(*C.vm_exec_error_t)(cError),
 	))
 }
 
@@ -146,6 +159,7 @@ func cWasmerInstanceFromCache(
 	cacheBytes *cUchar,
 	cacheLen cUint32T,
 	options *cWasmerCompilationOptions,
+	cError *cWasmerErrorT,
 ) cWasmerResultT {
 	return (cWasmerResultT)(C.vm_exec_instance_from_cache(
 		(*C.vm_exec_executor_t)(executor),
@@ -153,16 +167,19 @@ func cWasmerInstanceFromCache(
 		(*C.uchar)(cacheBytes),
 		(C.uint32_t)(cacheLen),
 		(*C.vm_exec_compilation_options_t)(options),
+		(*C.vm_exec_error_t)(cError),
 	))
 }
 
 func cWasmerNewExecutor(
 	executor **cWasmerExecutorT,
 	vmHookPointersPtrPtr unsafe.Pointer,
+	cError *cWasmerErrorT,
 ) cWasmerResultT {
 	return (cWasmerResultT)(C.vm_exec_new_executor(
 		(**C.vm_exec_executor_t)(unsafe.Pointer(executor)),
 		(**C.vm_exec_vm_hook_c_func_pointers)(vmHookPointersPtrPtr),
+		(*C.vm_exec_error_t)(cError),
 	))
 }
 
@@ -172,6 +189,7 @@ func cWasmerInstantiateWithOptions(
 	wasmBytes *cUchar,
 	wasmBytesLength cUint,
 	options *cWasmerCompilationOptions,
+	cError *cWasmerErrorT,
 ) cWasmerResultT {
 	return (cWasmerResultT)(C.vm_exec_new_instance(
 		(*C.vm_exec_executor_t)(executor),
@@ -179,16 +197,19 @@ func cWasmerInstantiateWithOptions(
 		(*C.uchar)(wasmBytes),
 		(C.uint)(wasmBytesLength),
 		(*C.vm_exec_compilation_options_t)(options),
+		(*C.vm_exec_error_t)(cError),
 	))
 }
 
 func cWasmerInstanceCall(
 	instance *cWasmerInstanceT,
 	name *cChar,
+	cError *cWasmerErrorT,
 ) cWasmerResultT {
 	return (cWasmerResultT)(C.vm_exec_instance_call(
 		(*C.vm_exec_instance_t)(instance),
 		(*C.char)(name),
+		(*C.vm_exec_error_t)(cError),
 	))
 }
 
@@ -226,16 +247,18 @@ func cWasmerInstanceExportedFunctionNames(instance *cWasmerInstanceT, buffer *cC
 	))
 }
 
-func cWasmerCheckSignatures(instance *cWasmerInstanceT) cInt {
+func cWasmerCheckSignatures(instance *cWasmerInstanceT, cError *cWasmerErrorT) cInt {
 	return (cInt)(C.vm_check_signatures(
 		(*C.vm_exec_instance_t)(instance),
+		(*C.vm_exec_error_t)(cError),
 	))
 }
 
-func cWasmerExecutorContextDataSet(executor *cWasmerExecutorT, vmHooksPtr unsafe.Pointer) {
+func cWasmerExecutorContextDataSet(executor *cWasmerExecutorT, vmHooksPtr unsafe.Pointer, cError *cWasmerErrorT) {
 	C.vm_exec_executor_set_vm_hooks_ptr(
 		(*C.vm_exec_executor_t)(executor),
 		vmHooksPtr,
+		(*C.vm_exec_error_t)(cError),
 	)
 }
 
@@ -251,30 +274,10 @@ func cWasmerInstanceDestroy(instance *cWasmerInstanceT) {
 	)
 }
 
-func cWasmerInstanceReset(instance *cWasmerInstanceT) cWasmerResultT {
+func cWasmerInstanceReset(instance *cWasmerInstanceT, cError *cWasmerErrorT) cWasmerResultT {
 	return (cWasmerResultT)(C.vm_exec_instance_reset(
 		(*C.vm_exec_instance_t)(instance),
-	))
-}
-
-func cWasmerLastErrorLength() cInt {
-	return (cInt)(C.vm_exec_last_error_length())
-}
-
-// cShortMessageBufferLen is the size of a buffer that holds any short message.
-const cShortMessageBufferLen = C.VM_EXEC_SHORT_MESSAGE_BUFFER_LEN
-
-func cWasmerLastErrorShortMessage(buffer *cChar, length cInt) cInt {
-	return (cInt)(C.vm_exec_last_error_short_message(
-		(*C.char)(buffer),
-		(C.int)(length),
-	))
-}
-
-func cWasmerLastErrorMessage(buffer *cChar, length cInt) cInt {
-	return (cInt)(C.vm_exec_last_error_message(
-		(*C.char)(buffer),
-		(C.int)(length),
+		(*C.vm_exec_error_t)(cError),
 	))
 }
 
@@ -290,10 +293,11 @@ func cWasmerMemoryData(instance *cWasmerInstanceT) *cUint8T {
 	))
 }
 
-func cWasmerMemoryGrow(instance *cWasmerInstanceT, numberOfPages cUint32T) cWasmerResultT {
+func cWasmerMemoryGrow(instance *cWasmerInstanceT, numberOfPages cUint32T, cError *cWasmerErrorT) cWasmerResultT {
 	return (cWasmerResultT)(C.vm_exec_instance_memory_grow(
 		(*C.vm_exec_instance_t)(instance),
 		(C.uint32_t)(numberOfPages),
+		(*C.vm_exec_error_t)(cError),
 	))
 }
 
@@ -313,11 +317,28 @@ func cGoStringN(string *cChar, length cInt) string {
 	return C.GoStringN((*C.char)(string), (C.int)(length))
 }
 
-func cWasmerWatToWasm(wat *uint8, watLen cInt, dest *uint8, destLen cInt) cInt {
+func cWasmerWatToWasm(wat *uint8, watLen cInt, dest *uint8, destLen cInt, cError *cWasmerErrorT) cInt {
 	return (cInt)(C.vm_wat_to_wasm(
 		(*C.uint8_t)(wat),
 		(C.int)(watLen),
 		(*C.uint8_t)(dest),
 		(C.int)(destLen),
+		(*C.vm_exec_error_t)(cError),
+	))
+}
+
+// cWasmerShortMessage reads the short message of a failed call, empty when it has none.
+func cWasmerShortMessage(cError *cWasmerErrorT) string {
+	return C.GoString(&cError.short_message[0])
+}
+
+func cWasmerLastErrorLength() cInt {
+	return (cInt)(C.vm_exec_last_error_length())
+}
+
+func cWasmerLastErrorMessage(buffer *cChar, length cInt) cInt {
+	return (cInt)(C.vm_exec_last_error_message(
+		(*C.char)(buffer),
+		(C.int)(length),
 	))
 }

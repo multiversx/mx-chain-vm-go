@@ -21,7 +21,7 @@ func WatToWasm(wat []byte) ([]byte, error) {
 	// the binary is usually smaller than the text; if not, the executor tells us the size needed
 	wasm := make([]byte, len(wat)+64)
 	for attempt := 0; attempt < 2; attempt++ {
-		n := cWasmerWatToWasm(&wat[0], cInt(len(wat)), &wasm[0], cInt(len(wasm)))
+		n := cWasmerWatToWasm(&wat[0], cInt(len(wat)), &wasm[0], cInt(len(wasm)), nil)
 		if n < 0 {
 			message, _ := GetLastError()
 			return nil, fmt.Errorf("WAT assembly failed: %s", message)

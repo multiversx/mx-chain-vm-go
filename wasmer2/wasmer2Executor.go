@@ -42,13 +42,15 @@ func CreateExecutor() (*Wasmer2Executor, error) {
 
 	var cExecutor *cWasmerExecutorT
 
+	var cError cWasmerErrorT
 	var result = cWasmerNewExecutor(
 		&cExecutor,
 		localPtrPtr,
+		&cError,
 	)
 
 	if result != cWasmerOk {
-		return nil, newInstantiationError(result, false)
+		return nil, newInstantiationError(result, &cError, false)
 	}
 
 	cWasmerForceInstallSighandlers()
@@ -87,9 +89,10 @@ func (wasmerExecutor *Wasmer2Executor) SetInstanceConfig(instanceConfig executor
 	opcodeCost := *instanceConfig.OpcodeCost
 	wasmerExecutor.opcodeCost = &opcodeCost
 	cInstanceConfig := toCWasmerInstanceConfig(instanceConfig, wasmerExecutor.opcodeCost)
-	result := cWasmerExecutorSetInstanceConfig(wasmerExecutor.cgoExecutor, &cInstanceConfig)
+	var cError cWasmerErrorT
+	result := cWasmerExecutorSetInstanceConfig(wasmerExecutor.cgoExecutor, &cInstanceConfig, &cError)
 	if result != cWasmerOk {
-		return newInstantiationError(result, instanceConfig.CentralizedErrors)
+		return newInstantiationError(result, &cError, instanceConfig.CentralizedErrors)
 	}
 	wasmerExecutor.centralizedErrors = instanceConfig.CentralizedErrors
 
@@ -130,16 +133,18 @@ func (wasmerExecutor *Wasmer2Executor) NewInstanceWithOptions(
 	}
 
 	cOptions := toCWasmerCompilationOptions(options)
+	var cError cWasmerErrorT
 	var compileResult = cWasmerInstantiateWithOptions(
 		wasmerExecutor.cgoExecutor,
 		&cInstance,
 		codePointer,
 		cUint(len(contractCode)),
 		&cOptions,
+		&cError,
 	)
 
 	if compileResult != cWasmerOk {
-		return nil, newInstantiationError(compileResult, wasmerExecutor.centralizedErrors)
+		return nil, newInstantiationError(compileResult, &cError, wasmerExecutor.centralizedErrors)
 	}
 
 	return newInstance(cInstance, wasmerExecutor.centralizedErrors)
@@ -163,16 +168,18 @@ func (wasmerExecutor *Wasmer2Executor) NewInstanceFromCompiledCodeWithOptions(
 	}
 
 	cOptions := toCWasmerCompilationOptions(options)
+	var cError cWasmerErrorT
 	var compileResult = cWasmerInstanceFromCache(
 		wasmerExecutor.cgoExecutor,
 		&cInstance,
 		(*cUchar)(unsafe.Pointer(&compiledCode[0])),
 		cUint32T(len(compiledCode)),
 		&cOptions,
+		&cError,
 	)
 
 	if compileResult != cWasmerOk {
-		return nil, newInstantiationError(compileResult, wasmerExecutor.centralizedErrors)
+		return nil, newInstantiationError(compileResult, &cError, wasmerExecutor.centralizedErrors)
 	}
 
 	return newInstance(cInstance, wasmerExecutor.centralizedErrors)
@@ -189,5 +196,5 @@ func (wasmerExecutor *Wasmer2Executor) initVMHooks(vmHooks executor.VMHooks) {
 	localPtr := uintptr(unsafe.Pointer(&wasmerExecutor.vmHooks))
 	wasmerExecutor.vmHooksPtr = localPtr
 	wasmerExecutor.vmHooksPtrPtr = unsafe.Pointer(&localPtr)
-	cWasmerExecutorContextDataSet(wasmerExecutor.cgoExecutor, wasmerExecutor.vmHooksPtrPtr)
+	cWasmerExecutorContextDataSet(wasmerExecutor.cgoExecutor, wasmerExecutor.vmHooksPtrPtr, nil)
 }
