@@ -397,9 +397,7 @@ func makeInstanceConfig(
 	if vmHardeningV1 {
 		instanceConfig.OpcodeVersion = executor.OpcodeVersionV1_1
 		instanceConfig.DisallowStartFunction = true
-		instanceConfig.DisallowRefParams = true
-		instanceConfig.DisallowV128Declarations = true
-		instanceConfig.DisallowFloatDeclarations = true
+		instanceConfig.ValueTypeWhitelist = true
 		instanceConfig.DisallowTextFormat = true
 		instanceConfig.MeterLocalsPerFunction = true
 		instanceConfig.StackModelVersion = executor.StackModelV1_0

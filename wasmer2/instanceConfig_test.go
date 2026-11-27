@@ -24,9 +24,9 @@ func testInstanceConfig(t *testing.T, opcodeVersion executor.OpcodeVersion, disa
 	}
 }
 
-func testInstanceConfigRefParams(t *testing.T, disallowRefParams bool) executor.InstanceConfig {
+func testInstanceConfigRefParams(t *testing.T, valueTypeWhitelist bool) executor.InstanceConfig {
 	config := testInstanceConfig(t, executor.OpcodeVersionV1_0, false)
-	config.DisallowRefParams = disallowRefParams
+	config.ValueTypeWhitelist = valueTypeWhitelist
 	return config
 }
 

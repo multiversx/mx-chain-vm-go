@@ -39,21 +39,13 @@ type InstanceConfig struct {
 	// start function, which would otherwise run as part of instantiation.
 	DisallowStartFunction bool
 
-	// DisallowRefParams makes the executor reject contracts where a function or import
-	// signature has a reference-typed (funcref, externref) parameter or result. The compiler
-	// cannot handle those and panics, so the check runs before compilation.
-	DisallowRefParams bool
-
-	// DisallowV128Declarations makes the executor reject contracts that declare the v128 (SIMD) type
-	// anywhere (signatures, globals, locals, block types), and turns SIMD off in the engine.
-	// No SIMD opcode is allowed, but the compiler panics on some v128 declarations, and
-	// compiles others on x86_64 only.
-	DisallowV128Declarations bool
-
-	// DisallowFloatDeclarations makes the executor reject contracts that declare the f32 or f64 type
-	// anywhere (signatures, globals, locals, block types). The float opcodes are not allowed,
-	// so a declared float is never computed with.
-	DisallowFloatDeclarations bool
+	// ValueTypeWhitelist makes the executor accept the value types i32 and i64 only, wherever a value
+	// type can be declared (signatures, globals, locals, block results, typed select), and refuse
+	// everything else, including types a later parser adds; a block may not have a function type
+	// (multi-value). It also turns SIMD off in the engine. The other types have no use in a
+	// contract, and the compiler panics on some of them (reference-typed signatures, some v128
+	// declarations). Without it (legacy), any type the validator accepts is accepted.
+	ValueTypeWhitelist bool
 
 	// DisallowTextFormat makes the executor accept contract code in the binary format only: code
 	// that does not start with the wasm magic and version 1 is rejected. Without it (legacy), code

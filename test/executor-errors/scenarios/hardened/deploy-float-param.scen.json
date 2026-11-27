@@ -62,7 +62,7 @@
         {
             "step": "scCall",
             "txId": "sync",
-            "comment": "deployed by a contract, in the transaction: status 10: could not create wasmer instance: float types not allowed",
+            "comment": "deployed by a contract, in the transaction: status 10: could not create wasmer instance: value type not allowed (float)",
             "tx": {
                 "from": "address:owner",
                 "to": "sc:recorder",
@@ -75,7 +75,7 @@
             "expect": {
                 "out": "*",
                 "status": "10",
-                "message": "str:could not create wasmer instance: float types not allowed",
+                "message": "str:could not create wasmer instance: value type not allowed (float)",
                 "logs": "*",
                 "gas": "*",
                 "refund": "*"
@@ -84,7 +84,7 @@
         {
             "step": "scCall",
             "txId": "async",
-            "comment": "deployed by a contract, through an async call, whose callback stores the error: status 10: could not create wasmer instance: float types not allowed",
+            "comment": "deployed by a contract, through an async call, whose callback stores the error: status 10: could not create wasmer instance: value type not allowed (float)",
             "tx": {
                 "from": "address:owner",
                 "to": "sc:recorder",
@@ -111,7 +111,7 @@
                     "balance": "*",
                     "storage": {
                         "str:lastErrorCode": "10",
-                        "str:lastErrorMessage": "str:could not create wasmer instance: float types not allowed",
+                        "str:lastErrorMessage": "str:could not create wasmer instance: value type not allowed (float)",
                         "str:outcomeCount": "1",
                         "+": ""
                     },

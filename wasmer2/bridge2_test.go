@@ -112,9 +112,7 @@ func TestToCWasmerInstanceConfig_CoversAllFields(t *testing.T) {
 		MaxMemoryGrow:              2,
 		MaxMemoryGrowDelta:         3,
 		DisallowStartFunction:      true,
-		DisallowRefParams:          true,
-		DisallowV128Declarations:   true,
-		DisallowFloatDeclarations:  true,
+		ValueTypeWhitelist:         true,
 		DisallowTextFormat:         true,
 		StackModelVersion:          executor.StackModelV1_0,
 		CentralizedErrors:          true,
@@ -126,9 +124,7 @@ func TestToCWasmerInstanceConfig_CoversAllFields(t *testing.T) {
 	require.True(t, bool(cConfig.centralized_errors))
 	require.True(t, bool(cConfig.disallow_non_function_imports))
 	require.True(t, bool(cConfig.disallow_start_function))
-	require.True(t, bool(cConfig.disallow_ref_params))
-	require.True(t, bool(cConfig.disallow_v128_declarations))
-	require.True(t, bool(cConfig.disallow_float_declarations))
+	require.True(t, bool(cConfig.value_type_whitelist))
 	require.True(t, bool(cConfig.disallow_text_format))
 	require.True(t, bool(cConfig.meter_locals_per_function))
 	require.Equal(t, uint32(1), uint32(cConfig.unmetered_locals))
@@ -160,14 +156,12 @@ func TestInstanceConfig_FFILayout(t *testing.T) {
 	require.Equal(t, opcodeCost+16, unsafe.Offsetof(c.max_memory_grow))
 	require.Equal(t, opcodeCost+20, unsafe.Offsetof(c.max_memory_grow_delta))
 	require.Equal(t, opcodeCost+24, unsafe.Offsetof(c.disallow_start_function))
-	require.Equal(t, opcodeCost+25, unsafe.Offsetof(c.disallow_ref_params))
-	require.Equal(t, opcodeCost+26, unsafe.Offsetof(c.disallow_v128_declarations))
-	require.Equal(t, opcodeCost+27, unsafe.Offsetof(c.disallow_float_declarations))
-	require.Equal(t, opcodeCost+28, unsafe.Offsetof(c.disallow_text_format))
-	// 3 bytes of padding
-	require.Equal(t, opcodeCost+32, unsafe.Offsetof(c.stack_model_version))
-	require.Equal(t, opcodeCost+36, unsafe.Offsetof(c.centralized_errors))
-	require.Equal(t, opcodeCost+37, unsafe.Offsetof(c.disallow_non_function_imports))
+	require.Equal(t, opcodeCost+25, unsafe.Offsetof(c.value_type_whitelist))
+	require.Equal(t, opcodeCost+26, unsafe.Offsetof(c.disallow_text_format))
+	// 1 byte of padding
+	require.Equal(t, opcodeCost+28, unsafe.Offsetof(c.stack_model_version))
+	require.Equal(t, opcodeCost+32, unsafe.Offsetof(c.centralized_errors))
+	require.Equal(t, opcodeCost+33, unsafe.Offsetof(c.disallow_non_function_imports))
 	// 2 bytes of padding
-	require.Equal(t, opcodeCost+40, unsafe.Sizeof(c))
+	require.Equal(t, opcodeCost+36, unsafe.Sizeof(c))
 }

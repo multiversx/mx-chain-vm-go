@@ -488,9 +488,7 @@ typedef struct vm_exec_instance_config_t {
   uint32_t max_memory_grow;
   uint32_t max_memory_grow_delta;
   bool disallow_start_function;
-  bool disallow_ref_params;
-  bool disallow_v128_declarations;
-  bool disallow_float_declarations;
+  bool value_type_whitelist;
   bool disallow_text_format;
   uint32_t stack_model_version;
   bool centralized_errors;

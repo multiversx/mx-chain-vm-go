@@ -1,7 +1,7 @@
 repo: https://github.com/multiversx/mx-vm-executor-rs
 branch: error-enum
-commit: 0858143e2ead49a71fea7e6cb6bd9133c35004d0
-commit-message: wasmer 2 - more memory validation
+commit: ae0b592d62b4d9f9beb039f74897d366d854fe6f
+commit-message: wasmer 2 - value type check refactor - type name in error
 dirty: no
 wasmer-fork-commit: 294849966131e5ae981d731b5212d97def2b95cf
 wasmer-fork-patch: /Users/andreim/multiversx/chain/wasmer-fork-private
