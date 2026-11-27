@@ -1,0 +1,160 @@
+deploy deep_blocks direct:   ok
+deploy deep_blocks sync:     ok
+deploy deep_blocks async:    ok
+deploy deep_blocks fallible: ok
+deploy empty direct:   status  9, message "invalid contract code"
+deploy empty sync:     status 10, message "account not found: 000000000000000005006465706c6f7965642d73796e635f5f5f5f5f5f5f5f5f"
+deploy empty async:    status 10, message "account not found: 000000000000000005006465706c6f7965642d73796e635f5f5f5f5f5f5f5f5f"
+deploy empty fallible: status  1, message ""
+deploy endpoint_with_params direct:   status  9, message "invalid contract code"
+deploy endpoint_with_params sync:     status 10, message "invalid function (nonvoid signature)"
+deploy endpoint_with_params async:    status 10, message "invalid function (nonvoid signature)"
+deploy endpoint_with_params fallible: status  1, message ""
+deploy float_op direct:   status  9, message "invalid contract code"
+deploy float_op sync:     status 10, message "could not create wasmer instance: WebAssembly translation error: Error in middleware metering_middleware: Unsupported operator: F32Const { value: Ieee32(1065353216) }"
+deploy float_op async:    status 10, message "could not create wasmer instance: WebAssembly translation error: Error in middleware metering_middleware: Unsupported operator: F32Const { value: Ieee32(1065353216) }"
+deploy float_op fallible: status  1, message ""
+deploy float_param direct:   ok
+deploy float_param sync:     ok
+deploy float_param async:    ok
+deploy float_param fallible: ok
+deploy import_global direct:   status  9, message "invalid contract code"
+deploy import_global sync:     status 10, message "could not create wasmer instance: Error while importing \"env\".\"g\": unknown import. Expected Global(GlobalType { ty: I32, mutability: Const })"
+deploy import_global async:    status 10, message "could not create wasmer instance: Error while importing \"env\".\"g\": unknown import. Expected Global(GlobalType { ty: I32, mutability: Const })"
+deploy import_global fallible: status  1, message ""
+deploy import_memory direct:   status  9, message "invalid contract code"
+deploy import_memory sync:     status 10, message "could not create wasmer instance: Error while importing \"env\".\"memory\": unknown import. Expected Memory(MemoryType { minimum: 1 pages, maximum: None, shared: false })"
+deploy import_memory async:    status 10, message "could not create wasmer instance: Error while importing \"env\".\"memory\": unknown import. Expected Memory(MemoryType { minimum: 1 pages, maximum: None, shared: false })"
+deploy import_memory fallible: status  1, message ""
+deploy import_table direct:   status  9, message "invalid contract code"
+deploy import_table sync:     status 10, message "invalid contract code: imported tables are not supported"
+deploy import_table async:    status 10, message "invalid contract code: imported tables are not supported"
+deploy import_table fallible: status  1, message ""
+deploy import_wrong_signature direct:   status  9, message "invalid contract code"
+deploy import_wrong_signature sync:     status 10, message "could not create wasmer instance: Error while importing \"env\".\"getGasLeft\": incompatible import type. Expected Function(FunctionType { params: [I32], results: [] }) but received Function(FunctionType { params: [], results: [I64] })"
+deploy import_wrong_signature async:    status 10, message "could not create wasmer instance: Error while importing \"env\".\"getGasLeft\": incompatible import type. Expected Function(FunctionType { params: [I32], results: [] }) but received Function(FunctionType { params: [], results: [I64] })"
+deploy import_wrong_signature fallible: status  1, message ""
+deploy init_traps_named direct:   status 10, message "execution failed"
+deploy init_traps_named sync:     status 10, message "execution failed"
+deploy init_traps_named async:    status 10, message "execution failed"
+deploy init_traps_named fallible: status  1, message ""
+deploy init_traps direct:   status 10, message "execution failed"
+deploy init_traps sync:     status 10, message "execution failed"
+deploy init_traps async:    status 10, message "execution failed"
+deploy init_traps fallible: status  1, message ""
+deploy invalid_export_name_dash direct:   status  9, message "invalid contract code"
+deploy invalid_export_name_dash sync:     status 10, message "invalid function (invalid name): bad-name"
+deploy invalid_export_name_dash async:    status 10, message "invalid function (invalid name): bad-name"
+deploy invalid_export_name_dash fallible: status  1, message ""
+deploy invalid_export_name_pipe direct:   ok
+deploy invalid_export_name_pipe sync:     ok
+deploy invalid_export_name_pipe async:    ok
+deploy invalid_export_name_pipe fallible: ok
+deploy malformed direct:   status  9, message "invalid contract code"
+deploy malformed sync:     status 10, message "invalid contract code: section size exceeds bytecode length"
+deploy malformed async:    status 10, message "invalid contract code: section size exceeds bytecode length"
+deploy malformed fallible: status  1, message ""
+deploy memory_grow_count direct:   status  9, message "invalid contract code"
+deploy memory_grow_count sync:     status 10, message "could not create wasmer instance: WebAssembly translation error: Error in middleware MemoryGrowLimit: memory.grow limit exceeded"
+deploy memory_grow_count async:    status 10, message "could not create wasmer instance: WebAssembly translation error: Error in middleware MemoryGrowLimit: memory.grow limit exceeded"
+deploy memory_grow_count fallible: status  1, message ""
+deploy memory_grow_limit direct:   ok
+deploy memory_grow_limit sync:     ok
+deploy memory_grow_limit async:    ok
+deploy memory_grow_limit fallible: ok
+deploy memory_max_below_min direct:   status  9, message "invalid contract code"
+deploy memory_max_below_min sync:     status 10, message "could not create wasmer instance: Validation error: size minimum must not be greater than maximum (at offset 21)"
+deploy memory_max_below_min async:    status 10, message "could not create wasmer instance: Validation error: size minimum must not be greater than maximum (at offset 21)"
+deploy memory_max_below_min fallible: status  1, message ""
+deploy memory_not_exported direct:   status  9, message "invalid contract code"
+deploy memory_not_exported sync:     status 10, message "could not create wasmer instance: no memory declared in smart contract"
+deploy memory_not_exported async:    status 10, message "could not create wasmer instance: no memory declared in smart contract"
+deploy memory_not_exported fallible: status  1, message ""
+deploy memory_too_large direct:   status  9, message "invalid contract code"
+deploy memory_too_large sync:     status 10, message "could not create wasmer instance: memory size exceeds maximum allowed"
+deploy memory_too_large async:    status 10, message "could not create wasmer instance: memory size exceeds maximum allowed"
+deploy memory_too_large fallible: status  1, message ""
+deploy multi_value_block direct:   status  9, message "invalid contract code"
+deploy multi_value_block sync:     status 10, message "could not create wasmer instance: Validation error: invalid result arity: func type returns multiple values (at offset 11)"
+deploy multi_value_block async:    status 10, message "could not create wasmer instance: Validation error: invalid result arity: func type returns multiple values (at offset 11)"
+deploy multi_value_block fallible: status  1, message ""
+deploy multiple_memories direct:   status  9, message "invalid contract code"
+deploy multiple_memories sync:     status 10, message "could not create wasmer instance: Validation error: multiple memories (at offset 18)"
+deploy multiple_memories async:    status 10, message "could not create wasmer instance: Validation error: multiple memories (at offset 18)"
+deploy multiple_memories fallible: status  1, message ""
+deploy no_memory direct:   status  9, message "invalid contract code"
+deploy no_memory sync:     status 10, message "could not create wasmer instance: no memory declared in smart contract"
+deploy no_memory async:    status 10, message "could not create wasmer instance: no memory declared in smart contract"
+deploy no_memory fallible: status  1, message ""
+deploy not_binary direct:   ok
+deploy not_binary sync:     ok
+deploy not_binary async:    ok
+deploy not_binary fallible: ok
+deploy ref_param direct:   ok
+deploy ref_param sync:     ok
+deploy ref_param async:    ok
+deploy ref_param fallible: ok
+deploy start_function direct:   ok
+deploy start_function sync:     ok
+deploy start_function async:    ok
+deploy start_function fallible: ok
+deploy table_externref direct:   status  9, message "invalid contract code"
+deploy table_externref sync:     status 10, message "invalid contract code: invalid table element type 0x6f"
+deploy table_externref async:    status 10, message "invalid contract code: invalid table element type 0x6f"
+deploy table_externref fallible: status  1, message ""
+deploy table_max_over_limit direct:   status  9, message "invalid contract code"
+deploy table_max_over_limit sync:     status 10, message "invalid contract code: table maximum 10001 exceeds limit 10000"
+deploy table_max_over_limit async:    status 10, message "invalid contract code: table maximum 10001 exceeds limit 10000"
+deploy table_max_over_limit fallible: status  1, message ""
+deploy table_min_over_max direct:   status  9, message "invalid contract code"
+deploy table_min_over_max sync:     status 10, message "invalid contract code: table minimum 2 exceeds maximum 1"
+deploy table_min_over_max async:    status 10, message "invalid contract code: table minimum 2 exceeds maximum 1"
+deploy table_min_over_max fallible: status  1, message ""
+deploy table_no_max direct:   status  9, message "invalid contract code"
+deploy table_no_max sync:     status 10, message "invalid contract code: table must specify a maximum size"
+deploy table_no_max async:    status 10, message "invalid contract code: table must specify a maximum size"
+deploy table_no_max fallible: status  1, message ""
+deploy unknown_import_module direct:   status  9, message "invalid contract code"
+deploy unknown_import_module sync:     status 10, message "could not create wasmer instance: Error while importing \"other\".\"getGasLeft\": unknown import. Expected Function(FunctionType { params: [], results: [I64] })"
+deploy unknown_import_module async:    status 10, message "could not create wasmer instance: Error while importing \"other\".\"getGasLeft\": unknown import. Expected Function(FunctionType { params: [], results: [I64] })"
+deploy unknown_import_module fallible: status  1, message ""
+deploy unknown_import direct:   status  9, message "invalid contract code"
+deploy unknown_import sync:     status 10, message "could not create wasmer instance: Error while importing \"env\".\"noSuchHostFunction\": unknown import. Expected Function(FunctionType { params: [], results: [] })"
+deploy unknown_import async:    status 10, message "could not create wasmer instance: Error while importing \"env\".\"noSuchHostFunction\": unknown import. Expected Function(FunctionType { params: [], results: [] })"
+deploy unknown_import fallible: status  1, message ""
+deploy unknown_section direct:   status  9, message "invalid contract code"
+deploy unknown_section sync:     status 10, message "could not create wasmer instance: Validation error: invalid section code: 32 (at offset 10)"
+deploy unknown_section async:    status 10, message "could not create wasmer instance: Validation error: invalid section code: 32 (at offset 10)"
+deploy unknown_section fallible: status  1, message ""
+deploy valid direct:   ok
+deploy valid sync:     ok
+deploy valid async:    ok
+deploy valid fallible: ok
+deploy validation_error direct:   status  9, message "invalid contract code"
+deploy validation_error sync:     status 10, message "could not create wasmer instance: Validation error: type mismatch: expected i32 but nothing on stack (at offset 52)"
+deploy validation_error async:    status 10, message "could not create wasmer instance: Validation error: type mismatch: expected i32 but nothing on stack (at offset 52)"
+deploy validation_error fallible: status  1, message ""
+call deep_recursion direct:   status 10, message "execution failed"
+call deep_recursion async:    status 10, message "execution failed"
+call deep_recursion fallible: status  1, message ""
+call infinite_loop direct:   status  5, message "not enough gas"
+call infinite_loop async:    status  5, message "not enough gas"
+call infinite_loop fallible: status  1, message ""
+call no_such_endpoint direct:   status  1, message "invalid function (not found)"
+call no_such_endpoint async:    status  1, message "invalid function (not found)"
+call no_such_endpoint fallible: status  1, message ""
+call ok direct:   ok
+call ok async:    ok
+call ok fallible: ok
+call signal_error direct:   status  4, message "custom error"
+call signal_error async:    status  4, message "custom error"
+call signal_error fallible: status  1, message ""
+call trap_div_zero direct:   status 10, message "execution failed"
+call trap_div_zero async:    status 10, message "execution failed"
+call trap_div_zero fallible: status  1, message ""
+call trap_out_of_bounds direct:   status 10, message "execution failed"
+call trap_out_of_bounds async:    status 10, message "execution failed"
+call trap_out_of_bounds fallible: status  1, message ""
+call trap_unreachable direct:   status 10, message "execution failed"
+call trap_unreachable async:    status 10, message "execution failed"
+call trap_unreachable fallible: status  1, message ""
