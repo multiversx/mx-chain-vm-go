@@ -1,5 +1,10 @@
 repo: https://github.com/multiversx/mx-vm-executor-rs
-branch: wasmer-stack-fix
-commit: 36f18da9745fed049978fb099254f808f36597c7
+branch: advisory2
+commit: f94b30c6b204a24288adc96c199571fb9cdd3865
+commit-message: CAPI - error code exported via cbindgen
 dirty: no
 wasmer-fork-commit: 294849966131e5ae981d731b5212d97def2b95cf
+wasmer-fork-patch: /Users/andreim/multiversx/chain/wasmer-fork-private
+wasmer-fork-patch-commit: b73e750b754967773f1ac74af3286d2a83c8f4cb
+wasmer-fork-patch-commit-message: singlepass x64: test the 32-bit operand of i32.clz/i32.ctz for zero with a 32-bit test
+wasmer-fork-patch-dirty: no

@@ -64,6 +64,11 @@ func (o *OutputContextMock) NewVMOutputAccountFromMockAccount(account *worldmock
 func (o *OutputContextMock) PushState() {
 }
 
+// PushStateChecked mocked method
+func (o *OutputContextMock) PushStateChecked() error {
+	return nil
+}
+
 // PopSetActiveState mocked method
 func (o *OutputContextMock) PopSetActiveState() {
 }
@@ -168,6 +173,11 @@ func (o *OutputContextMock) WriteLog(_ []byte, _ [][]byte, _ [][]byte) {}
 
 // WriteLogWithIdentifier mocked method
 func (o *OutputContextMock) WriteLogWithIdentifier(_ []byte, _ [][]byte, _ [][]byte, _ []byte) {
+}
+
+// NumLogs mocked method
+func (o *OutputContextMock) NumLogs() int {
+	return len(o.Logs)
 }
 
 // TransferValueOnly mocked method

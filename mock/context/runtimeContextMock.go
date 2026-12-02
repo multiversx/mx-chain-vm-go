@@ -35,6 +35,7 @@ type RuntimeContextMock struct {
 	AsyncCallInfo                      *vmhost.AsyncCallInfo
 	FixCorrectSmallIntAndGasLimitsFunc func() bool
 	OutputRollbackOnDestContextFunc    func() bool
+	FixRawHooksCopyGasLimitsFunc       func() bool
 	ComputeCodeHashFunc                func(code []byte) []byte
 	InstanceStackSize                  uint64
 	CurrentTxHash                      []byte
@@ -342,6 +343,14 @@ func (r *RuntimeContextMock) FixCorrectSmallIntAndGasLimits() bool {
 func (r *RuntimeContextMock) OutputRollbackOnDestContext() bool {
 	if r.OutputRollbackOnDestContextFunc != nil {
 		return r.OutputRollbackOnDestContextFunc()
+	}
+	return true
+}
+
+// FixRawHooksCopyGasLimits mocked method
+func (r *RuntimeContextMock) FixRawHooksCopyGasLimits() bool {
+	if r.FixRawHooksCopyGasLimitsFunc != nil {
+		return r.FixRawHooksCopyGasLimitsFunc()
 	}
 	return true
 }

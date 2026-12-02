@@ -37,6 +37,9 @@ type wrappableError struct {
 
 // WrapError constructs a WrappableError from an error
 func WrapError(err error, otherInfo ...string) WrappableError {
+	if isTypedNilWrappableError(err) {
+		return nil
+	}
 	errAsWrappable, ok := err.(WrappableError)
 	if ok {
 		return errAsWrappable
@@ -44,6 +47,11 @@ func WrapError(err error, otherInfo ...string) WrappableError {
 	return &wrappableError{
 		errsWithLocation: []errorWithLocation{createErrorWithLocation(err, skipStackLevels, otherInfo...)},
 	}
+}
+
+func isTypedNilWrappableError(err error) bool {
+	typed, ok := err.(*wrappableError)
+	return ok && typed == nil
 }
 
 // WrapWithMessage wraps the target error with a new one, created using the input message
@@ -63,18 +71,27 @@ func (werr *wrappableError) WrapWithError(err error, otherInfo ...string) Wrappa
 
 // GetBaseError gets the core error
 func (werr *wrappableError) GetBaseError() error {
+	if werr == nil || len(werr.errsWithLocation) == 0 {
+		return nil
+	}
 	errs := werr.errsWithLocation
 	return errs[0].err
 }
 
 // GetLastError gets the last wrapped error
 func (werr *wrappableError) GetLastError() error {
+	if werr == nil || len(werr.errsWithLocation) == 0 {
+		return nil
+	}
 	errs := werr.errsWithLocation
 	return errs[len(errs)-1].err
 }
 
 // GetAllErrors gets all the wrapped errors
 func (werr *wrappableError) GetAllErrors() []error {
+	if werr == nil {
+		return nil
+	}
 	errs := werr.errsWithLocation
 	allErrors := make([]error, 0)
 	for _, err := range errs {
@@ -85,6 +102,9 @@ func (werr *wrappableError) GetAllErrors() []error {
 
 // GetAllErrorsAndOtherInfo gets all the wrapped errors + otherInfos
 func (werr *wrappableError) GetAllErrorsAndOtherInfo() ([]error, []string) {
+	if werr == nil {
+		return nil, nil
+	}
 	errs := werr.errsWithLocation
 	allErrors := make([]error, 0)
 	allOtherInfo := make([]string, 0)
@@ -95,8 +115,16 @@ func (werr *wrappableError) GetAllErrorsAndOtherInfo() ([]error, []string) {
 	return allErrors, allOtherInfo
 }
 
-func (werr *wrappableError) wrapWithErrorWithSkipLevels(err error, skipStackLevels int, otherInfo ...string) *wrappableError {
-	if err == nil {
+const maxWrappedErrors = 256
+
+func (werr *wrappableError) wrapWithErrorWithSkipLevels(err error, skipStackLevels int, otherInfo ...string) WrappableError {
+	if werr == nil {
+		if err == nil || isTypedNilWrappableError(err) {
+			return nil
+		}
+		werr = &wrappableError{}
+	}
+	if err == nil || isTypedNilWrappableError(err) {
 		newErrs := make([]errorWithLocation, len(werr.errsWithLocation))
 		copy(newErrs, werr.errsWithLocation)
 		return &wrappableError{
@@ -104,22 +132,23 @@ func (werr *wrappableError) wrapWithErrorWithSkipLevels(err error, skipStackLeve
 		}
 	}
 
-	inputWrappableError, ok := err.(*wrappableError)
-	if !ok {
-		errsWithLocation := make([]errorWithLocation, len(werr.errsWithLocation)+1)
-		copy(errsWithLocation, werr.errsWithLocation)
-		errsWithLocation[len(werr.errsWithLocation)] = createErrorWithLocation(err, skipStackLevels, otherInfo...)
-		return &wrappableError{
-			errsWithLocation: errsWithLocation,
-		}
+	if len(werr.errsWithLocation) >= maxWrappedErrors {
+		return werr
 	}
 
-	errsWithLocation := make([]errorWithLocation, len(werr.errsWithLocation)+len(inputWrappableError.errsWithLocation))
-	copy(errsWithLocation, werr.errsWithLocation)
-	copy(errsWithLocation[len(werr.errsWithLocation):], inputWrappableError.errsWithLocation)
-	return &wrappableError{
-		errsWithLocation: errsWithLocation,
+	inputWrappableError, ok := err.(*wrappableError)
+	if !ok {
+		werr.errsWithLocation = append(werr.errsWithLocation, createErrorWithLocation(err, skipStackLevels, otherInfo...))
+		return werr
 	}
+
+	remaining := maxWrappedErrors - len(werr.errsWithLocation)
+	toAppend := inputWrappableError.errsWithLocation
+	if len(toAppend) > remaining {
+		toAppend = toAppend[:remaining]
+	}
+	werr.errsWithLocation = append(werr.errsWithLocation, toAppend...)
+	return werr
 }
 
 func createErrorWithLocation(err error, skipStackLevels int, otherInfo ...string) errorWithLocation {
@@ -135,11 +164,17 @@ func createErrorWithLocation(err error, skipStackLevels int, otherInfo ...string
 
 // Error - standard error function implementation for wrappable errors
 func (werr *wrappableError) Error() string {
+	if werr == nil {
+		return ""
+	}
 	var builder strings.Builder
 	errs := werr.errsWithLocation
 	for idxErr := range errs {
 		errWithLocation := errs[len(errs)-1-idxErr]
-		errMsg := errWithLocation.err.Error()
+		var errMsg string
+		if errWithLocation.err != nil {
+			errMsg = errWithLocation.err.Error()
+		}
 		builder.WriteString("\n\t")
 		builder.WriteString(errWithLocation.location)
 		if errMsg != "" {
@@ -176,16 +211,23 @@ func (werr *wrappableError) Unwrap() error {
 }
 
 func (werr *wrappableError) unwrapWrapping() *wrappableError {
-	if len(werr.errsWithLocation) == 0 {
+	if werr == nil {
+		return nil
+	}
+	n := len(werr.errsWithLocation)
+	if n == 0 {
 		return nil
 	}
 	return &wrappableError{
-		errsWithLocation: werr.errsWithLocation[:len(werr.errsWithLocation)-1],
+		errsWithLocation: werr.errsWithLocation[: n-1 : n-1],
 	}
 }
 
 // Is - standard error function implementation for wrappable errors
 func (werr *wrappableError) Is(target error) bool {
+	if werr == nil {
+		return false
+	}
 	for _, err := range werr.errsWithLocation {
 		if errors.Is(err.err, target) {
 			return true

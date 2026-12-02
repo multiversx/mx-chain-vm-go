@@ -9,6 +9,7 @@ import (
 	"github.com/multiversx/mx-chain-core-go/data/esdt"
 	logger "github.com/multiversx/mx-chain-logger-go"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
+	"github.com/multiversx/mx-chain-vm-go/math"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 )
 
@@ -73,6 +74,11 @@ func (context *blockchainContext) GetBalance(address []byte) []byte {
 // GetBalanceBigInt returns the balance of the account at the given address as a big.Int.
 // If there is no account at that address, 0 will be returned.
 func (context *blockchainContext) GetBalanceBigInt(address []byte) *big.Int {
+	if isFixRawHooksCopyGasLimitsEnabled(context.host) {
+		if len(context.host.Runtime().GetContextAddress()) == vmhost.AddressLen && len(address) != vmhost.AddressLen {
+			return big.NewInt(0)
+		}
+	}
 	outputAccount, isNew := context.host.Output().GetOutputAccount(address)
 	if !isNew {
 		isBarnardActive := context.host.EnableEpochsHandler().IsFlagEnabled(vmhost.FixGetBalanceFlag)
@@ -142,7 +148,32 @@ func (context *blockchainContext) GetESDTToken(address []byte, tokenID []byte, n
 	if token.TokenMetaData == nil {
 		token.TokenMetaData = &esdt.MetaData{}
 	}
+	if isFixRawHooksCopyGasLimitsEnabled(context.host) {
+		metaBytesLen := computeESDTMetadataBytesLen(token.TokenMetaData)
+		if metaBytesLen > 0 && context.host.Metering() != nil {
+			metering := context.host.Metering()
+			gasToUse := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, metaBytesLen)
+			err = metering.UseGasBounded(gasToUse)
+			if err != nil {
+				return nil, err
+			}
+		}
+	}
 	return token, nil
+}
+
+func computeESDTMetadataBytesLen(meta *esdt.MetaData) uint64 {
+	if meta == nil {
+		return 0
+	}
+	total := uint64(len(meta.Name))
+	total = math.AddUint64(total, uint64(len(meta.Creator)))
+	total = math.AddUint64(total, uint64(len(meta.Hash)))
+	total = math.AddUint64(total, uint64(len(meta.Attributes)))
+	for _, uri := range meta.URIs {
+		total = math.AddUint64(total, uint64(len(uri)))
+	}
+	return total
 }
 
 // GetCodeHash retrieves the hash of the code stored under the given address.

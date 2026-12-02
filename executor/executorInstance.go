@@ -13,7 +13,6 @@ type Instance interface {
 	HasFunction(functionName string) bool
 	GetFunctionNames() []string
 	ValidateFunctionArities() error
-	HasMemory() bool
 	MemLoad(memPtr MemPtr, length MemLength) ([]byte, error)
 	MemStore(memPtr MemPtr, data []byte) error
 	MemLength() uint32

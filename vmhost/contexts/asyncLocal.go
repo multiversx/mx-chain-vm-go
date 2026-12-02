@@ -2,8 +2,10 @@ package contexts
 
 import (
 	"bytes"
+	"errors"
 	"math/big"
 
+	"github.com/multiversx/mx-chain-core-go/core/check"
 	"github.com/multiversx/mx-chain-core-go/data/vm"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	"github.com/multiversx/mx-chain-vm-go/math"
@@ -52,6 +54,11 @@ func (context *asyncContext) executeAsyncLocalCall(asyncCall *vmhost.AsyncCall) 
 		"gasProvided", destinationCallInput.GasProvided,
 		"gasLocked", destinationCallInput.GasLocked)
 
+	if isFixRawHooksCopyGasLimitsEnabled(context.host) && !check.IfNilReflect(context.host.ManagedTypes()) {
+		// Isolate each local async call from stale unread sync or callback-less back-transfers while preserving LastIndex.
+		_, _ = context.host.ManagedTypes().GetBackTransfers()
+	}
+
 	// Briefly restore the AsyncCall GasLimit, after it was consumed in its
 	// entirety by addAsyncCall(); this is required, because ExecuteOnDestContext()
 	// must also consume the GasLimit in its entirety, before starting execution,
@@ -61,6 +68,9 @@ func (context *asyncContext) executeAsyncLocalCall(asyncCall *vmhost.AsyncCall) 
 
 	vmOutput, isComplete, err := context.host.ExecuteOnDestContext(destinationCallInput)
 	if vmOutput == nil {
+		if errors.Is(err, vmhost.ErrNotEnoughGas) {
+			return err
+		}
 		return vmhost.ErrNilDestinationCallVMOutput
 	}
 
@@ -125,8 +135,24 @@ func (context *asyncContext) executeSyncCallback(
 ) (*vmcommon.VMOutput, bool, error) {
 	callbackInput, err := context.createCallbackInput(asyncCall, destinationVMOutput, gasAccumulated, destinationErr)
 	if err != nil {
-		logAsync.Trace("executeSyncCallback", "error", err)
-		return nil, true, err
+		if isFixRawHooksCopyGasLimitsEnabled(context.host) && errors.Is(err, vmhost.ErrNotEnoughGas) {
+			asyncCall.Reject()
+			oogOutput := &vmcommon.VMOutput{
+				ReturnCode:    vmcommon.OutOfGas,
+				ReturnMessage: err.Error(),
+				GasRemaining:  0,
+			}
+			if asyncCall.HasCallback() {
+				callbackInput, err = context.createCallbackInput(asyncCall, oogOutput, gasAccumulated, err)
+			}
+			if !asyncCall.HasCallback() || err != nil {
+				context.host.Metering().RestoreGas(asyncCall.GasLocked)
+				return oogOutput, true, nil
+			}
+		} else {
+			logAsync.Trace("executeSyncCallback", "error", err)
+			return nil, true, err
+		}
 	}
 
 	logAsync.Trace("executeSyncCallback",

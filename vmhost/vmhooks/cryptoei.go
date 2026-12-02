@@ -1947,6 +1947,17 @@ func ManagedCreateECWithHost(host vmhost.VMHost, dataHandle int32) int32 {
 		FailExecution(host, err)
 		return -1
 	}
+	if host.Runtime().FixRawHooksCopyGasLimits() {
+		err = managedType.ConsumeGasForBytes(data)
+		if err != nil {
+			FailExecution(host, err)
+			return -1
+		}
+		if len(data) != curveNameLength {
+			FailExecution(host, vmhost.ErrBadBounds)
+			return -1
+		}
+	}
 	curveChoice := string(data[:])
 	switch curveChoice {
 	case "p224":

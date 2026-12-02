@@ -15,6 +15,9 @@ var _ = (executor.Memory)((*Wasmer2Memory)(nil))
 type Wasmer2Memory struct {
 	// The underlying WebAssembly instance.
 	cgoInstance *cWasmerInstanceT
+
+	// centralizedErrors: see Wasmer2Instance.
+	centralizedErrors bool
 }
 
 // Length calculates the memory length (in bytes).
@@ -43,19 +46,18 @@ func (memory *Wasmer2Memory) Grow(numberOfPages uint32) error {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 
-	var growResult = cWasmerMemoryGrow(memory.cgoInstance, cUint32T(numberOfPages))
+	var cError cWasmerErrorT
+	var growResult = cWasmerMemoryGrow(memory.cgoInstance, cUint32T(numberOfPages), &cError)
 
 	if growResult != cWasmerOk {
-		var lastError, err = GetLastError()
-		var errorMessage = "Failed to grow the memory:\n    %s"
-
-		if err != nil {
-			errorMessage = fmt.Sprintf(errorMessage, "(unknown details)")
-		} else {
-			errorMessage = fmt.Sprintf(errorMessage, lastError)
+		executorError := newExecutorError(growResult, &cError, memory.centralizedErrors)
+		if memory.centralizedErrors {
+			return executorError
 		}
-
-		return fmt.Errorf("memory grow error: %s", errorMessage)
+		if executorError.Message == "unknown details" {
+			executorError.Message = "(unknown details)"
+		}
+		return fmt.Errorf("memory grow error: Failed to grow the memory:\n    %w", executorError)
 	}
 
 	return nil

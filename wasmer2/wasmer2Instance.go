@@ -30,6 +30,10 @@ type Wasmer2Instance struct {
 
 	AlreadyClean bool
 	id           string
+
+	// centralizedErrors is executor.InstanceConfig.CentralizedErrors when the instance was created:
+	// its errors then carry the short messages of the executor.
+	centralizedErrors bool
 }
 
 func emptyInstance() *Wasmer2Instance {
@@ -45,14 +49,16 @@ func NewEmptyInstanceForTest() *Wasmer2Instance {
 	return emptyInstance()
 }
 
-func newInstance(c_instance *cWasmerInstanceT) (*Wasmer2Instance, error) {
+func newInstance(c_instance *cWasmerInstanceT, centralizedErrors bool) (*Wasmer2Instance, error) {
 	id := atomic.AddUint64(&instanceIDCounter, 1)
 	return &Wasmer2Instance{
 		cgoInstance: c_instance,
 		memory: Wasmer2Memory{
-			cgoInstance: c_instance,
+			cgoInstance:       c_instance,
+			centralizedErrors: centralizedErrors,
 		},
-		id: fmt.Sprintf("%p-%d", c_instance, id),
+		id:                fmt.Sprintf("%p-%d", c_instance, id),
+		centralizedErrors: centralizedErrors,
 	}, nil
 }
 
@@ -101,7 +107,7 @@ func (instance *Wasmer2Instance) SetGasLimit(gasLimit uint64) {
 	instance.mut.RLock()
 	defer instance.mut.RUnlock()
 	if instance.cgoInstance != nil {
-		cWasmerInstanceSetGasLimit(instance.cgoInstance, gasLimit)
+		cWasmerInstanceSetGasLimit(instance.cgoInstance, gasLimit, nil)
 	}
 }
 
@@ -110,7 +116,7 @@ func (instance *Wasmer2Instance) SetPointsUsed(points uint64) {
 	instance.mut.RLock()
 	defer instance.mut.RUnlock()
 	if instance.cgoInstance != nil {
-		cWasmerInstanceSetPointsUsed(instance.cgoInstance, points)
+		cWasmerInstanceSetPointsUsed(instance.cgoInstance, points, nil)
 	}
 }
 
@@ -132,7 +138,7 @@ func (instance *Wasmer2Instance) SetBreakpointValue(value uint64) {
 	if instance.AlreadyClean || instance.cgoInstance == nil {
 		return
 	}
-	cWasmerInstanceSetBreakpointValue(instance.cgoInstance, value)
+	cWasmerInstanceSetBreakpointValue(instance.cgoInstance, value, nil)
 }
 
 // GetBreakpointValue returns the breakpoint value
@@ -155,6 +161,7 @@ func (instance *Wasmer2Instance) Cache() ([]byte, error) {
 		instance.cgoInstance,
 		&cacheBytes,
 		&cacheLen,
+		nil,
 	)
 
 	if cacheResult != cWasmerOk {
@@ -197,14 +204,16 @@ func (instance *Wasmer2Instance) CallFunction(functionName string) error {
 	var wasmFunctionName = cCString(functionName)
 	defer cFree(unsafe.Pointer(wasmFunctionName))
 
+	var cError cWasmerErrorT
 	var callResult = cWasmerInstanceCall(
 		cgoInstance,
 		wasmFunctionName,
+		&cError,
 	)
 
 	if callResult != cWasmerOk {
 		err := fmt.Errorf("failed to call the `%s` exported function", functionName)
-		return newWrappedError(err)
+		return newWrappedError(err, callResult, &cError, instance.centralizedErrors)
 	}
 
 	return nil
@@ -223,7 +232,7 @@ func (instance *Wasmer2Instance) HasFunction(functionName string) bool {
 	return result == 1
 }
 
-// GetLastError returns the last error message if any, otherwise returns an error.
+// getFunctionNamesConcat returns the names of the exported functions, separated by '|'.
 func (instance *Wasmer2Instance) getFunctionNamesConcat() (string, error) {
 	var bufferLength = cWasmerInstanceExportedFunctionNamesLength(instance.cgoInstance)
 
@@ -251,11 +260,16 @@ func (instance *Wasmer2Instance) getFunctionNamesConcat() (string, error) {
 	return "", nil
 }
 
-// GetFunctionNames returns a list of the function names exported by the contract.
+// GetFunctionNames returns a list of the function names exported by the contract, empty (not nil)
+// when it exports none.
 func (instance *Wasmer2Instance) GetFunctionNames() []string {
 	buffer, err := instance.getFunctionNamesConcat()
 	if err != nil {
 		return nil
+	}
+	if len(buffer) == 0 {
+		// strings.Split would give [""]
+		return []string{}
 	}
 	return strings.Split(buffer, "|")
 }
@@ -263,16 +277,11 @@ func (instance *Wasmer2Instance) GetFunctionNames() []string {
 // ValidateFunctionArities checks that no function (endpoint) of the given contract has any parameters or returns any result.
 // All arguments and results should be transferred via the import functions.
 func (instance *Wasmer2Instance) ValidateFunctionArities() error {
-	var result = cWasmerCheckSignatures(instance.cgoInstance)
+	var result = cWasmerCheckSignatures(instance.cgoInstance, nil)
 	if result != cWasmerOk {
 		return executor.ErrFunctionNonvoidSignature
 	}
 	return nil
-}
-
-// HasMemory checks whether the instance has at least one exported memory.
-func (instance *Wasmer2Instance) HasMemory() bool {
-	return true
 }
 
 // MemLoad returns the contents from the given offset of the WASM memory.
@@ -315,7 +324,7 @@ func (instance *Wasmer2Instance) Reset() bool {
 		return false
 	}
 
-	result := cWasmerInstanceReset(instance.cgoInstance)
+	result := cWasmerInstanceReset(instance.cgoInstance, nil)
 	ok := result == cWasmerOk
 
 	logWasmer2.Trace("reset: warm instance", "id", instance.id, "ok", ok)

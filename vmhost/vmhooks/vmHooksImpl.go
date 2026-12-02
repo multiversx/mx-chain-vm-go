@@ -4,6 +4,7 @@ import (
 	"github.com/multiversx/mx-chain-core-go/core/check"
 	"github.com/multiversx/mx-chain-vm-go/crypto"
 	"github.com/multiversx/mx-chain-vm-go/executor"
+	"github.com/multiversx/mx-chain-vm-go/math"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 )
 
@@ -33,6 +34,19 @@ func (context *VMHooksImpl) MemLoad(memPtr executor.MemPtr, length executor.MemL
 	}
 
 	return instance.MemLoad(memPtr, length)
+}
+
+// MemLoadAddress loads a fixed-size address from WASM linear memory and rejects truncated slices under VMHardeningV1Flag
+func (context *VMHooksImpl) MemLoadAddress(memPtr executor.MemPtr) ([]byte, error) {
+	address, err := context.MemLoad(memPtr, vmhost.AddressLen)
+	if err != nil {
+		return nil, err
+	}
+	if context.host.Runtime().FixRawHooksCopyGasLimits() && len(address) != vmhost.AddressLen {
+		return nil, vmhost.ErrLengthOfBufferNotCorrect
+	}
+
+	return address, nil
 }
 
 // MemLoadMultiple returns multiple byte slices loaded from the WASM memory, starting at the given offset and having the provided lengths.
@@ -67,6 +81,47 @@ func (context *VMHooksImpl) MemStore(memPtr executor.MemPtr, data []byte) error 
 	}
 
 	return instance.MemStore(memPtr, data)
+}
+
+func (context *VMHooksImpl) consumeDataCopyGas(numBytes uint64) error {
+	if check.IfNil(context.host) || context.host.Runtime() == nil {
+		return vmhost.ErrNilInstance
+	}
+	if !context.host.Runtime().FixRawHooksCopyGasLimits() {
+		return nil
+	}
+
+	metering := context.GetMeteringContext()
+	if metering == nil {
+		return vmhost.ErrNilVMHost
+	}
+	gasToUse := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, numBytes)
+	return metering.UseGasBounded(gasToUse)
+}
+
+// ConsumeCopyGas meters per-byte copy gas under VMHardeningV1Flag
+func (context *VMHooksImpl) ConsumeCopyGas(data []byte) error {
+	return context.consumeDataCopyGas(uint64(len(data)))
+}
+
+// MemLoadWithCopyGas meters copy gas and loads bytes from WASM linear memory
+func (context *VMHooksImpl) MemLoadWithCopyGas(memPtr executor.MemPtr, length executor.MemLength) ([]byte, error) {
+	if length > 0 {
+		if err := context.consumeDataCopyGas(uint64(length)); err != nil {
+			return nil, err
+		}
+	}
+	return context.MemLoad(memPtr, length)
+}
+
+// MemStoreWithCopyGas meters copy gas and stores data into WASM linear memory
+func (context *VMHooksImpl) MemStoreWithCopyGas(memPtr executor.MemPtr, data []byte) error {
+	err := context.ConsumeCopyGas(data)
+	if err != nil {
+		return err
+	}
+
+	return context.MemStore(memPtr, data)
 }
 
 // GetVMHost returns the vm Context from the vm context map

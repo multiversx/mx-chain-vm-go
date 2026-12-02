@@ -187,6 +187,12 @@ func (context *VMHooksImpl) BigIntStorageLoadUnsigned(keyOffset executor.MemPtr,
 		return -1
 	}
 
+	err = context.ConsumeCopyGas(bytes)
+	if err != nil {
+		context.FailExecution(err)
+		return -1
+	}
+
 	value := managedType.GetBigIntOrCreate(destinationHandle)
 	value.SetBytes(bytes)
 
@@ -257,7 +263,7 @@ func (context *VMHooksImpl) BigIntGetExternalBalance(addressOffset executor.MemP
 		return
 	}
 
-	address, err := context.MemLoad(addressOffset, vmhost.AddressLen)
+	address, err := context.MemLoadAddress(addressOffset)
 	if err != nil {
 		context.FailExecution(err)
 		return
@@ -365,14 +371,17 @@ func (context *VMHooksImpl) BigIntSignedByteLength(referenceHandle int32) int32 
 	return int32(math.TwosComplementByteLength(value))
 }
 
-// BigIntGetUnsignedBytes VMHooks implementation.
-// @autogenerate(VMHooks)
-func (context *VMHooksImpl) BigIntGetUnsignedBytes(referenceHandle int32, byteOffset executor.MemPtr) int32 {
+func (context *VMHooksImpl) getBigIntBytes(
+	referenceHandle int32,
+	byteOffset executor.MemPtr,
+	traceName string,
+	gasToUse uint64,
+	signed bool,
+) int32 {
 	managedType := context.GetManagedTypesContext()
 	metering := context.GetMeteringContext()
-	metering.StartGasTracing(bigIntGetUnsignedBytesName)
+	metering.StartGasTracing(traceName)
 
-	gasToUse := metering.GasSchedule().BigIntAPICost.BigIntGetUnsignedBytes
 	err := metering.UseGasBounded(gasToUse)
 	if err != nil {
 		context.FailExecution(err)
@@ -384,121 +393,111 @@ func (context *VMHooksImpl) BigIntGetUnsignedBytes(referenceHandle int32, byteOf
 		context.FailExecution(err)
 		return -1
 	}
-	bytes := value.Bytes()
+	var byteSlice []byte
+	if signed {
+		byteSlice = twos.ToBytes(value)
+	} else {
+		byteSlice = value.Bytes()
+	}
 
-	err = context.MemStore(byteOffset, bytes)
+	if context.host.Runtime().FixRawHooksCopyGasLimits() {
+		err = context.MemStoreWithCopyGas(byteOffset, byteSlice)
+		if err != nil {
+			context.FailExecution(err)
+			return -1
+		}
+		return int32(len(byteSlice))
+	}
+
+	err = context.MemStore(byteOffset, byteSlice)
 	if err != nil {
 		context.FailExecution(err)
 		return -1
 	}
 
-	gasToUse = math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(len(bytes)))
+	gasToUse = math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(len(byteSlice)))
 	err = metering.UseGasBounded(gasToUse)
 	if err != nil {
 		context.FailExecution(err)
 		return -1
 	}
 
-	return int32(len(bytes))
+	return int32(len(byteSlice))
+}
+
+func (context *VMHooksImpl) setBigIntBytes(
+	destinationHandle int32,
+	byteOffset executor.MemPtr,
+	byteLength executor.MemLength,
+	traceName string,
+	gasToUse uint64,
+	signed bool,
+) {
+	managedType := context.GetManagedTypesContext()
+	metering := context.GetMeteringContext()
+	metering.StartGasTracing(traceName)
+
+	err := metering.UseGasBounded(gasToUse)
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	var loaded []byte
+	fixLimits := context.host.Runtime().FixRawHooksCopyGasLimits()
+	if fixLimits {
+		loaded, err = context.MemLoadWithCopyGas(byteOffset, byteLength)
+	} else {
+		loaded, err = context.MemLoad(byteOffset, byteLength)
+	}
+	if err != nil {
+		context.FailExecution(err)
+		return
+	}
+
+	if !fixLimits {
+		gasToUse = math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(len(loaded)))
+		err = metering.UseGasBounded(gasToUse)
+		if err != nil {
+			context.FailExecution(err)
+			return
+		}
+	}
+
+	value := managedType.GetBigIntOrCreate(destinationHandle)
+	if signed {
+		twos.SetBytes(value, loaded)
+	} else {
+		value.SetBytes(loaded)
+	}
+}
+
+// BigIntGetUnsignedBytes VMHooks implementation.
+// @autogenerate(VMHooks)
+func (context *VMHooksImpl) BigIntGetUnsignedBytes(referenceHandle int32, byteOffset executor.MemPtr) int32 {
+	gasToUse := context.GetMeteringContext().GasSchedule().BigIntAPICost.BigIntGetUnsignedBytes
+	return context.getBigIntBytes(referenceHandle, byteOffset, bigIntGetUnsignedBytesName, gasToUse, false)
 }
 
 // BigIntGetSignedBytes VMHooks implementation.
 // @autogenerate(VMHooks)
 func (context *VMHooksImpl) BigIntGetSignedBytes(referenceHandle int32, byteOffset executor.MemPtr) int32 {
-	managedType := context.GetManagedTypesContext()
-	metering := context.GetMeteringContext()
-	metering.StartGasTracing(bigIntGetSignedBytesName)
-
-	gasToUse := metering.GasSchedule().BigIntAPICost.BigIntGetSignedBytes
-	err := metering.UseGasBounded(gasToUse)
-	if err != nil {
-		context.FailExecution(err)
-		return -1
-	}
-
-	value, err := managedType.GetBigInt(referenceHandle)
-	if err != nil {
-		context.FailExecution(err)
-		return -1
-	}
-	bytes := twos.ToBytes(value)
-
-	err = context.MemStore(byteOffset, bytes)
-	if err != nil {
-		context.FailExecution(err)
-		return -1
-	}
-
-	gasToUse = math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(len(bytes)))
-	err = metering.UseGasBounded(gasToUse)
-	if err != nil {
-		context.FailExecution(err)
-		return -1
-	}
-
-	return int32(len(bytes))
+	gasToUse := context.GetMeteringContext().GasSchedule().BigIntAPICost.BigIntGetSignedBytes
+	return context.getBigIntBytes(referenceHandle, byteOffset, bigIntGetSignedBytesName, gasToUse, true)
 }
 
 // BigIntSetUnsignedBytes VMHooks implementation.
 // @autogenerate(VMHooks)
 func (context *VMHooksImpl) BigIntSetUnsignedBytes(destinationHandle int32, byteOffset executor.MemPtr, byteLength executor.MemLength) {
-	managedType := context.GetManagedTypesContext()
-	metering := context.GetMeteringContext()
-	metering.StartGasTracing(bigIntSetUnsignedBytesName)
-
-	gasToUse := metering.GasSchedule().BigIntAPICost.BigIntSetUnsignedBytes
-	err := metering.UseGasBounded(gasToUse)
-	if err != nil {
-		context.FailExecution(err)
-		return
-	}
-
-	bytes, err := context.MemLoad(byteOffset, byteLength)
-	if err != nil {
-		context.FailExecution(err)
-		return
-	}
-
-	gasToUse = math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(len(bytes)))
-	err = metering.UseGasBounded(gasToUse)
-	if err != nil {
-		context.FailExecution(err)
-		return
-	}
-
-	value := managedType.GetBigIntOrCreate(destinationHandle)
-	value.SetBytes(bytes)
+	gasToUse := context.GetMeteringContext().GasSchedule().BigIntAPICost.BigIntSetUnsignedBytes
+	context.setBigIntBytes(destinationHandle, byteOffset, byteLength, bigIntSetUnsignedBytesName, gasToUse, false)
 }
 
 // BigIntSetSignedBytes VMHooks implementation.
 // @autogenerate(VMHooks)
 func (context *VMHooksImpl) BigIntSetSignedBytes(destinationHandle int32, byteOffset executor.MemPtr, byteLength executor.MemLength) {
-	managedType := context.GetManagedTypesContext()
-	metering := context.GetMeteringContext()
-	metering.StartGasTracing(bigIntSetSignedBytesName)
-
-	gasToUse := metering.GasSchedule().BigIntAPICost.BigIntSetSignedBytes
-	err := metering.UseGasBounded(gasToUse)
-	if err != nil {
-		context.FailExecution(err)
-		return
-	}
-
-	bytes, err := context.MemLoad(byteOffset, byteLength)
-	if err != nil {
-		context.FailExecution(err)
-		return
-	}
-
-	gasToUse = math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(len(bytes)))
-	err = metering.UseGasBounded(gasToUse)
-	if err != nil {
-		context.FailExecution(err)
-		return
-	}
-
-	value := managedType.GetBigIntOrCreate(destinationHandle)
-	twos.SetBytes(value, bytes)
+	gasToUse := context.GetMeteringContext().GasSchedule().BigIntAPICost.BigIntSetSignedBytes
+	context.setBigIntBytes(destinationHandle, byteOffset, byteLength, bigIntSetSignedBytesName, gasToUse, true)
 }
 
 // BigIntIsInt64 VMHooks implementation.
@@ -1283,7 +1282,7 @@ func (context *VMHooksImpl) BigIntFinishUnsigned(referenceHandle int32) {
 	}
 	bigIntBytes := value.Bytes()
 
-	gasToUse = math.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, uint64(len(value.Bytes())))
+	gasToUse = math.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, uint64(len(bigIntBytes)))
 	err = metering.UseGasBounded(gasToUse)
 	if err != nil {
 		context.FailExecution(err)

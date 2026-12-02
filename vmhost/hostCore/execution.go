@@ -49,6 +49,11 @@ func (host *vmHost) doRunSmartContractCreate(input *vmcommon.ContractCreateInput
 	runtime.SetVMInput(contractCallInput)
 	runtime.SetCodeAddress(address)
 	metering.InitStateFromContractCallInput(&input.VMInput)
+	err = host.initAsyncStateForDeployment(contractCallInput, address)
+	if err != nil {
+		vmOutput = output.CreateVMOutputInCaseOfError(err)
+		return vmOutput
+	}
 
 	output.AddTxValueToAccount(address, input.CallValue)
 	storage.SetAddress(runtime.GetContextAddress())
@@ -141,6 +146,11 @@ func (host *vmHost) doRunSmartContractUpgrade(input *vmcommon.ContractCallInput)
 
 	runtime.InitStateFromContractCallInput(input)
 	metering.InitStateFromContractCallInput(&input.VMInput)
+	err = host.initAsyncStateForDeployment(input, input.RecipientAddr)
+	if err != nil {
+		vmOutput = output.CreateVMOutputInCaseOfError(err)
+		return vmOutput
+	}
 	output.AddTxValueToAccount(input.RecipientAddr, input.CallValue)
 	storage.SetAddress(runtime.GetContextAddress())
 
@@ -305,7 +315,11 @@ func (host *vmHost) ExecuteOnDestContext(input *vmcommon.ContractCallInput) (vmO
 
 	blockchain.PushState()
 	if isOutputRollbackEnabled {
-		output.PushState()
+		if pushErr := output.PushStateChecked(); pushErr != nil {
+			blockchain.PopSetActiveState()
+			host.Runtime().FailExecution(pushErr)
+			return nil, true, pushErr
+		}
 	}
 
 	var builtinVMOutput *vmcommon.VMOutput
@@ -335,7 +349,10 @@ func (host *vmHost) ExecuteOnDestContext(input *vmcommon.ContractCallInput) (vmO
 			contexts.MergeVMOutputs(builtinVMOutput, childOutput)
 			vmOutput = builtinVMOutput
 		}
-		host.addNewBackTransfersFromVMOutput(vmOutput, scExecutionInput.CallerAddr, scExecutionInput.RecipientAddr)
+		if scExecutionInput.CallType != vm.AsynchronousCallBack ||
+			(host.Runtime() != nil && !host.Runtime().FixRawHooksCopyGasLimits()) {
+			host.addNewBackTransfersFromVMOutput(vmOutput, scExecutionInput.CallerAddr, scExecutionInput.RecipientAddr)
+		}
 	}
 
 	if err != nil {
@@ -477,9 +494,13 @@ func (host *vmHost) executeOnDestContextNoBuiltinFunction(input *vmcommon.Contra
 
 	managedTypes.PushState()
 	managedTypes.InitState()
-	managedTypes.PopBackTransferIfAsyncCallBack(input)
 
-	output.PushState()
+	if pushErr := output.PushStateChecked(); pushErr != nil {
+		managedTypes.PopSetActiveState()
+		runtime.FailExecution(pushErr)
+		return nil, true, pushErr
+	}
+	managedTypes.PopBackTransferIfAsyncCallBack(input)
 	output.CensorVMOutput()
 
 	copyTxHashesFromContext(runtime, input)
@@ -613,7 +634,11 @@ func (host *vmHost) ExecuteOnSameContext(input *vmcommon.ContractCallInput) erro
 	// by ExecuteOnSameContext())
 	managedTypes.PushState()
 	managedTypes.InitState()
-	output.PushState()
+	if pushErr := output.PushStateChecked(); pushErr != nil {
+		managedTypes.PopSetActiveState()
+		runtime.FailExecution(pushErr)
+		return pushErr
+	}
 
 	librarySCAddress := make([]byte, len(input.RecipientAddr))
 	copy(librarySCAddress, input.RecipientAddr)
@@ -679,6 +704,17 @@ func (host *vmHost) finishExecuteOnSameContext(executeErr error) {
 	metering.RestoreGas(vmOutput.GasRemaining)
 }
 
+func (host *vmHost) initAsyncStateForDeployment(asyncInput *vmcommon.ContractCallInput, fallbackHash []byte) error {
+	if !host.Runtime().FixRawHooksCopyGasLimits() {
+		return nil
+	}
+	asyncInitInput := *asyncInput
+	if len(asyncInitInput.CurrentTxHash) == 0 && len(fallbackHash) > 0 {
+		asyncInitInput.CurrentTxHash = bytes.Clone(fallbackHash)
+	}
+	return host.Async().InitStateFromInput(&asyncInitInput)
+}
+
 func (host *vmHost) isInitFunctionBeingCalled() bool {
 	functionName := host.Runtime().FunctionName()
 	return functionName == vmhost.InitFunctionName
@@ -711,6 +747,15 @@ func (host *vmHost) IsBuiltinFunctionName(functionName string) bool {
 
 // IsBuiltinFunctionCall returns true if the given data contains a call to a protocol builtin function
 func (host *vmHost) IsBuiltinFunctionCall(data []byte) bool {
+	if host.Runtime() != nil && host.Runtime().FixRawHooksCopyGasLimits() {
+		rawName := string(data)
+		if sepIdx := bytes.IndexByte(data, '@'); sepIdx >= 0 {
+			rawName = string(data[:sepIdx])
+		}
+		if _, err := host.builtInFuncContainer.Get(rawName); err == nil {
+			return true
+		}
+	}
 	functionName, _, _ := host.callArgsParser.ParseData(string(data))
 	return host.IsBuiltinFunctionName(functionName)
 }
@@ -751,6 +796,15 @@ func (host *vmHost) CreateNewContract(input *vmcommon.ContractCreateInput, creat
 
 	if blockchain.AccountExists(newContractAddress) {
 		err = vmhost.ErrDeploymentOverExistingAccount
+		return
+	}
+
+	// Unlike a deploy by a user, or an upgrade, the code is not compiled here: the init call below
+	// gets it back from the new account. Empty code is not found there, and the error came from the
+	// blockchain hook, with its own text. Under VMHardeningV1Flag, it is refused here, with the
+	// error of a deploy by a user.
+	if len(codeDeployInput.ContractCode) == 0 && host.isVMHardeningV1Enabled() {
+		err = vmhost.ErrContractInvalid
 		return
 	}
 

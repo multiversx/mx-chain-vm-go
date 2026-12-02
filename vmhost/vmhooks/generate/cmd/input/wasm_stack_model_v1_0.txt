@@ -1,0 +1,179 @@
+# Stack model, version 1.0: the stack effect of every operator that is allowed in some opcode
+# version, and the constants of the frame weight model. Input of the generator of
+# stack_model_versions.rs and wasmer_stack_effects.rs (see PLAN-stack-tracking.md). The executor is given only the version
+# (InstanceConfig.stack_model_version); the model itself is generated code, so every node has the
+# same one. A change to any line below is a new version: add a new file, do not edit this one once
+# it is released.
+#
+# The weight of a function F is: FRAME_BASE + FRAME_PER_PARAM * params + FRAME_PER_LOCAL * locals
+# + FRAME_PER_VALUE * hmax, hmax being the highest operand-stack height of F in reachable code.
+# The constants are the larger of the arm64 and x86_64 measurements of Singlepass (the
+# stack-weight-fuzz crate checks that the model never goes below what the engine uses).
+#
+# Line formats:
+#   const NAME VALUE
+#   OperatorName POPS PUSHES        values popped and pushed (an operator pops before it pushes)
+#   OperatorName block|loop|if|else|end|branch|call|call_indirect
+#                                   control flow and calls, handled by the calculator itself;
+#                                   `branch` ends the reachable part of the block
+#   OperatorName unsupported        allowed by the opcode cost tables but refused by the compiler's
+#                                   validator (exceptions and tail calls are off): a module that
+#                                   uses it gets no frame table
+#
+# MAX_WEIGHT is the budget of live frame weight for one instance. It is checked on the pool of codes
+# on chain: the largest need of a code without recursion is about 51K (see the sc-inspector report),
+# so 262144 leaves a 5x margin; it also keeps 10 nested instances far inside an 8 MiB thread stack.
+#
+# There is no weight for host calls, on purpose. A synchronous contract call runs the nested contract
+# (its compilation, its instance) on the same native stack, below the host function, but in an
+# instance of its own, with its own counter: the budget of one instance does not see it. What it
+# uses is about 17 KB per nested level (measured by stack-weight-fuzz, host_call_weight: 1.6 KB for the
+# call, up to 15.5 KB for compiling a module of one function), so at most 10 levels * 17 KB = 170 KB
+# above the 10 * MAX_WEIGHT of the instances, 6% of it, and far inside the thread stack. The cgo and Go
+# frames of the call are not in that measurement; the 5x margin on the budget covers them.
+# MAX_FRAME_WEIGHT, MAX_CONTROL_DEPTH and MAX_OPEN_BLOCK_STATE are per-function limits: the prepass
+# refuses a module with a function over any of them, before compiling it.
+# - MAX_FRAME_WEIGHT caps the weight of any one function. The allowance (the heaviest function) is
+#   then at most a quarter of MAX_WEIGHT, so every frame that can run, the entry function included,
+#   is inside the budget. On chain the heaviest function weighs 24776 (3076 locals): 2.6x margin,
+#   and a function with the maximum of 4000 locals still fits, with room for ~1900 operand values.
+# - MAX_CONTROL_DEPTH caps the blocks (block, loop, if) open at once inside a function body, the
+#   body itself not counted, unreachable blocks counted. On chain the deepest is 264 (a large
+#   match), so 256 would be too low.
+# - MAX_OPEN_BLOCK_STATE caps the state that Singlepass keeps copies of: at every reachable block it
+#   clones its machine state (locals and operand values) and keeps the copy until the matching
+#   end. The state of a block is params + locals + operand height before the block operator; the
+#   limit is on the sum over the blocks open at once. On chain the largest is 21532: 12x margin.
+#   Depth and frame weight alone would allow about 1024 * 8K values held at once.
+# The on-chain figures are from the sc-inspector report `function-limits`. The middlewares add a
+# block or two of their own around calls; they are not counted.
+const MAX_WEIGHT 262144
+const MAX_FRAME_WEIGHT 65536
+const MAX_CONTROL_DEPTH 1024
+const MAX_OPEN_BLOCK_STATE 262144
+const FRAME_BASE 80
+const FRAME_PER_PARAM 16
+const FRAME_PER_LOCAL 8
+const FRAME_PER_VALUE 16
+Block block
+Br branch
+BrIf 1 0
+BrTable branch
+Call call
+CallIndirect call_indirect
+Catch unsupported
+CatchAll unsupported
+Delegate unsupported
+Drop 1 0
+Else else
+End end
+GlobalGet 0 1
+GlobalSet 1 0
+I32Add 2 1
+I32And 2 1
+I32Clz 1 1
+I32Const 0 1
+I32Ctz 1 1
+I32DivS 2 1
+I32DivU 2 1
+I32Eq 2 1
+I32Eqz 1 1
+I32Extend16S 1 1
+I32Extend8S 1 1
+I32GeS 2 1
+I32GeU 2 1
+I32GtS 2 1
+I32GtU 2 1
+I32LeS 2 1
+I32LeU 2 1
+I32Load 1 1
+I32Load16S 1 1
+I32Load16U 1 1
+I32Load8S 1 1
+I32Load8U 1 1
+I32LtS 2 1
+I32LtU 2 1
+I32Mul 2 1
+I32Ne 2 1
+I32Or 2 1
+I32Popcnt 1 1
+I32RemS 2 1
+I32RemU 2 1
+I32Rotl 2 1
+I32Rotr 2 1
+I32Shl 2 1
+I32ShrS 2 1
+I32ShrU 2 1
+I32Store 2 0
+I32Store16 2 0
+I32Store8 2 0
+I32Sub 2 1
+I32WrapI64 1 1
+I32Xor 2 1
+I64Add 2 1
+I64And 2 1
+I64Clz 1 1
+I64Const 0 1
+I64Ctz 1 1
+I64DivS 2 1
+I64DivU 2 1
+I64Eq 2 1
+I64Eqz 1 1
+I64Extend16S 1 1
+I64Extend32S 1 1
+I64Extend8S 1 1
+I64ExtendI32S 1 1
+I64ExtendI32U 1 1
+I64GeS 2 1
+I64GeU 2 1
+I64GtS 2 1
+I64GtU 2 1
+I64LeS 2 1
+I64LeU 2 1
+I64Load 1 1
+I64Load16S 1 1
+I64Load16U 1 1
+I64Load32S 1 1
+I64Load32U 1 1
+I64Load8S 1 1
+I64Load8U 1 1
+I64LtS 2 1
+I64LtU 2 1
+I64Mul 2 1
+I64Ne 2 1
+I64Or 2 1
+I64Popcnt 1 1
+I64RemS 2 1
+I64RemU 2 1
+I64Rotl 2 1
+I64Rotr 2 1
+I64Shl 2 1
+I64ShrS 2 1
+I64ShrU 2 1
+I64Store 2 0
+I64Store16 2 0
+I64Store32 2 0
+I64Store8 2 0
+I64Sub 2 1
+I64Xor 2 1
+If if
+LocalGet 0 1
+LocalSet 1 0
+LocalTee 1 1
+Loop loop
+MemoryGrow 1 1
+MemorySize 0 1
+Nop 0 0
+RefFunc 0 1
+RefIsNull 1 1
+RefNull 0 1
+Rethrow unsupported
+Return branch
+ReturnCall unsupported
+ReturnCallIndirect unsupported
+Select 3 1
+Throw unsupported
+Try unsupported
+TypedSelect 3 1
+Unreachable branch
+Unwind unsupported

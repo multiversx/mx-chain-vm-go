@@ -30,7 +30,7 @@ func loadStorage(t *testing.T, key []byte) {
 	testConfig := makeTestConfig()
 	value := []byte("testValue")
 
-	expectedUsedGas := computeExpectedGasForGetStorage(key, value)
+	var fixRawHooksCopyGasLimits bool
 
 	_, err := test.BuildMockInstanceCallTest(t).
 		WithContracts(
@@ -50,11 +50,13 @@ func loadStorage(t *testing.T, key []byte) {
 			host.Metering().GasSchedule().BaseOpsAPICost.CachedStorageLoad = cachedStorageLoadGas
 			host.Metering().GasSchedule().BaseOperationCost.DataCopyPerByte = dataCopyGas
 			host.Metering().GasSchedule().BaseOperationCost.PersistPerByte = 0
+			fixRawHooksCopyGasLimits = host.Runtime().FixRawHooksCopyGasLimits()
 
 			accountHandler, _ := world.GetUserAccount(test.ParentAddress)
 			(accountHandler.(*worldmock.Account)).Storage[string(key)] = value
 		}).
 		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+			expectedUsedGas := computeExpectedGasForGetStorage(key, value, fixRawHooksCopyGasLimits)
 			verify.
 				Ok().
 				GasRemaining(testConfig.GasProvided-expectedUsedGas).
@@ -76,7 +78,7 @@ func loadStorageFromAddress(t *testing.T, key []byte) {
 	testConfig := makeTestConfig()
 	value := []byte("testValue")
 
-	expectedUsedGas := computeExpectedGasForGetStorage(key, value)
+	var fixRawHooksCopyGasLimits bool
 
 	_, err := test.BuildMockInstanceCallTest(t).
 		WithContracts(
@@ -100,12 +102,14 @@ func loadStorageFromAddress(t *testing.T, key []byte) {
 			host.Metering().GasSchedule().BaseOpsAPICost.CachedStorageLoad = cachedStorageLoadGas
 			host.Metering().GasSchedule().BaseOperationCost.DataCopyPerByte = dataCopyGas
 			host.Metering().GasSchedule().BaseOperationCost.PersistPerByte = 0
+			fixRawHooksCopyGasLimits = host.Runtime().FixRawHooksCopyGasLimits()
 
 			account := world.AcctMap[string(test.UserAddress)]
 			account.Storage[string(key)] = value
 			account.CodeMetadata = []byte{vmcommon.MetadataReadable, 0}
 		}).
 		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+			expectedUsedGas := computeExpectedGasForGetStorage(key, value, fixRawHooksCopyGasLimits)
 			verify.
 				Ok().
 				GasRemaining(testConfig.GasProvided-expectedUsedGas).
@@ -115,13 +119,17 @@ func loadStorageFromAddress(t *testing.T, key []byte) {
 	assert.Nil(t, err)
 }
 
-func computeExpectedGasForGetStorage(key []byte, value []byte) uint64 {
+func computeExpectedGasForGetStorage(key []byte, value []byte, fixRawHooksCopyGasLimits bool) uint64 {
 	extraBytesForKey := len(key) - vmhost.AddressLen
 	if extraBytesForKey < 0 {
 		extraBytesForKey = 0
 	}
 
-	expectedUsedGas := storageLoadGasForOneLeaf + uint64(len(value))*dataCopyGas + cachedStorageLoadGas + uint64(extraBytesForKey)*dataCopyGas
+	keyCount := uint64(1)
+	if fixRawHooksCopyGasLimits {
+		keyCount = 2
+	}
+	expectedUsedGas := storageLoadGasForOneLeaf + uint64(len(value))*dataCopyGas + cachedStorageLoadGas + keyCount*uint64(extraBytesForKey)*dataCopyGas
 	return expectedUsedGas
 }
 
@@ -139,11 +147,7 @@ func setStorage(t *testing.T, key []byte) {
 
 	storageStoreGas := uint64(10)
 	dataCopyGas := uint64(1)
-
-	expectedUsedGas := 2 * storageStoreGas
-	if len(key) > vmhost.AddressLen {
-		expectedUsedGas += uint64(len(key) - vmhost.AddressLen)
-	}
+	var fixRawHooksCopyGasLimits bool
 
 	_, err := test.BuildMockInstanceCallTest(t).
 		WithContracts(
@@ -166,12 +170,21 @@ func setStorage(t *testing.T, key []byte) {
 			host.Metering().GasSchedule().BaseOpsAPICost.StorageStore = storageStoreGas
 			host.Metering().GasSchedule().BaseOperationCost.DataCopyPerByte = dataCopyGas
 			host.Metering().GasSchedule().BaseOperationCost.PersistPerByte = 0
+			fixRawHooksCopyGasLimits = host.Runtime().FixRawHooksCopyGasLimits()
 
 			account := world.AcctMap[string(test.UserAddress)]
 			account.Storage[string(key)] = value
 			account.CodeMetadata = []byte{vmcommon.MetadataReadable, 0}
 		}).
 		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+			expectedUsedGas := 2 * storageStoreGas
+			if len(key) > vmhost.AddressLen {
+				keyCount := uint64(1)
+				if fixRawHooksCopyGasLimits {
+					keyCount = 2
+				}
+				expectedUsedGas += keyCount * uint64(len(key)-vmhost.AddressLen)
+			}
 			verify.
 				Ok().
 				GasUsed(test.ParentAddress, expectedUsedGas).

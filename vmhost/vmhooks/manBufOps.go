@@ -370,10 +370,22 @@ func ManagedBufferSetByteSliceWithTypedArgs(host vmhost.VMHost, mBufferHandle in
 		return 1
 	}
 
+	if host.Runtime().FixRawHooksCopyGasLimits() {
+		err = managedType.ConsumeGasForBytes(bufferBytes)
+		if err != nil {
+			FailExecution(host, err)
+			return 1
+		}
+	}
+
 	err = math.CheckBoundsInt32(startingPosition, dataLength, len(bufferBytes))
 	if err != nil {
 		// does not fail execution if slice exceeds bounds
 		return 1
+	}
+
+	if dataLength == 0 && host.Runtime().FixRawHooksCopyGasLimits() {
+		return 0
 	}
 
 	start := int(startingPosition)

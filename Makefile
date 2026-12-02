@@ -1,4 +1,4 @@
-.PHONY: test test-short build vmserver clean
+.PHONY: test test-wasmer2-amd64 test-short build vmserver clean
 
 VM_VERSION := $(shell git describe --tags --long --dirty --always)
 
@@ -18,6 +18,16 @@ endif
 test:
 	go clean -cache -testcache
 	VMEXECUTOR="wasmer2" go test ./...
+	$(MAKE) test-wasmer2-amd64
+
+# TODO(advisory): remove this target, and its call in `test`, when the advisory is published and CI runs again
+# with the patched wasmer fork. The amd64 Singlepass bug (i32.clz/i32.ctz stale upper half) is only in the
+# amd64 library, so on Apple Silicon this runs that test with the amd64 library under Rosetta. Elsewhere
+# `go test ./...` above already runs it natively, or it can't tell (arm64).
+test-wasmer2-amd64:
+ifeq ($(shell uname -s)-$(shell uname -m),Darwin-arm64)
+	CGO_ENABLED=1 GOARCH=amd64 VMEXECUTOR="wasmer2" go test -run ClzCtz -count=1 ./wasmer2
+endif
 
 test-w2: clean
 	VMEXECUTOR="wasmer2" go test ./...
@@ -54,31 +64,7 @@ print-api-costs:
 	@grep "func v1_5\|GasSchedule" vmhost/vmhooks/smallIntOps.go | sed -e "/func/ s:func v1_5_\(.*\)(.*:\1:" -e "/GasSchedule/ s:metering.GasSchedule()::"
 
 
-build-test-contracts: build-test-contracts-erdpy build-test-contracts-wat
-
-build-test-contracts-wat:
-	cd test/contracts/init-simple-popcnt && wat2wasm *.wat
-	cd test/contracts/forbidden-opcodes/data-drop/output && wat2wasm *.wat
-	cd test/contracts/forbidden-opcodes/memory-copy/output && wat2wasm *.wat
-	cd test/contracts/forbidden-opcodes/memory-fill/output && wat2wasm *.wat
-	cd test/contracts/forbidden-opcodes/memory-init/output && wat2wasm *.wat
-	cd test/contracts/forbidden-opcodes/simd/output && wat2wasm *.wat
-	cd test/contracts/wasmbacking/imported-global/output && wat2wasm *.wat
-	cd test/contracts/wasmbacking/mem-exceeded-max-pages/output && wat2wasm *.wat
-	cd test/contracts/wasmbacking/mem-exceeded-pages/output && wat2wasm *.wat
-	cd test/contracts/wasmbacking/mem-grow/output/ && wat2wasm *.wat
-	cd test/contracts/wasmbacking/mem-min-pages-greater-than-max-pages/output && wat2wasm --no-check *.wat
-	cd test/contracts/wasmbacking/mem-multiple-max-pages/output/ && wat2wasm *.wat
-	cd test/contracts/wasmbacking/mem-multiple-pages/output/ && wat2wasm *.wat
-	cd test/contracts/wasmbacking/mem-no-max-pages/output/ && wat2wasm *.wat
-	cd test/contracts/wasmbacking/mem-no-pages/output/ && wat2wasm *.wat
-	cd test/contracts/wasmbacking/mem-single-page/output/ && wat2wasm *.wat
-	cd test/contracts/wasmbacking/memoryless/output/ && wat2wasm *.wat
-	cd test/contracts/wasmbacking/multiple-memories/output/ && wat2wasm --no-check *.wat
-	cd test/contracts/wasmbacking/multiple-mutable/output/ && wat2wasm *.wat
-	cd test/contracts/wasmbacking/noglobals/output/ && wat2wasm *.wat
-	cd test/contracts/wasmbacking/single-immutable/output/ && wat2wasm --no-check *.wat
-	cd test/contracts/wasmbacking/single-mutable/output/ && wat2wasm *.wat
+build-test-contracts: build-test-contracts-erdpy
 
 build-test-contracts-erdpy:
 	erdpy contract build --no-optimization ./test/contracts/answer

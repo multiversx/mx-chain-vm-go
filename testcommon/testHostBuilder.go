@@ -28,7 +28,6 @@ type TestHostBuilder struct {
 
 // NewTestHostBuilder commences a test host builder pattern.
 func NewTestHostBuilder(tb testing.TB) *TestHostBuilder {
-	esdtTransferParser, _ := parsers.NewESDTTransferParser(worldmock.WorldMarshalizer)
 	return &TestHostBuilder{
 		tb: tb,
 		vmHostParameters: &vmhost.VMHostParameters{
@@ -37,7 +36,7 @@ func NewTestHostBuilder(tb testing.TB) *TestHostBuilder {
 			GasSchedule:               nil,
 			BuiltInFuncContainer:      nil,
 			ProtectedKeyPrefix:        []byte("E" + "L" + "R" + "O" + "N" + "D"),
-			ESDTTransferParser:        esdtTransferParser,
+			ESDTTransferParser:        nil,
 			EpochNotifier:             &mock.EpochNotifierStub{},
 			EnableEpochsHandler:       worldmock.EnableEpochsHandlerStubAllFlags(),
 			OverrideVMExecutor:        nil,
@@ -135,6 +134,15 @@ func (thb *TestHostBuilder) newHost() vmhost.VMHost {
 	if check.IfNil(thb.vmHostParameters.OverrideVMExecutor) {
 		exec := testexecutor.NewDefaultTestExecutorFactory(thb.tb)
 		thb.vmHostParameters.OverrideVMExecutor = exec
+	}
+
+	if check.IfNil(thb.vmHostParameters.ESDTTransferParser) {
+		esdtTransferParser, err := parsers.NewESDTTransferParserWithEnableEpochs(
+			worldmock.WorldMarshalizer,
+			thb.vmHostParameters.EnableEpochsHandler,
+		)
+		require.Nil(thb.tb, err)
+		thb.vmHostParameters.ESDTTransferParser = esdtTransferParser
 	}
 
 	thb.initializeBuiltInFuncContainer()

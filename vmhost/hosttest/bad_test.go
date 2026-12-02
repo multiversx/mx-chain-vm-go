@@ -321,7 +321,7 @@ func TestBadContractExtra_NoPanic_BadRecursive(t *testing.T) {
 		testCase.
 			WithInput(input).
 			AndAssertResultsWithoutReset(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
-				verify.ReturnMessage("execution failed")
+				verify.ReturnMessage(vmhost.ErrStackLimit.Error())
 				verify.ExecutionFailed()
 			})
 	}

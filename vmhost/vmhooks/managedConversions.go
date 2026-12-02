@@ -144,6 +144,22 @@ type vmInputData struct {
 	arguments   [][]byte
 }
 
+func readDestinationFunctionName(host vmhost.VMHost, vmInput *vmInputData, functionHandle int32) error {
+	managedType := host.ManagedTypes()
+	function, err := managedType.GetBytes(functionHandle)
+	if err != nil {
+		return err
+	}
+	if host.Runtime().FixRawHooksCopyGasLimits() {
+		err = managedType.ConsumeGasForBytes(function)
+		if err != nil {
+			return err
+		}
+	}
+	vmInput.function = string(function)
+	return nil
+}
+
 func readDestinationValueFunctionArguments(
 	host vmhost.VMHost,
 	destHandle int32,
@@ -151,18 +167,16 @@ func readDestinationValueFunctionArguments(
 	functionHandle int32,
 	argumentsHandle int32,
 ) (*vmInputData, error) {
-	managedType := host.ManagedTypes()
 
 	vmInput, err := readDestinationValueArguments(host, destHandle, valueHandle, argumentsHandle)
 	if err != nil {
 		return nil, err
 	}
 
-	function, err := managedType.GetBytes(functionHandle)
+	err = readDestinationFunctionName(host, vmInput, functionHandle)
 	if err != nil {
 		return nil, err
 	}
-	vmInput.function = string(function)
 
 	return vmInput, nil
 }
@@ -194,18 +208,16 @@ func readDestinationFunctionArguments(
 	functionHandle int32,
 	argumentsHandle int32,
 ) (*vmInputData, error) {
-	managedType := host.ManagedTypes()
 
 	vmInput, err := readDestinationArguments(host, destHandle, argumentsHandle)
 	if err != nil {
 		return nil, err
 	}
 
-	function, err := managedType.GetBytes(functionHandle)
+	err = readDestinationFunctionName(host, vmInput, functionHandle)
 	if err != nil {
 		return nil, err
 	}
-	vmInput.function = string(function)
 
 	return vmInput, nil
 }

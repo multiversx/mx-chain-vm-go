@@ -26,6 +26,7 @@ type outputContext struct {
 	stateStack       []*vmcommon.VMOutput
 	codeUpdates      map[string]struct{}
 	crtTransferIndex uint32
+	numLogs          int
 	callArgsParser   vmcommon.CallArgsParser
 }
 
@@ -52,6 +53,7 @@ func (context *outputContext) InitState() {
 	context.outputState = newVMOutput()
 	context.codeUpdates = make(map[string]struct{})
 	context.crtTransferIndex = 1
+	context.numLogs = 0
 }
 
 func newVMOutput() *vmcommon.VMOutput {
@@ -81,11 +83,55 @@ func NewVMOutputAccount(address []byte) *vmcommon.OutputAccount {
 	}
 }
 
+const maxFreeHeadersOnPushState = 64
+
+func isFixRawHooksCopyGasLimitsEnabled(host vmhost.VMHost) bool {
+	return !check.IfNil(host) &&
+		host.Runtime() != nil &&
+		host.Runtime().FixRawHooksCopyGasLimits()
+}
+
+func (context *outputContext) chargeHeaderCopyGasOnPushState() error {
+	if !isFixRawHooksCopyGasLimitsEnabled(context.host) || context.host.Metering() == nil {
+		return nil
+	}
+
+	extraHeadersBytes := uint64(0)
+	if len(context.outputState.ReturnData) > maxFreeHeadersOnPushState {
+		extraHeadersBytes = math.AddUint64(extraHeadersBytes, math.MulUint64(uint64(len(context.outputState.ReturnData)-maxFreeHeadersOnPushState), 24))
+	}
+	if len(context.outputState.Logs) > maxFreeHeadersOnPushState {
+		extraHeadersBytes = math.AddUint64(extraHeadersBytes, math.MulUint64(uint64(len(context.outputState.Logs)-maxFreeHeadersOnPushState), 8))
+	}
+	if extraHeadersBytes == 0 {
+		return nil
+	}
+
+	metering := context.host.Metering()
+	copyGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, extraHeadersBytes)
+	return metering.UseGasBounded(copyGas)
+}
+
 // PushState appends the current vmOutput to the state stack
 func (context *outputContext) PushState() {
+	if err := context.chargeHeaderCopyGasOnPushState(); err != nil {
+		context.host.Runtime().FailExecution(err)
+		return
+	}
 	newState := newVMOutput()
 	MergeVMOutputs(newState, context.outputState)
 	context.stateStack = append(context.stateStack, newState)
+}
+
+// PushStateChecked meters header-copy gas before snapshotting and returns an error without mutating or pushing on OOG.
+func (context *outputContext) PushStateChecked() error {
+	if err := context.chargeHeaderCopyGasOnPushState(); err != nil {
+		return err
+	}
+	newState := newVMOutput()
+	MergeVMOutputs(newState, context.outputState)
+	context.stateStack = append(context.stateStack, newState)
+	return nil
 }
 
 // PopSetActiveState removes the latest entry from the state stack and sets it as the current vm output
@@ -278,6 +324,7 @@ func (context *outputContext) WriteLogWithIdentifier(address []byte, topics [][]
 	logOutput.Trace("log entry", "address", newLogEntry.Address, "data", newLogEntry.Data)
 
 	context.outputState.Logs = append(context.outputState.Logs, newLogEntry)
+	context.numLogs++
 	logOutput.Trace("log entry", "endpoint", newLogEntry.Identifier, "topics", newLogEntry.Topics)
 }
 
@@ -292,9 +339,19 @@ func cloneByteSlices(slices [][]byte) [][]byte {
 	return cloned
 }
 
+// NumLogs returns the total number of logs written during the current transaction.
+func (context *outputContext) NumLogs() int {
+	return context.numLogs
+}
+
 // WriteLog creates a new LogEntry and appends it to the logs of the current output state.
 func (context *outputContext) WriteLog(address []byte, topics [][]byte, data [][]byte) {
-	context.WriteLogWithIdentifier(address, topics, data, []byte(context.host.Runtime().FunctionName()))
+	funcName := context.host.Runtime().FunctionName()
+	if isFixRawHooksCopyGasLimitsEnabled(context.host) &&
+		(context.host.IsBuiltinFunctionCall([]byte(funcName)) || isProtectedFunctionName(funcName, true)) {
+		return
+	}
+	context.WriteLogWithIdentifier(address, topics, data, []byte(funcName))
 }
 
 // TransferValueOnly will transfer the big.int value and checks if it is possible
@@ -378,9 +435,19 @@ func (context *outputContext) Transfer(
 	input []byte,
 	callType vm.CallType,
 ) error {
-	if context.host.Runtime().FixCorrectSmallIntAndGasLimits() && context.host.Runtime().ReadOnly() {
-		if value.Cmp(vmhost.Zero) > 0 || gasLimit > 0 || len(input) > 0 {
-			return vmhost.ErrInvalidCallOnReadOnlyMode
+	if context.host.Runtime().ReadOnly() {
+		if context.host.Runtime().FixCorrectSmallIntAndGasLimits() {
+			if value.Cmp(vmhost.Zero) > 0 || gasLimit > 0 || len(input) > 0 {
+				return vmhost.ErrInvalidCallOnReadOnlyMode
+			}
+		}
+		if isFixRawHooksCopyGasLimitsEnabled(context.host) {
+			if gasLocked > 0 || len(asyncData) > 0 || callType == vm.AsynchronousCall || callType == vm.AsynchronousCallBack {
+				return vmhost.ErrInvalidCallOnReadOnlyMode
+			}
+			if value.Cmp(vmhost.Zero) == 0 && gasLimit == 0 && len(input) == 0 {
+				return nil
+			}
 		}
 	}
 
@@ -456,6 +523,20 @@ func getExecutionTypeString(callType vm.CallType, isBackTransfer bool) string {
 	return vmhost.DirectCallString
 }
 
+const maxFreeESDTCallDataBytes = uint64(256)
+
+func encodedCallDataLength(function string, arguments [][]byte) uint64 {
+	if len(function) == 0 && len(arguments) == 0 {
+		return 0
+	}
+	length := uint64(len(function))
+	for _, arg := range arguments {
+		length = math.AddUint64(length, 1) // '@' separator
+		length = math.AddUint64(length, math.MulUint64(uint64(len(arg)), 2))
+	}
+	return length
+}
+
 // TransferESDT makes the esdt/nft transfer and exports the data if it is cross shard
 func (context *outputContext) TransferESDT(
 	transfersArgs *vmhost.ESDTTransfersArgs,
@@ -484,6 +565,24 @@ func (context *outputContext) TransferESDT(
 	vmOutput, gasConsumedByTransfer, err := context.host.ExecuteESDTTransfer(transfersArgs, executionType)
 	if err != nil {
 		return 0, err
+	}
+
+	if isFixRawHooksCopyGasLimitsEnabled(context.host) &&
+		context.host.Metering() != nil &&
+		!(sameShard && isSmartContract) &&
+		!transfersArgs.ReturnAfterError &&
+		callType != vm.AsynchronousCallBack {
+		callDataLen := encodedCallDataLength(transfersArgs.Function, transfersArgs.Arguments)
+		if callDataLen > maxFreeESDTCallDataBytes {
+			persistGas := math.MulUint64(
+				context.host.Metering().GasSchedule().BaseOperationCost.PersistPerByte,
+				callDataLen-maxFreeESDTCallDataBytes,
+			)
+			err = context.host.Metering().UseGasBounded(persistGas)
+			if err != nil {
+				return 0, err
+			}
+		}
 	}
 
 	gasRemaining := uint64(0)

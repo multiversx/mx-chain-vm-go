@@ -224,11 +224,15 @@ func (context *VMHooksImpl) ManagedWriteLog(
 
 	dataByteLen := uint64(len(dataBytes))
 
-	gasToUse := metering.GasSchedule().BaseOpsAPICost.Log
-	gasForData := math.MulUint64(
-		metering.GasSchedule().BaseOperationCost.DataCopyPerByte,
-		sumOfTopicByteLengths+dataByteLen)
-	gasToUse = math.AddUint64(gasToUse, gasForData)
+	var gasToUse uint64
+	if runtime.FixRawHooksCopyGasLimits() {
+		gasToUse = computeLogGas(metering, output.NumLogs(), topics, dataByteLen)
+	} else {
+		gasForData := math.MulUint64(
+			metering.GasSchedule().BaseOperationCost.DataCopyPerByte,
+			sumOfTopicByteLengths+dataByteLen)
+		gasToUse = math.AddUint64(metering.GasSchedule().BaseOpsAPICost.Log, gasForData)
+	}
 	err = metering.UseGasBounded(gasToUse)
 	if err != nil {
 		context.FailExecution(err)
@@ -441,6 +445,14 @@ func (context *VMHooksImpl) ManagedGetBackTransfers(esdtTransfersValueHandle int
 	egldValue.SetBytes(transferValue.Bytes())
 }
 
+func failWithESDTTokenError(host vmhost.VMHost, err error) {
+	if host.Runtime().FixRawHooksCopyGasLimits() && errors.Is(err, vmhost.ErrNotEnoughGas) {
+		FailExecution(host, err)
+		return
+	}
+	FailExecution(host, vmhost.ErrArgOutOfRange)
+}
+
 // ManagedGetESDTBalance VMHooks implementation.
 // @autogenerate(VMHooks)
 func (context *VMHooksImpl) ManagedGetESDTBalance(addressHandle int32, tokenIDHandle int32, nonce int64, valueHandle int32) {
@@ -468,7 +480,7 @@ func (context *VMHooksImpl) ManagedGetESDTBalance(addressHandle int32, tokenIDHa
 
 	esdtToken, err := blockchain.GetESDTToken(address, tokenID, uint64(nonce))
 	if err != nil {
-		context.FailExecution(vmhost.ErrArgOutOfRange)
+		failWithESDTTokenError(context.host, err)
 		return
 	}
 
@@ -528,7 +540,7 @@ func ManagedGetESDTTokenDataWithHost(
 
 	esdtToken, err := blockchain.GetESDTToken(address, tokenID, uint64(nonce))
 	if err != nil {
-		FailExecution(host, vmhost.ErrArgOutOfRange)
+		failWithESDTTokenError(host, err)
 		return
 	}
 	value := managedType.GetBigIntOrCreate(valueHandle)
@@ -618,7 +630,7 @@ func ManagedGetESDTTokenTypeWithHost(
 
 	esdtToken, err := blockchain.GetESDTToken(address, tokenID, uint64(nonce))
 	if err != nil {
-		FailExecution(host, vmhost.ErrArgOutOfRange)
+		failWithESDTTokenError(host, err)
 		return
 	}
 

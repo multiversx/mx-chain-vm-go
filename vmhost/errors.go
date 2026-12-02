@@ -49,6 +49,10 @@ var ErrExecutionFailedWithTimeout = errors.New("execution failed with timeout")
 // ErrMemoryLimit signals that too much memory was allocated by the contract
 var ErrMemoryLimit = errors.New("memory limit reached")
 
+// ErrStackLimit signals that the estimated stack frames of the nested wasm calls exceeded the
+// budget of the stack model
+var ErrStackLimit = errors.New("stack limit reached")
+
 // ErrBadBounds signals that a certain variable is out of bounds
 var ErrBadBounds = errors.New("bad bounds")
 
@@ -90,9 +94,6 @@ var ErrContractInvalid = fmt.Errorf("invalid contract code")
 
 // ErrContractNotFound signals that the contract was not found
 var ErrContractNotFound = fmt.Errorf("%w (not found)", ErrContractInvalid)
-
-// ErrMemoryDeclarationMissing signals that a memory declaration is missing
-var ErrMemoryDeclarationMissing = fmt.Errorf("%w (missing memory declaration)", ErrContractInvalid)
 
 // ErrMaxInstancesReached signals that the max number of Wasmer instances has been reached.
 var ErrMaxInstancesReached = fmt.Errorf("%w (max instances reached)", ErrExecutionFailed)

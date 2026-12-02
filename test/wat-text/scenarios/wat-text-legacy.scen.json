@@ -1,0 +1,77 @@
+{
+    "name": "wat-text-legacy",
+    "comment": "VMHardeningV1Flag off: a contract given in WebAssembly text format deploys, its start function runs at instantiation (init returns 42), and its write is gone in the next call (0)",
+    "gasSchedule": "v3",
+    "steps": [
+        {
+            "step": "setState",
+            "accounts": {
+                "address:owner": {
+                    "nonce": "1",
+                    "balance": "0"
+                }
+            },
+            "newAddresses": [
+                {
+                    "creatorAddress": "address:owner",
+                    "creatorNonce": "1",
+                    "newAddress": "sc:wat-text"
+                }
+            ]
+        },
+        {
+            "step": "scDeploy",
+            "id": "deploy-text",
+            "tx": {
+                "from": "address:owner",
+                "contractCode": "file:../wat-text.wat",
+                "arguments": [],
+                "gasLimit": "5,000,000",
+                "gasPrice": "0"
+            },
+            "expect": {
+                "out": [
+                    "42"
+                ],
+                "status": "",
+                "logs": "*",
+                "gas": "*",
+                "refund": "*"
+            }
+        },
+        {
+            "step": "scQuery",
+            "id": "start-function-effect-lost",
+            "comment": "the start function is not run again for this call: its write is gone (0, not 42)",
+            "tx": {
+                "to": "sc:wat-text",
+                "function": "getMarker",
+                "arguments": []
+            },
+            "expect": {
+                "out": [
+                    "0"
+                ],
+                "status": "",
+                "logs": []
+            }
+        },
+        {
+            "step": "checkState",
+            "accounts": {
+                "address:owner": {
+                    "nonce": "*",
+                    "balance": "0",
+                    "storage": {},
+                    "code": ""
+                },
+                "sc:wat-text": {
+                    "nonce": "0",
+                    "balance": "0",
+                    "storage": {},
+                    "code": "file:../wat-text.wat"
+                }
+            }
+        }
+    ]
+}

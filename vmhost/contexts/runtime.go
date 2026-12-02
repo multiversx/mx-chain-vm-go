@@ -66,8 +66,6 @@ type runtimeContext struct {
 	validator *wasmValidator
 	errors    vmhost.WrappableError
 	hasher    vmhost.HashComputer
-
-	currentContractCode []byte
 }
 
 // NewRuntimeContext creates a new runtimeContext
@@ -127,7 +125,6 @@ func (context *runtimeContext) InitState() {
 	context.callFunction = ""
 	context.verifyCode = false
 	context.readOnly = false
-	context.currentContractCode = nil
 	context.iTracker.InitState()
 	context.errors = nil
 
@@ -179,7 +176,6 @@ func (context *runtimeContext) StartWasmerInstance(contract []byte, gasLimit uin
 
 	context.iTracker.SetCodeSize(uint64(len(contract)))
 	context.iTracker.SetCodeHash(codeHash)
-	context.currentContractCode = contract
 
 	defer func() {
 		if context.FixCorrectSmallIntAndGasLimits() {
@@ -221,15 +217,9 @@ func (context *runtimeContext) makeInstanceFromCompiledCode(gasLimit uint64, new
 		return false, nil
 	}
 
-	gasSchedule := context.host.Metering().GasSchedule()
 	options := executor.CompilationOptions{
-		GasLimit:           gasLimit,
-		UnmeteredLocals:    uint64(gasSchedule.WASMOpcodeCost.LocalsUnmetered),
-		MaxMemoryGrow:      uint64(gasSchedule.WASMOpcodeCost.MaxMemoryGrow),
-		MaxMemoryGrowDelta: uint64(gasSchedule.WASMOpcodeCost.MaxMemoryGrowDelta),
-		OpcodeTrace:        false,
-		Metering:           true,
-		RuntimeBreakpoints: true,
+		GasLimit:    gasLimit,
+		OpcodeTrace: false,
 	}
 	newInstance, err := context.vmExecutor.NewInstanceFromCompiledCodeWithOptions(compiledCode, options)
 	if err != nil {
@@ -252,26 +242,23 @@ func (context *runtimeContext) makeInstanceFromCompiledCode(gasLimit uint64, new
 }
 
 func (context *runtimeContext) makeInstanceFromContractByteCode(contract []byte, gasLimit uint64, newCode bool) error {
-	if newCode || context.verifyCode {
-		if bytes.HasPrefix(contract, wasmMagicNumber) {
-			err := context.validator.verifyContractBytecode(contract)
-			if err != nil {
-				context.iTracker.UnsetInstance()
-				logRuntime.Trace("instance creation", "from", "bytecode", "verifyContractBytecode", "error", err)
-				return err
-			}
+	shouldVerifyCode := newCode || (!context.FixRawHooksCopyGasLimits() && context.verifyCode)
+
+	// Before VMHardeningV1Flag, the bytecode check of the released VM runs first: its errors are
+	// part of consensus. (The released VM ran it again in VerifyContractCode, on the same code,
+	// which can only give the same result.)
+	if shouldVerifyCode && !context.isVMHardeningV1() && bytes.HasPrefix(contract, wasmMagicNumber) {
+		err := context.validator.verifyContractBytecode(contract)
+		if err != nil {
+			context.iTracker.UnsetInstance()
+			logRuntime.Trace("instance creation", "from", "bytecode", "verifyContractBytecode", "error", err)
+			return err
 		}
 	}
 
-	gasSchedule := context.host.Metering().GasSchedule()
 	options := executor.CompilationOptions{
-		GasLimit:           gasLimit,
-		UnmeteredLocals:    uint64(gasSchedule.WASMOpcodeCost.LocalsUnmetered),
-		MaxMemoryGrow:      uint64(gasSchedule.WASMOpcodeCost.MaxMemoryGrow),
-		MaxMemoryGrowDelta: uint64(gasSchedule.WASMOpcodeCost.MaxMemoryGrowDelta),
-		OpcodeTrace:        false,
-		Metering:           true,
-		RuntimeBreakpoints: true,
+		GasLimit:    gasLimit,
+		OpcodeTrace: false,
 	}
 	newInstance, err := context.vmExecutor.NewInstanceWithOptions(contract, options)
 	if err != nil {
@@ -288,7 +275,7 @@ func (context *runtimeContext) makeInstanceFromContractByteCode(contract []byte,
 	codeHash := context.hasher.Compute(string(contract))
 	context.iTracker.SetCodeHash(codeHash)
 
-	if newCode || context.verifyCode {
+	if shouldVerifyCode {
 		err = context.VerifyContractCode()
 		if err != nil {
 			context.iTracker.ForceCleanInstance(true)
@@ -416,11 +403,10 @@ func (context *runtimeContext) SetCustomCallFunction(callFunction string) {
 // includes the currently running Wasmer instance.
 func (context *runtimeContext) PushState() {
 	newState := &runtimeContext{
-		codeAddress:         context.codeAddress,
-		callFunction:        context.callFunction,
-		readOnly:            context.readOnly,
-		verifyCode:          context.verifyCode,
-		currentContractCode: context.currentContractCode,
+		codeAddress:  context.codeAddress,
+		callFunction: context.callFunction,
+		readOnly:     context.readOnly,
+		verifyCode:   context.verifyCode,
 	}
 	newState.SetVMInput(context.vmInput)
 
@@ -450,7 +436,9 @@ func (context *runtimeContext) PopSetActiveState() {
 	context.callFunction = prevState.callFunction
 	context.readOnly = prevState.readOnly
 	context.verifyCode = prevState.verifyCode
-	context.currentContractCode = prevState.currentContractCode
+	if context.FixRawHooksCopyGasLimits() {
+		context.verifyCode = false
+	}
 }
 
 // PopDiscard removes the latest entry from the state stack
@@ -673,7 +661,7 @@ func (context *runtimeContext) GetRuntimeBreakpointValue() vmhost.BreakpointValu
 	return vmhost.BreakpointValue(inst.GetBreakpointValue())
 }
 
-// VerifyContractCode performs validation on the WASM bytecode (declaration of memory and legal functions).
+// VerifyContractCode validates the exported function names and the imports gated by epoch flags.
 func (context *runtimeContext) VerifyContractCode() error {
 	if !context.verifyCode {
 		return nil
@@ -681,21 +669,7 @@ func (context *runtimeContext) VerifyContractCode() error {
 
 	context.verifyCode = false
 
-	if len(context.currentContractCode) > 0 && bytes.HasPrefix(context.currentContractCode, wasmMagicNumber) {
-		err := context.validator.verifyContractBytecode(context.currentContractCode)
-		if err != nil {
-			logRuntime.Trace("verify contract code", "verifyContractBytecode", "error", err)
-			return err
-		}
-	}
-
-	err := context.validator.verifyMemoryDeclaration(context.iTracker.Instance())
-	if err != nil {
-		logRuntime.Trace("verify contract code", "error", err)
-		return err
-	}
-
-	err = context.validator.verifyFunctions(context.iTracker.Instance())
+	err := context.validator.verifyFunctions(context.iTracker.Instance())
 	if err != nil {
 		logRuntime.Trace("verify contract code", "error", err)
 		return err
@@ -765,6 +739,16 @@ func (context *runtimeContext) FixCorrectSmallIntAndGasLimits() bool {
 // OutputRollbackOnDestContext returns true when flag is activated
 func (context *runtimeContext) OutputRollbackOnDestContext() bool {
 	return context.host.EnableEpochsHandler().IsFlagEnabled(vmhost.OutputRollbackOnDestContextFlag)
+}
+
+// FixRawHooksCopyGasLimits returns true when flag is activated
+func (context *runtimeContext) FixRawHooksCopyGasLimits() bool {
+	return context.host.EnableEpochsHandler().IsFlagEnabled(vmhost.VMHardeningV1Flag)
+}
+
+// isVMHardeningV1 tells whether vmhost.VMHardeningV1Flag is on.
+func (context *runtimeContext) isVMHardeningV1() bool {
+	return context.host.EnableEpochsHandler().IsFlagEnabled(vmhost.VMHardeningV1Flag)
 }
 
 // ComputeCodeHash computes the code hash for given contract code

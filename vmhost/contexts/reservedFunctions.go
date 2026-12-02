@@ -2,6 +2,7 @@ package contexts
 
 import (
 	"github.com/multiversx/mx-chain-core-go/core"
+	"github.com/multiversx/mx-chain-core-go/core/check"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 )
@@ -39,10 +40,15 @@ func NewReservedFunctions(
 	return result
 }
 
+func (reservedFunctions *reservedFunctions) isFixRawHooksCopyGasLimitsEnabled() bool {
+	return !check.IfNil(reservedFunctions.epochsHandler) &&
+		reservedFunctions.epochsHandler.IsFlagEnabled(vmhost.VMHardeningV1Flag)
+}
+
 // IsReserved returns whether a function is reserved
 func (reservedFunctions *reservedFunctions) IsReserved(functionName string) bool {
 	function, err := reservedFunctions.builtInFuncContainer.Get(functionName)
-	if err == nil && function.IsActive() {
+	if err == nil && (function.IsActive() || reservedFunctions.isFixRawHooksCopyGasLimitsEnabled()) {
 		return true
 	}
 
@@ -80,9 +86,10 @@ func (reservedFunctions *reservedFunctions) GetReserved() []string {
 	}
 
 	protocolFuncNames := reservedFunctions.builtInFuncContainer.Keys()
+	reserveInactive := reservedFunctions.isFixRawHooksCopyGasLimitsEnabled()
 	for name := range protocolFuncNames {
 		function, err := reservedFunctions.builtInFuncContainer.Get(name)
-		if err != nil || !function.IsActive() {
+		if err != nil || (!function.IsActive() && !reserveInactive) {
 			continue
 		}
 

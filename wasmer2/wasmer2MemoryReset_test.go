@@ -6,6 +6,7 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/multiversx/mx-chain-vm-go/config"
 	"github.com/multiversx/mx-chain-vm-go/executor"
 	"github.com/stretchr/testify/require"
 )
@@ -21,16 +22,26 @@ func memoryBase(t *testing.T, instance executor.Instance) uintptr {
 }
 
 func newMemoryResetInstance(t *testing.T) executor.Instance {
-	code, err := os.ReadFile(filepath.Join("..", "test", "contracts", "memory-reset", "output", "memory-reset.wasm"))
+	wat, err := os.ReadFile(filepath.Join("..", "test", "contracts", "memory-reset", "output", "memory-reset.wat"))
+	require.Nil(t, err)
+	code, err := WatToWasm(wat)
 	require.Nil(t, err)
 
-	exec, err := ExecutorFactory().CreateExecutor(executor.ExecutorFactoryArgs{})
+	gasCostConfig, err := config.CreateGasConfig(config.MakeGasMapForTests())
+	require.Nil(t, err)
+
+	exec, err := ExecutorFactory().CreateExecutor(executor.ExecutorFactoryArgs{
+		InstanceConfig: executor.InstanceConfig{
+			OpcodeVersion:      executor.OpcodeVersionV1_1,
+			OpcodeCost:         executor.NewOpcodeCost(gasCostConfig.WASMOpcodeCost),
+			MaxMemoryGrow:      20,
+			MaxMemoryGrowDelta: 10,
+		},
+	})
 	require.Nil(t, err)
 
 	instance, err := exec.NewInstanceWithOptions(code, executor.CompilationOptions{
-		GasLimit:           1_000_000_000,
-		MaxMemoryGrow:      20,
-		MaxMemoryGrowDelta: 10,
+		GasLimit: 1_000_000_000,
 	})
 	require.Nil(t, err)
 	return instance

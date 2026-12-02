@@ -36,7 +36,6 @@ var _ vmhost.VMHost = (*vmHost)(nil)
 var _ scenexec.VMInterface = (*vmHost)(nil)
 
 const minExecutionTimeout = time.Second
-const internalVMErrors = "internalVMErrors"
 const timeoutGracePeriod = 1 * time.Second
 
 // allFlags must have all flags used by mx-chain-vm-go in the current version
@@ -51,6 +50,7 @@ var allFlags = []core.EnableEpochFlag{
 	vmhost.AttributeExtraGasUsageFlag,
 	vmhost.FixCorrectSmallIntAndGasLimitsFlag,
 	vmhost.OutputRollbackOnDestContextFlag,
+	vmhost.VMHardeningV1Flag,
 }
 
 // vmHost implements HostContext interface.
@@ -71,6 +71,7 @@ type vmHost struct {
 	managedTypesContext vmhost.ManagedTypesContext
 
 	gasSchedule          config.GasScheduleMap
+	vmHardeningV1        bool
 	builtInFuncContainer vmcommon.BuiltInFunctionContainer
 	esdtTransferParser   vmcommon.ESDTTransferParser
 	callArgsParser       vmhost.CallArgsParser
@@ -197,6 +198,13 @@ func NewVMHost(
 
 	host.runtimeContext.SetMaxInstanceStackSize(MaximumRuntimeInstanceStackSize)
 
+	// Cached artifacts are keyed by code hash only. The executor records the instance config an
+	// artifact was compiled under and refuses it under another one, but not the executor build
+	// that produced it. The node already clears the cache on startup and before replacing a
+	// host; this guards embedders that create a host over a blockchain hook whose cache was not
+	// cleared.
+	host.blockchainContext.ClearCompiledCodes()
+
 	host.initContexts()
 	hostParameters.EpochNotifier.RegisterNotifyHandler(host)
 
@@ -214,7 +222,9 @@ func NewVMHost(
 // Creates a new executor instance. Should only be called once per VM host instantiation.
 func (host *vmHost) createExecutor(hostParameters *vmhost.VMHostParameters) (executor.Executor, error) {
 	vmHooks := vmhooks.NewVMHooksImpl(host)
-	gasCostConfig, err := config.CreateGasConfig(host.gasSchedule)
+
+	host.vmHardeningV1 = host.isVMHardeningV1Enabled()
+	instanceConfig, err := makeInstanceConfig(host.vmHardeningV1, host.gasSchedule)
 	if err != nil {
 		return nil, err
 	}
@@ -228,7 +238,7 @@ func (host *vmHost) createExecutor(hostParameters *vmhost.VMHostParameters) (exe
 	}
 	vmExecutorFactoryArgs := executor.ExecutorFactoryArgs{
 		VMHooks:                  vmHooks,
-		OpcodeCosts:              gasCostConfig.WASMOpcodeCost,
+		InstanceConfig:           instanceConfig,
 		RkyvSerializationEnabled: true,
 		WasmerSIGSEGVPassthrough: hostParameters.WasmerSIGSEGVPassthrough,
 	}
@@ -354,22 +364,119 @@ func (host *vmHost) ClearContextStateStack() {
 	host.blockchainContext.ClearStateStack()
 }
 
-// GasScheduleChange applies a new gas schedule to the host
+// isVMHardeningV1Enabled tells whether vmhost.VMHardeningV1Flag is on in the current epoch.
+// It is the only flag that selects parts of executor.InstanceConfig, see makeInstanceConfig.
+func (host *vmHost) isVMHardeningV1Enabled() bool {
+	return host.enableEpochsHandler.IsFlagEnabled(vmhost.VMHardeningV1Flag)
+}
+
+func (host *vmHost) isVMHardeningV1EnabledInEpoch(epoch uint32) bool {
+	return host.enableEpochsHandler.IsFlagEnabledInEpoch(vmhost.VMHardeningV1Flag, epoch)
+}
+
+// makeInstanceConfig builds the instance config from vmhost.VMHardeningV1Flag and the gas
+// schedule, which gives the opcode costs.
+func makeInstanceConfig(
+	vmHardeningV1 bool,
+	gasSchedule config.GasScheduleMap,
+) (executor.InstanceConfig, error) {
+	gasCostConfig, err := config.CreateGasConfig(gasSchedule)
+	if err != nil {
+		return executor.InstanceConfig{}, err
+	}
+
+	instanceConfig := executor.InstanceConfig{
+		OpcodeVersion:      executor.OpcodeVersionV1_0,
+		OpcodeCost:         executor.NewOpcodeCost(gasCostConfig.WASMOpcodeCost),
+		UnmeteredLocals:    gasCostConfig.WASMOpcodeCost.LocalsUnmetered,
+		LocalAllocateCost:  gasCostConfig.WASMOpcodeCost.LocalAllocate,
+		MaxMemoryGrow:      gasCostConfig.WASMOpcodeCost.MaxMemoryGrow,
+		MaxMemoryGrowDelta: gasCostConfig.WASMOpcodeCost.MaxMemoryGrowDelta,
+		StackModelVersion:  executor.StackModelUnconstrained,
+	}
+	if vmHardeningV1 {
+		instanceConfig.OpcodeVersion = executor.OpcodeVersionV1_1
+		instanceConfig.DisallowStartFunction = true
+		instanceConfig.ValueTypeWhitelist = true
+		instanceConfig.DisallowTextFormat = true
+		instanceConfig.MeterLocalsPerFunction = true
+		instanceConfig.StackModelVersion = executor.StackModelV1_0
+		instanceConfig.CentralizedErrors = true
+		instanceConfig.DisallowNonFunctionImports = true
+	}
+
+	return instanceConfig, nil
+}
+
+// applyInstanceConfig pushes the instance config, built from the given vmhost.VMHardeningV1Flag
+// state and gas schedule, to the executor, and the gas schedule to the metering context.
+//
+// Everything in the instance config is either baked into compiled code (the opcode costs, by
+// the metering injected at compile time, and the opcode version, by the whitelist applied at
+// compile time) or decides whether an instance may exist at all (the start function policy).
+// Changing any of it makes every instance created so far stale, so both caches holding such
+// instances - the warm instances and the precompiled code - are discarded here, before any
+// subsequent instantiation can pick a stale one up. That is why all of it is applied together,
+// by this single function, rather than by separate paths that would have to be kept in agreement.
+//
+// Must be called under host.mutExecution.
+func (host *vmHost) applyInstanceConfig(
+	vmHardeningV1 bool,
+	gasSchedule config.GasScheduleMap,
+) error {
+	instanceConfig, err := makeInstanceConfig(vmHardeningV1, gasSchedule)
+	if err != nil {
+		return err
+	}
+
+	err = host.runtimeContext.GetVMExecutor().SetInstanceConfig(instanceConfig)
+	if err != nil {
+		return err
+	}
+
+	host.gasSchedule = gasSchedule
+	host.vmHardeningV1 = vmHardeningV1
+
+	host.meteringContext.SetGasSchedule(gasSchedule)
+
+	host.runtimeContext.ClearWarmInstanceCache()
+	host.blockchainContext.ClearCompiledCodes()
+
+	return nil
+}
+
+// reconfigureInstanceConfig re-applies the instance config whenever vmhost.VMHardeningV1Flag
+// in the given epoch differs from the state the executor was configured with. The executor
+// only samples it when the host creates it, so a host that outlives the activation epoch of
+// the flag would otherwise keep running with the old config.
+func (host *vmHost) reconfigureInstanceConfig(epoch uint32) {
+	host.mutExecution.Lock()
+	defer host.mutExecution.Unlock()
+
+	vmHardeningV1 := host.isVMHardeningV1EnabledInEpoch(epoch)
+	if vmHardeningV1 == host.vmHardeningV1 {
+		return
+	}
+
+	err := host.applyInstanceConfig(vmHardeningV1, host.gasSchedule)
+	if err != nil {
+		log.Error("cannot apply new instance config", "err", err)
+	}
+}
+
+// GasScheduleChange applies a new gas schedule to the host. It keeps the vmhost.VMHardeningV1Flag
+// state the executor is configured with: only reconfigureInstanceConfig, called from
+// EpochConfirmed with the confirmed epoch, changes it. Reading the flag here instead would
+// depend on whether the enable epochs handler, a subscriber of the same notifier, has already
+// moved to the new epoch.
 func (host *vmHost) GasScheduleChange(newGasSchedule config.GasScheduleMap) {
 	host.mutExecution.Lock()
 	defer host.mutExecution.Unlock()
 
-	host.gasSchedule = newGasSchedule
-	gasCostConfig, err := config.CreateGasConfig(newGasSchedule)
+	err := host.applyInstanceConfig(host.vmHardeningV1, newGasSchedule)
 	if err != nil {
 		log.Error("cannot apply new gas config", "err", err)
-		return
 	}
-
-	host.runtimeContext.GetVMExecutor().SetOpcodeCosts(gasCostConfig.WASMOpcodeCost)
-
-	host.meteringContext.SetGasSchedule(newGasSchedule)
-	host.runtimeContext.ClearWarmInstanceCache()
 }
 
 // GetGasScheduleMap returns the currently stored gas schedule
@@ -593,7 +700,7 @@ func (host *vmHost) createLogEntryFromErrors(sndAddress, rcvAddress []byte, func
 	}
 
 	logFromError := &vmcommon.LogEntry{
-		Identifier: []byte(internalVMErrors),
+		Identifier: []byte(core.InternalVMErrorsOperation),
 		Address:    sndAddress,
 		Topics:     [][]byte{rcvAddress, []byte(function)},
 		Data:       [][]byte{[]byte(formattedErrors.Error())},
@@ -650,6 +757,10 @@ func (host *vmHost) SetBuiltInFunctionsContainer(builtInFuncs vmcommon.BuiltInFu
 
 // EpochConfirmed is called whenever a new epoch is confirmed
 func (host *vmHost) EpochConfirmed(epoch uint32, _ uint64) {
+	// the executor samples the flag-selected instance config when the host creates it, so a
+	// host that outlives the activation epoch of vmhost.VMHardeningV1Flag must be told about it
+	host.reconfigureInstanceConfig(epoch)
+
 	_, ok := host.activationEpochMap[epoch]
 	if ok {
 		host.Runtime().ClearWarmInstanceCache()
@@ -717,6 +828,7 @@ func (host *vmHost) createVerificationInputForCall(input *vmcommon.ContractCallI
 	if len(input.CallerAddr) != verifier.AddressLen || len(input.RecipientAddr) != verifier.AddressLen {
 		vInput.AllowCustomAddressLength = true
 	}
+	vInput.FixRawHooksCopyGasLimits = host.Runtime().FixRawHooksCopyGasLimits()
 	return vInput
 }
 
@@ -725,5 +837,6 @@ func (host *vmHost) createVerificationInputForCreate(input *vmcommon.ContractCre
 	if len(input.CallerAddr) != verifier.AddressLen {
 		vInput.AllowCustomAddressLength = true
 	}
+	vInput.FixRawHooksCopyGasLimits = host.Runtime().FixRawHooksCopyGasLimits()
 	return vInput
 }

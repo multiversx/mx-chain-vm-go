@@ -101,11 +101,6 @@ func (inst *WrapperInstance) ValidateFunctionArities() error {
 	return err
 }
 
-// HasMemory wraps the call to the underlying instance.
-func (inst *WrapperInstance) HasMemory() bool {
-	return inst.wrappedInstance.HasMemory()
-}
-
 // MemLoad returns the contents from the given offset of the WASM memory.
 func (inst *WrapperInstance) MemLoad(memPtr executor.MemPtr, length executor.MemLength) ([]byte, error) {
 	return inst.wrappedInstance.MemLoad(memPtr, length)

@@ -164,19 +164,24 @@ func TestReservedFunctions_DynamicActiveBuiltin(t *testing.T) {
 	}
 	_ = builtInFuncContainer.Add("dynamicBuiltin", stub)
 
-	enableEpochsHandler := worldmock.EnableEpochsHandlerStubAllFlags()
+	// Pre-VMHardeningV1Flag: inactive built-ins follow dynamic activation state.
+	enableEpochsPreFlag := worldmock.EnableEpochsHandlerStubAllFlags()
+	enableEpochsPreFlag.IsFlagEnabledCalled = func(flag core.EnableEpochFlag) bool {
+		return flag != vmhost.VMHardeningV1Flag
+	}
 	activationFlags := map[string]core.EnableEpochFlag{}
 
-	reserved := NewReservedFunctions(scAPINames, builtInFuncContainer, activationFlags, enableEpochsHandler)
+	reserved := NewReservedFunctions(scAPINames, builtInFuncContainer, activationFlags, enableEpochsPreFlag)
 
-	// Inactive at construction time
 	require.False(t, reserved.IsReserved("dynamicBuiltin"))
-
-	// Activates dynamically at a future epoch
 	isActive = true
 	require.True(t, reserved.IsReserved("dynamicBuiltin"))
-
-	// Deactivates
 	isActive = false
 	require.False(t, reserved.IsReserved("dynamicBuiltin"))
+
+	// Under VMHardeningV1Flag: all container built-ins are reserved even when inactive.
+	enableEpochsPostFlag := worldmock.EnableEpochsHandlerStubAllFlags()
+	reservedPostFlag := NewReservedFunctions(scAPINames, builtInFuncContainer, activationFlags, enableEpochsPostFlag)
+	require.True(t, reservedPostFlag.IsReserved("dynamicBuiltin"))
+	require.Contains(t, reservedPostFlag.GetReserved(), "dynamicBuiltin")
 }

@@ -504,6 +504,10 @@ func (contextWrapper *RuntimeContextWrapper) OutputRollbackOnDestContext() bool 
 	return contextWrapper.runtimeContext.OutputRollbackOnDestContext()
 }
 
+// FixRawHooksCopyGasLimits calls corresponding xxxFunc function, that by default in turn calls the original method of the wrapped RuntimeContext
+func (contextWrapper *RuntimeContextWrapper) FixRawHooksCopyGasLimits() bool {
+	return contextWrapper.runtimeContext.FixRawHooksCopyGasLimits()
+}
 
 // ComputeCodeHash calls corresponding xxxFunc function, that by default in turn calls the original method of the wrapped RuntimeContext
 func (contextWrapper *RuntimeContextWrapper) ComputeCodeHash(code []byte) []byte {

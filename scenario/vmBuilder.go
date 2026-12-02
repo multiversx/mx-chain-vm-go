@@ -78,23 +78,26 @@ func (svb *ScenarioVMHostBuilder) NewVM(
 	}
 
 	blockGasLimit := uint64(10000000)
-	esdtTransferParser, _ := parsers.NewESDTTransferParser(worldmock.WorldMarshalizer)
+	esdtTransferParser, err := parsers.NewESDTTransferParserWithEnableEpochs(worldmock.WorldMarshalizer, world.EnableEpochsHandler)
+	if err != nil {
+		return nil, err
+	}
 
 	return hostCore.NewVMHost(
 		world,
 		&vmhost.VMHostParameters{
-			VMType:                    svb.VMType,
-			OverrideVMExecutor:        svb.OverrideVMExecutor,
-			BlockGasLimit:             blockGasLimit,
-			GasSchedule:               gasSchedule,
-			BuiltInFuncContainer:      world.BuiltinFuncs.Container,
-			ProtectedKeyPrefix:        []byte(core.ProtectedKeyPrefix),
-			ESDTTransferParser:        esdtTransferParser,
-			EpochNotifier:             &mock.EpochNotifierStub{},
-			EnableEpochsHandler:       world.EnableEpochsHandler,
-			WasmerSIGSEGVPassthrough:  false,
-			Hasher:                    worldmock.DefaultHasher,
-			MapOpcodeAddressIsAllowed: map[string]map[string]struct{}{},
+			VMType:                              svb.VMType,
+			OverrideVMExecutor:                  svb.OverrideVMExecutor,
+			BlockGasLimit:                       blockGasLimit,
+			GasSchedule:                         gasSchedule,
+			BuiltInFuncContainer:                world.BuiltinFuncs.Container,
+			ProtectedKeyPrefix:                  []byte(core.ProtectedKeyPrefix),
+			ESDTTransferParser:                  esdtTransferParser,
+			EpochNotifier:                       &mock.EpochNotifierStub{},
+			EnableEpochsHandler:                 world.EnableEpochsHandler,
+			WasmerSIGSEGVPassthrough:            false,
+			Hasher:                              worldmock.DefaultHasher,
+			MapOpcodeAddressIsAllowed:           map[string]map[string]struct{}{},
 			TimeOutForSCExecutionInMilliseconds: svb.TimeOutForSCExecutionInMilliseconds,
 		})
 

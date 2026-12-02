@@ -37,7 +37,7 @@
                 "gasPrice": "0"
             },
             "expect": {
-                "gas": "48623883",
+                "gas": "48623783",
                 "out": [
                     "str:value0"
                 ]
@@ -58,7 +58,7 @@
                 "gasPrice": "0"
             },
             "expect": {
-                "gas": "37495023",
+                "gas": "37494823",
                 "out": [
                     "str:value0"
                 ]

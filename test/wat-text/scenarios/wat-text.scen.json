@@ -1,0 +1,53 @@
+{
+    "name": "wat-text",
+    "comment": "VMHardeningV1Flag on: a contract given in WebAssembly text format is refused",
+    "gasSchedule": "v3",
+    "steps": [
+        {
+            "step": "setState",
+            "accounts": {
+                "address:owner": {
+                    "nonce": "1",
+                    "balance": "0"
+                }
+            },
+            "newAddresses": [
+                {
+                    "creatorAddress": "address:owner",
+                    "creatorNonce": "1",
+                    "newAddress": "sc:wat-text"
+                }
+            ]
+        },
+        {
+            "step": "scDeploy",
+            "id": "deploy-text",
+            "tx": {
+                "from": "address:owner",
+                "contractCode": "file:../wat-text.wat",
+                "arguments": [],
+                "gasLimit": "5,000,000",
+                "gasPrice": "0"
+            },
+            "expect": {
+                "out": [],
+                "status": "9",
+                "message": "str:invalid contract code",
+                "logs": "*",
+                "gas": "*",
+                "refund": "*"
+            }
+        },
+        {
+            "step": "checkState",
+            "accounts": {
+                "address:owner": {
+                    "nonce": "*",
+                    "balance": "0",
+                    "storage": {},
+                    "code": ""
+                }
+            }
+        }
+    ]
+}

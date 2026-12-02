@@ -116,17 +116,27 @@ func (context *storageContext) GetStorageUpdates(address []byte) map[string]*vmc
 
 // GetStorage returns the storage data mapped to the given key.
 func (context *storageContext) GetStorage(key []byte) ([]byte, uint32, bool, error) {
+	fixLimits := isFixRawHooksCopyGasLimitsEnabled(context.host)
+	if fixLimits {
+		errGas := context.useExtraGasForKeyIfNeeded(key, false)
+		if errGas != nil {
+			return nil, 0, false, errGas
+		}
+	}
+
 	value, trieDepth, usedCache, err := context.GetStorageUnmetered(key)
 	if err != nil {
 		return nil, trieDepth, false, err
 	}
 
-	errGas := context.useExtraGasForKeyIfNeeded(key, usedCache)
-	if errGas != nil {
-		return nil, 0, false, errGas
+	if !fixLimits {
+		errGas := context.useExtraGasForKeyIfNeeded(key, usedCache)
+		if errGas != nil {
+			return nil, 0, false, errGas
+		}
 	}
 
-	errGas = context.useGasForValueIfNeeded(value, usedCache)
+	errGas := context.useGasForValueIfNeeded(value, usedCache)
 	if errGas != nil {
 		return nil, 0, false, errGas
 	}
@@ -154,7 +164,7 @@ func (context *storageContext) useExtraGasForKeyIfNeeded(key []byte, usedCache b
 		return nil
 	}
 
-	if !usedCache {
+	if !usedCache || isFixRawHooksCopyGasLimitsEnabled(context.host) {
 		gasToUse := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(extraBytes))
 		return metering.UseGasBounded(gasToUse)
 	}
@@ -184,13 +194,23 @@ func (context *storageContext) GetStorageFromAddress(address []byte, key []byte)
 		}
 	}
 
+	fixLimits := isFixRawHooksCopyGasLimitsEnabled(context.host)
+	if fixLimits {
+		errGas := context.useExtraGasForKeyIfNeeded(key, false)
+		if errGas != nil {
+			return nil, 0, false, errGas
+		}
+	}
+
 	value, trieDepth, usedCache, err := context.getStorageFromAddressUnmetered(address, key)
 
-	errGas := context.useExtraGasForKeyIfNeeded(key, usedCache)
-	if errGas != nil {
-		return nil, 0, false, errGas
+	if !fixLimits {
+		errGas := context.useExtraGasForKeyIfNeeded(key, usedCache)
+		if errGas != nil {
+			return nil, 0, false, errGas
+		}
 	}
-	errGas = context.useGasForValueIfNeeded(value, usedCache)
+	errGas := context.useGasForValueIfNeeded(value, usedCache)
 	if errGas != nil {
 		return nil, 0, false, errGas
 	}
@@ -304,16 +324,27 @@ func (context *storageContext) setStorageToAddress(address []byte, key []byte, v
 
 	length := len(value)
 
+	fixLimits := isFixRawHooksCopyGasLimitsEnabled(context.host)
+	if fixLimits {
+		gasForKey := context.computeGasForKey(key, false)
+		err = metering.UseGasBounded(gasForKey)
+		if err != nil {
+			return vmhost.StorageUnchanged, err
+		}
+	}
+
 	storageUpdates := context.GetStorageUpdates(address)
 	oldValue, usedCache, err := context.getOldValue(storageUpdates, key)
 	if err != nil {
 		return vmhost.StorageUnchanged, err
 	}
 
-	gasForKey := context.computeGasForKey(key, usedCache)
-	err = metering.UseGasBounded(gasForKey)
-	if err != nil {
-		return vmhost.StorageUnchanged, err
+	if !fixLimits {
+		gasForKey := context.computeGasForKey(key, usedCache)
+		err = metering.UseGasBounded(gasForKey)
+		if err != nil {
+			return vmhost.StorageUnchanged, err
+		}
 	}
 
 	if bytes.Equal(oldValue, value) {
@@ -490,7 +521,7 @@ func (context *storageContext) computeGasForKey(key []byte, usedCache bool) uint
 	metering := context.host.Metering()
 	extraBytes := len(key) - vmhost.AddressLen
 	extraKeyLenGas := uint64(0)
-	if extraBytes > 0 && !usedCache {
+	if extraBytes > 0 && (!usedCache || isFixRawHooksCopyGasLimitsEnabled(context.host)) {
 		extraKeyLenGas = math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(extraBytes))
 	}
 	return extraKeyLenGas
