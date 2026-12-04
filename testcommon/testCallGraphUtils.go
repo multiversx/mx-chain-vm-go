@@ -346,14 +346,13 @@ func computeReturnDataForTestFramework(crtFunctionCalled string, host vmhost.VMH
 	async := host.Async()
 	LogGraph.Trace("End of ", crtFunctionCalled, " on ", string(host.Runtime().GetContextAddress()))
 
-	/*
-		fmt.Println(
-			"CallFinishDataItem -> callID", async.GetCallID(),
-			"CallbackAsyncInitiatorCallID", async.GetCallbackAsyncInitiatorCallID(),
-			"IsCrossShard", async.IsCrossShard(),
-			"For contract ", string(runtime.GetSCAddress()), "/ "+crtFunctionCalled+"\t",
-			"Gas provided", fmt.Sprintf("%d\t", runtime.GetVMInput().GasProvided),
-			"Gas remaining", fmt.Sprintf("%d\t", metering.GasLeft()))*/
+	// fmt.Println(
+	// 	"CallFinishDataItem -> callID", async.GetCallID(),
+	// 	"CallbackAsyncInitiatorCallID", async.GetCallbackAsyncInitiatorCallID(),
+	// 	"IsCrossShard", async.IsCrossShard(),
+	// 	"For contract ", string(runtime.GetSCAddress()), "/ "+crtFunctionCalled+"\t",
+	// 	"Gas provided", fmt.Sprintf("%d\t", runtime.GetVMInput().GasProvided),
+	// 	"Gas remaining", fmt.Sprintf("%d\t", metering.GasLeft()))
 
 	var gasLeft uint64
 	if err != nil {

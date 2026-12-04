@@ -12,10 +12,8 @@ import (
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 )
 
-/*
-	Called to process OutputTransfers created by a
-	direct call (on dest) builtin function call by the VM
-*/
+// AddAsyncArgumentsToOutputTransfers is called to process the OutputTransfers created by a
+// direct call (on dest) builtin function call by the VM.
 func AddAsyncArgumentsToOutputTransfers(
 	output vmhost.OutputContext,
 	address []byte,
@@ -85,15 +83,13 @@ func createDataFromAsyncParams(
 	return callData.ToBytes(), nil
 }
 
-/*
-	Called when a SCR for a callback is created outside the VM
-	(by createAsyncCallBackSCRFromVMOutput())
-	This is the case
-	A)	after an async call executed following a builtin function call,
-	B)	other cases where processing the output trasnfers of a VMOutput did
-		not produce a SCR of type AsynchronousCallBack
-    TODO(check): function not used?
-*/
+// AppendAsyncArgumentsToCallbackCallData is called when a SCR for a callback is created outside
+// the VM (by createAsyncCallBackSCRFromVMOutput()). This is the case:
+//   - after an async call executed following a builtin function call,
+//   - other cases where processing the output transfers of a VMOutput did not produce a SCR of
+//     type AsynchronousCallBack.
+//
+// TODO(check): function not used?
 func AppendAsyncArgumentsToCallbackCallData(
 	hasher crypto.Hasher,
 	data []byte,
@@ -107,12 +103,11 @@ func AppendAsyncArgumentsToCallbackCallData(
 		parseArgumentsFunc)
 }
 
-/*
-	Called when a SCR is created from VMOutput in order to recompose
-	async data and call data into a transfer data ready for the SCR
-	(by preprocessOutTransferToSCR())
-    TODO(check): function not used?
-*/
+// AppendTransferAsyncDataToCallData is called when a SCR is created from VMOutput, in order to
+// recompose async data and call data into a transfer data ready for the SCR
+// (by preprocessOutTransferToSCR()).
+//
+// TODO(check): function not used?
 func AppendTransferAsyncDataToCallData(
 	callData []byte,
 	asyncData []byte,
@@ -182,13 +177,11 @@ func appendAsyncParamsToCallData(
 	return callData.ToBytes(), nil
 }
 
-/*
-	Used by when a callback SCR is created
-	1)	after a failure of an async call
-		Async data is extracted (by extractAsyncCallParamsFromTxData()) and then
-		reappended to the new SCR's callback data (by reapendAsyncParamsToTxData())
-	2)	from the last transfer (see useLastTransferAsAsyncCallBackWhenNeeded())
-*/
+// CreateCallbackAsyncParams is used when a callback SCR is created:
+//  1. after a failure of an async call: the async data is extracted (by
+//     extractAsyncCallParamsFromTxData()) and then reappended to the new SCR's callback data
+//     (by reapendAsyncParamsToTxData());
+//  2. from the last transfer (see useLastTransferAsAsyncCallBackWhenNeeded()).
 func CreateCallbackAsyncParams(hasher crypto.Hasher, asyncParams *vmcommon.AsyncArguments) [][]byte {
 	if asyncParams == nil {
 		return nil

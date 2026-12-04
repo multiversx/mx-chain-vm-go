@@ -130,9 +130,7 @@ func NewRuntimeContextWrapper(inputRuntimeContext *vmhost.RuntimeContext) *Runti
 
 	runtimeWrapper := &RuntimeContextWrapper{runtimeContext: *inputRuntimeContext}
 
-	/*
-		default implementations delegate to wrapped context
-	*/
+	// default implementations delegate to wrapped context
 
 	runtimeWrapper.InitStateFromContractCallInputFunc = func(input *vmcommon.ContractCallInput) {
 		runtimeWrapper.runtimeContext.InitStateFromContractCallInput(input)
