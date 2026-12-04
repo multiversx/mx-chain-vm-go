@@ -15,7 +15,7 @@ import (
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 	"github.com/stretchr/testify/assert"
 
-	twoscomplement "github.com/multiversx/mx-components-big-int/twos-complement"
+	twos "github.com/multiversx/mx-components-big-int/twos-complement"
 )
 
 var mBufferKey = []byte("mBuffer")
@@ -215,7 +215,7 @@ func TestManBuffers_mBufferToBigIntSigned(t *testing.T) {
 			for i := 0; i < numberOfReps; i++ {
 				_, _ = randReader.Read(randomBuffer)
 			}
-			expectedBuffer := twoscomplement.ToBytes(big.NewInt(0).SetBytes(randomBuffer))[1:]
+			expectedBuffer := twos.ToBytes(big.NewInt(0).SetBytes(randomBuffer))[1:]
 			verify.Ok().
 				ReturnData(randomBuffer, expectedBuffer)
 		})
@@ -260,7 +260,7 @@ func TestManBuffers_mBufferFromBigIntSigned(t *testing.T) {
 			for i := 0; i < numberOfReps; i++ {
 				_, _ = randReader.Read(randomBuffer)
 			}
-			expectedBuffer := twoscomplement.ToBytes(big.NewInt(0).SetBytes(randomBuffer))[1:]
+			expectedBuffer := twos.ToBytes(big.NewInt(0).SetBytes(randomBuffer))[1:]
 			verify.Ok().
 				ReturnData(randomBuffer, expectedBuffer)
 		})

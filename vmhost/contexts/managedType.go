@@ -6,7 +6,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"io"
-	basicMath "math"
+	builtinMath "math"
 	"math/big"
 
 	"github.com/multiversx/mx-chain-core-go/core/check"
@@ -320,8 +320,8 @@ func (context *managedTypesContext) ConsumeGasForThisBigIntNumberOfBytes(byteLen
 	metering := context.host.Metering()
 
 	gasToUseBigInt := big.NewInt(0).Mul(byteLen, big.NewInt(int64(metering.GasSchedule().BigIntAPICost.CopyPerByteForTooBig)))
-	maxGasBigInt := big.NewInt(0).SetUint64(basicMath.MaxUint64)
-	gasToUse := uint64(basicMath.MaxUint64)
+	maxGasBigInt := big.NewInt(0).SetUint64(builtinMath.MaxUint64)
+	gasToUse := uint64(builtinMath.MaxUint64)
 	if gasToUseBigInt.Cmp(maxGasBigInt) < 0 {
 		gasToUse = gasToUseBigInt.Uint64()
 	}

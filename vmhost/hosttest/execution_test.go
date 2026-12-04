@@ -24,7 +24,7 @@ import (
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 	"github.com/multiversx/mx-chain-vm-go/wasmer2"
-	twoscomplement "github.com/multiversx/mx-components-big-int/twos-complement"
+	twos "github.com/multiversx/mx-components-big-int/twos-complement"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -1015,7 +1015,7 @@ func TestExecution_ManagedBuffers(t *testing.T) {
 				_, _ = randReader.Read(randomBuffer)
 			}
 			verify.Ok().
-				ReturnData(randomBuffer, twoscomplement.ToBytes(big.NewInt(0).SetBytes(randomBuffer))[1:])
+				ReturnData(randomBuffer, twos.ToBytes(big.NewInt(0).SetBytes(randomBuffer))[1:])
 		})
 
 	functionNumber++
@@ -1057,7 +1057,7 @@ func TestExecution_ManagedBuffers(t *testing.T) {
 				_, _ = randReader.Read(randomBuffer)
 			}
 			verify.Ok().
-				ReturnData(randomBuffer, twoscomplement.ToBytes(big.NewInt(0).SetBytes(randomBuffer))[1:])
+				ReturnData(randomBuffer, twos.ToBytes(big.NewInt(0).SetBytes(randomBuffer))[1:])
 		})
 
 	functionNumber++
