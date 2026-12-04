@@ -1053,8 +1053,8 @@ func (context *asyncContext) GetCallbackClosure() ([]byte, error) {
 
 // DebugCallIDAsString - just for debug purposes
 func DebugCallIDAsString(arr []byte) string {
-	if len(arr) > 3 {
-		return "[" + string(arr)[:5] + "...]"
+	if len(arr) >= 5 {
+		return "[" + string(arr[:5]) + "...]"
 	}
-	return fmt.Sprint(arr)
+	return fmt.Sprintf("%v", arr)
 }

@@ -283,10 +283,7 @@ func (context *asyncContext) createCallbackInput(
 
 	arguments := context.getArgumentsForCallback(vmOutput, destinationErr)
 
-	returnWithError := false
-	if destinationErr != nil || vmOutput.ReturnCode != vmcommon.Ok {
-		returnWithError = true
-	}
+	returnWithError := destinationErr != nil || vmOutput.ReturnCode != vmcommon.Ok
 
 	callbackFunction := asyncCall.GetCallbackName()
 
