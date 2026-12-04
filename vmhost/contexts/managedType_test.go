@@ -9,9 +9,9 @@ import (
 
 	"github.com/multiversx/mx-chain-core-go/core/check"
 	"github.com/multiversx/mx-chain-vm-go/config"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
-	"github.com/multiversx/mx-chain-vm-go/vmhost/mock"
+	hostmock "github.com/multiversx/mx-chain-vm-go/vmhost/mock"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -19,7 +19,7 @@ import (
 func TestNewManagedTypes(t *testing.T) {
 	t.Parallel()
 
-	host := &contextmock.VMHostStub{}
+	host := &mock.VMHostStub{}
 
 	managedTypesCtx, err := NewManagedTypesContext(host)
 	currentStateValues := managedTypesCtx.managedTypesValues
@@ -41,13 +41,13 @@ func TestNewManagedTypes(t *testing.T) {
 func TestManagedTypesContext_Randomness(t *testing.T) {
 	t.Parallel()
 
-	mockRuntime := &contextmock.RuntimeContextMock{
+	mockRuntime := &mock.RuntimeContextMock{
 		CurrentTxHash: []byte{0xf, 0xf, 0xf, 0xf, 0xf, 0xf},
 	}
-	host := &contextmock.VMHostMock{
+	host := &mock.VMHostMock{
 		RuntimeContext: mockRuntime,
 	}
-	mockBlockchain := &contextmock.BlockchainHookStub{
+	mockBlockchain := &mock.BlockchainHookStub{
 		CurrentRandomSeedCalled: func() []byte {
 			return []byte{0xf, 0xf, 0xf, 0xf, 0xa, 0xb}
 		},
@@ -81,12 +81,12 @@ func TestManagedTypesContext_Randomness(t *testing.T) {
 
 func TestManagedTypesContext_ClearStateStack(t *testing.T) {
 	t.Parallel()
-	host := &contextmock.VMHostStub{
+	host := &mock.VMHostStub{
 		BlockchainCalled: func() vmhost.BlockchainContext {
-			return &mock.BlockchainContextMock{}
+			return &hostmock.BlockchainContextMock{}
 		},
 		RuntimeCalled: func() vmhost.RuntimeContext {
-			return &contextmock.RuntimeContextMock{CurrentTxHash: bytes.Repeat([]byte{1}, 32)}
+			return &mock.RuntimeContextMock{CurrentTxHash: bytes.Repeat([]byte{1}, 32)}
 		},
 	}
 	intValue1, intValue2 := int64(100), int64(200)
@@ -156,7 +156,7 @@ func TestManagedTypesContext_ClearStateStack(t *testing.T) {
 
 func TestManagedTypesContext_InitPushPopState(t *testing.T) {
 	t.Parallel()
-	host := &contextmock.VMHostStub{}
+	host := &mock.VMHostStub{}
 	intValue1, intValue2, intValue3 := int64(100), int64(200), int64(-42)
 	floatValue1, floatValue2, floatValue3 := 307.72, 78.008, -37.84732
 	p224ec, p256ec, p384ec, p521ec := elliptic.P224().Params(), elliptic.P256().Params(), elliptic.P384().Params(), elliptic.P521().Params()
@@ -417,7 +417,7 @@ func TestManagedTypesContext_InitPushPopState(t *testing.T) {
 
 func TestManagedTypesContext_PutGetBigInt(t *testing.T) {
 	t.Parallel()
-	host := &contextmock.VMHostStub{}
+	host := &mock.VMHostStub{}
 
 	intValue1, intValue2, intValue3, intValue4 := int64(100), int64(200), int64(-42), int64(-80)
 	managedTypesCtx, _ := NewManagedTypesContext(host)
@@ -469,7 +469,7 @@ func TestManagedTypesContext_PutGetBigInt(t *testing.T) {
 
 func TestManagedTypesContext_PutGetBigFloat(t *testing.T) {
 	t.Parallel()
-	host := &contextmock.VMHostStub{}
+	host := &mock.VMHostStub{}
 
 	floatValue1, floatValue2, floatValue3, floatValue4 := 23.56, 62.8453, -8234.6512, -0.0001
 	managedTypesCtx, _ := NewManagedTypesContext(host)
@@ -551,7 +551,7 @@ func TestManagedTypesContext_PutGetBigFloat(t *testing.T) {
 }
 func TestManagedTypesContext_NewBigIntCopied(t *testing.T) {
 	t.Parallel()
-	host := &contextmock.VMHostStub{}
+	host := &mock.VMHostStub{}
 	managedTypesCtx, _ := NewManagedTypesContext(host)
 
 	originalBigInt := big.NewInt(3)
@@ -566,7 +566,7 @@ func TestManagedTypesContext_NewBigIntCopied(t *testing.T) {
 
 func TestManagedTypesContext_PutGetEllipticCurves(t *testing.T) {
 	t.Parallel()
-	host := &contextmock.VMHostStub{}
+	host := &mock.VMHostStub{}
 
 	p224ec, p256ec, p384ec, p521ec := elliptic.P224().Params(), elliptic.P256().Params(), elliptic.P384().Params(), elliptic.P521().Params()
 	managedTypesCtx, _ := NewManagedTypesContext(host)
@@ -606,7 +606,7 @@ func TestManagedTypesContext_PutGetEllipticCurves(t *testing.T) {
 
 func TestManagedTypesContext_ManagedBuffersFunctionalities(t *testing.T) {
 	t.Parallel()
-	host := &contextmock.VMHostStub{}
+	host := &mock.VMHostStub{}
 	managedTypesCtx, _ := NewManagedTypesContext(host)
 	mBytes := []byte{2, 234, 64, 255}
 	emptyBuffer := make([]byte, 0)
@@ -715,7 +715,7 @@ func TestManagedTypesContext_ManagedBuffersFunctionalities(t *testing.T) {
 
 func TestManagedTypesContext_PopSetActiveStateIfStackIsEmptyShouldNotPanic(t *testing.T) {
 	t.Parallel()
-	host := &contextmock.VMHostStub{}
+	host := &mock.VMHostStub{}
 
 	managedTypesCtx, _ := NewManagedTypesContext(host)
 	managedTypesCtx.PopSetActiveState()
@@ -725,7 +725,7 @@ func TestManagedTypesContext_PopSetActiveStateIfStackIsEmptyShouldNotPanic(t *te
 
 func TestManagedTypesContext_PopDiscardIfStackIsEmptyShouldNotPanic(t *testing.T) {
 	t.Parallel()
-	host := &contextmock.VMHostStub{}
+	host := &mock.VMHostStub{}
 
 	managedTypesCtx, _ := NewManagedTypesContext(host)
 	managedTypesCtx.PopDiscard()
@@ -739,18 +739,18 @@ func TestManagedTypesContext_ManagedMapPut_KeyGas(t *testing.T) {
 	for _, flagEnabled := range []bool{false, true} {
 		flagEnabled := flagEnabled
 		t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
-			meteringMock := &contextmock.MeteringContextMock{
+			meteringMock := &mock.MeteringContextMock{
 				GasCost:     &config.GasCost{},
 				GasLeftMock: 1_000_000,
 			}
 			meteringMock.GasCost.BaseOperationCost.DataCopyPerByte = 1
 
-			host := &contextmock.VMHostStub{
+			host := &mock.VMHostStub{
 				MeteringCalled: func() vmhost.MeteringContext {
 					return meteringMock
 				},
 				RuntimeCalled: func() vmhost.RuntimeContext {
-					return &contextmock.RuntimeContextMock{
+					return &mock.RuntimeContextMock{
 						FixCorrectSmallIntAndGasLimitsFunc: func() bool {
 							return flagEnabled
 						},
@@ -787,18 +787,18 @@ func TestManagedTypesContext_ManagedMapGet_KeyGas(t *testing.T) {
 	for _, flagEnabled := range []bool{false, true} {
 		flagEnabled := flagEnabled
 		t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
-			meteringMock := &contextmock.MeteringContextMock{
+			meteringMock := &mock.MeteringContextMock{
 				GasCost:     &config.GasCost{},
 				GasLeftMock: 1_000_000,
 			}
 			meteringMock.GasCost.BaseOperationCost.DataCopyPerByte = 1
 
-			host := &contextmock.VMHostStub{
+			host := &mock.VMHostStub{
 				MeteringCalled: func() vmhost.MeteringContext {
 					return meteringMock
 				},
 				RuntimeCalled: func() vmhost.RuntimeContext {
-					return &contextmock.RuntimeContextMock{
+					return &mock.RuntimeContextMock{
 						FixCorrectSmallIntAndGasLimitsFunc: func() bool {
 							return flagEnabled
 						},
@@ -837,18 +837,18 @@ func TestManagedTypesContext_ManagedMapRemove_KeyGas(t *testing.T) {
 	for _, flagEnabled := range []bool{false, true} {
 		flagEnabled := flagEnabled
 		t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
-			meteringMock := &contextmock.MeteringContextMock{
+			meteringMock := &mock.MeteringContextMock{
 				GasCost:     &config.GasCost{},
 				GasLeftMock: 1_000_000,
 			}
 			meteringMock.GasCost.BaseOperationCost.DataCopyPerByte = 1
 
-			host := &contextmock.VMHostStub{
+			host := &mock.VMHostStub{
 				MeteringCalled: func() vmhost.MeteringContext {
 					return meteringMock
 				},
 				RuntimeCalled: func() vmhost.RuntimeContext {
-					return &contextmock.RuntimeContextMock{
+					return &mock.RuntimeContextMock{
 						FixCorrectSmallIntAndGasLimitsFunc: func() bool {
 							return flagEnabled
 						},
@@ -887,18 +887,18 @@ func TestManagedTypesContext_ManagedMapContains_KeyGas(t *testing.T) {
 	for _, flagEnabled := range []bool{false, true} {
 		flagEnabled := flagEnabled
 		t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
-			meteringMock := &contextmock.MeteringContextMock{
+			meteringMock := &mock.MeteringContextMock{
 				GasCost:     &config.GasCost{},
 				GasLeftMock: 1_000_000,
 			}
 			meteringMock.GasCost.BaseOperationCost.DataCopyPerByte = 1
 
-			host := &contextmock.VMHostStub{
+			host := &mock.VMHostStub{
 				MeteringCalled: func() vmhost.MeteringContext {
 					return meteringMock
 				},
 				RuntimeCalled: func() vmhost.RuntimeContext {
-					return &contextmock.RuntimeContextMock{
+					return &mock.RuntimeContextMock{
 						FixCorrectSmallIntAndGasLimitsFunc: func() bool {
 							return flagEnabled
 						},
@@ -941,9 +941,9 @@ func TestManagedTypesContext_EncodedBigFloatIsNotValid_MaxLen(t *testing.T) {
 	for _, flagEnabled := range []bool{false, true} {
 		flagEnabled := flagEnabled
 		t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
-			host := &contextmock.VMHostStub{
+			host := &mock.VMHostStub{
 				RuntimeCalled: func() vmhost.RuntimeContext {
-					return &contextmock.RuntimeContextMock{
+					return &mock.RuntimeContextMock{
 						FixCorrectSmallIntAndGasLimitsFunc: func() bool {
 							return flagEnabled
 						},
@@ -977,9 +977,9 @@ func TestManagedTypesContext_EncodedBigFloatIsNotValid_CanonicalZero(t *testing.
 	for _, flagEnabled := range []bool{false, true} {
 		flagEnabled := flagEnabled
 		t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
-			host := &contextmock.VMHostStub{
+			host := &mock.VMHostStub{
 				RuntimeCalled: func() vmhost.RuntimeContext {
-					return &contextmock.RuntimeContextMock{
+					return &mock.RuntimeContextMock{
 						FixCorrectSmallIntAndGasLimitsFunc: func() bool {
 							return flagEnabled
 						},
@@ -1008,9 +1008,9 @@ func TestManagedTypesContext_SparseHandleAllocation_Monotonic(t *testing.T) {
 	for _, flagEnabled := range []bool{false, true} {
 		flagEnabled := flagEnabled
 		t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
-			host := &contextmock.VMHostStub{
+			host := &mock.VMHostStub{
 				RuntimeCalled: func() vmhost.RuntimeContext {
-					return &contextmock.RuntimeContextMock{
+					return &mock.RuntimeContextMock{
 						FixCorrectSmallIntAndGasLimitsFunc: func() bool {
 							return flagEnabled
 						},

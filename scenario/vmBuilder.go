@@ -13,7 +13,7 @@ import (
 	gasSchedules "github.com/multiversx/mx-chain-vm-go/scenario/gasSchedules"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/hostCore"
-	"github.com/multiversx/mx-chain-vm-go/vmhost/mock"
+	hostmock "github.com/multiversx/mx-chain-vm-go/vmhost/mock"
 )
 
 var _ scenexec.VMBuilder = (*ScenarioVMHostBuilder)(nil)
@@ -93,7 +93,7 @@ func (svb *ScenarioVMHostBuilder) NewVM(
 			BuiltInFuncContainer:                world.BuiltinFuncs.Container,
 			ProtectedKeyPrefix:                  []byte(core.ProtectedKeyPrefix),
 			ESDTTransferParser:                  esdtTransferParser,
-			EpochNotifier:                       &mock.EpochNotifierStub{},
+			EpochNotifier:                       &hostmock.EpochNotifierStub{},
 			EnableEpochsHandler:                 world.EnableEpochsHandler,
 			WasmerSIGSEGVPassthrough:            false,
 			Hasher:                              worldmock.DefaultHasher,

@@ -17,7 +17,7 @@ import (
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/hostCore"
-	"github.com/multiversx/mx-chain-vm-go/vmhost/mock"
+	hostmock "github.com/multiversx/mx-chain-vm-go/vmhost/mock"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -250,7 +250,7 @@ func prepare(tb testing.TB, ownerAddress []byte) (*worldmock.MockWorld, *worldmo
 			BuiltInFuncContainer:      mockWorld.BuiltinFuncs.Container,
 			ProtectedKeyPrefix:        []byte("E" + "L" + "R" + "O" + "N" + "D"),
 			ESDTTransferParser:        esdtTransferParser,
-			EpochNotifier:             &mock.EpochNotifierStub{},
+			EpochNotifier:             &hostmock.EpochNotifierStub{},
 			EnableEpochsHandler:       worldmock.EnableEpochsHandlerStubNoFlags(),
 			WasmerSIGSEGVPassthrough:  false,
 			Hasher:                    worldmock.DefaultHasher,

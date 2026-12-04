@@ -10,9 +10,9 @@ import (
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	"github.com/multiversx/mx-chain-vm-common-go/builtInFunctions"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
-	"github.com/multiversx/mx-chain-vm-go/vmhost/mock"
+	hostmock "github.com/multiversx/mx-chain-vm-go/vmhost/mock"
 	"github.com/stretchr/testify/require"
 )
 
@@ -26,8 +26,8 @@ func testImportNames() vmcommon.FunctionNames {
 
 func TestFunctionsGuard_isValidFunctionName(t *testing.T) {
 	builtInFuncContainer := builtInFunctions.NewBuiltInFunctionContainer()
-	_ = builtInFuncContainer.Add("protocolFunctionFoo", &mock.BuiltInFunctionStub{})
-	_ = builtInFuncContainer.Add("protocolFunctionBar", &mock.BuiltInFunctionStub{})
+	_ = builtInFuncContainer.Add("protocolFunctionFoo", &hostmock.BuiltInFunctionStub{})
+	_ = builtInFuncContainer.Add("protocolFunctionBar", &hostmock.BuiltInFunctionStub{})
 
 	validator := newWASMValidator(testImportNames(), builtInFuncContainer, worldmock.EnableEpochsHandlerStubAllFlags())
 
@@ -62,12 +62,12 @@ func TestFunctionsProtected(t *testing.T) {
 	validator := newWASMValidator(testImportNames(), builtInFunctions.NewBuiltInFunctionContainer(), worldmock.EnableEpochsHandlerStubAllFlags())
 
 	world := worldmock.NewMockWorld()
-	imb := contextmock.NewExecutorMock(world)
+	imb := mock.NewExecutorMock(world)
 	instance := imb.CreateAndStoreInstanceMock(t, host, []byte{}, []byte{}, []byte{}, []byte{}, 0, 0, false)
 
-	instance.AddMockMethod("transferValueOnly", func() *contextmock.InstanceMock {
+	instance.AddMockMethod("transferValueOnly", func() *mock.InstanceMock {
 		testHost := instance.Host
-		testInstance := contextmock.GetMockInstance(testHost)
+		testInstance := mock.GetMockInstance(testHost)
 		return testInstance
 	})
 
@@ -76,7 +76,7 @@ func TestFunctionsProtected(t *testing.T) {
 }
 
 type instanceWithCustomFunctionNames struct {
-	*contextmock.InstanceMock
+	*mock.InstanceMock
 	customFunctionNames []string
 }
 
@@ -88,7 +88,7 @@ func TestValidator_VerifyFunctions_NilGetFunctionNames_Fails(t *testing.T) {
 	validator := newWASMValidator(testImportNames(), builtInFunctions.NewBuiltInFunctionContainer(), worldmock.EnableEpochsHandlerStubAllFlags())
 
 	mockInst := &instanceWithCustomFunctionNames{
-		InstanceMock:        contextmock.NewInstanceMock(nil),
+		InstanceMock:        mock.NewInstanceMock(nil),
 		customFunctionNames: nil,
 	}
 
@@ -104,7 +104,7 @@ func TestValidator_VerifyFunctions_NoFunctionNames_Fails(t *testing.T) {
 	validator := newWASMValidator(testImportNames(), builtInFunctions.NewBuiltInFunctionContainer(), worldmock.EnableEpochsHandlerStubAllFlags())
 
 	mockInst := &instanceWithCustomFunctionNames{
-		InstanceMock:        contextmock.NewInstanceMock(nil),
+		InstanceMock:        mock.NewInstanceMock(nil),
 		customFunctionNames: []string{},
 	}
 
@@ -116,12 +116,12 @@ func TestValidator_VerifyFunctions_NoFunctionNames_Fails(t *testing.T) {
 // before the validator sees them. What is left here is the reserved names.
 func TestValidator_VerifyFunctions_ReservedNames(t *testing.T) {
 	builtInFuncContainer := builtInFunctions.NewBuiltInFunctionContainer()
-	_ = builtInFuncContainer.Add("protocolFunctionFoo", &mock.BuiltInFunctionStub{})
+	_ = builtInFuncContainer.Add("protocolFunctionFoo", &hostmock.BuiltInFunctionStub{})
 	validator := newWASMValidator(testImportNames(), builtInFuncContainer, worldmock.EnableEpochsHandlerStubAllFlags())
 
 	verify := func(names ...string) error {
 		return validator.verifyFunctions(&instanceWithCustomFunctionNames{
-			InstanceMock:        contextmock.NewInstanceMock(nil),
+			InstanceMock:        mock.NewInstanceMock(nil),
 			customFunctionNames: names,
 		})
 	}
@@ -134,7 +134,7 @@ func TestValidator_VerifyFunctions_ReservedNames(t *testing.T) {
 
 	// protected names are a separate check
 	errProtected := validator.verifyProtectedFunctions(&instanceWithCustomFunctionNames{
-		InstanceMock:        contextmock.NewInstanceMock(nil),
+		InstanceMock:        mock.NewInstanceMock(nil),
 		customFunctionNames: []string{"a", "transferValueOnly"},
 	})
 	require.ErrorIs(t, errProtected, vmhost.ErrContractInvalid)
@@ -175,7 +175,7 @@ func TestValidator_VerifyProtectedFunctions_SCDeployAndSCUpgrade(t *testing.T) {
 				tc := tc
 				t.Run(tc.name, func(t *testing.T) {
 					mockInst := &instanceWithCustomFunctionNames{
-						InstanceMock:        contextmock.NewInstanceMock(nil),
+						InstanceMock:        mock.NewInstanceMock(nil),
 						customFunctionNames: []string{tc.funcName},
 					}
 					err := validator.verifyProtectedFunctions(mockInst)

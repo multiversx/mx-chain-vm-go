@@ -8,7 +8,7 @@ import (
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	"github.com/multiversx/mx-chain-vm-common-go/builtInFunctions"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
-	"github.com/multiversx/mx-chain-vm-go/vmhost/mock"
+	hostmock "github.com/multiversx/mx-chain-vm-go/vmhost/mock"
 	"github.com/stretchr/testify/require"
 )
 
@@ -18,8 +18,8 @@ func TestReservedFunctions_IsFunctionReserved(t *testing.T) {
 	}
 
 	builtInFuncContainer := builtInFunctions.NewBuiltInFunctionContainer()
-	_ = builtInFuncContainer.Add("protocolFunctionFoo", &mock.BuiltInFunctionStub{})
-	_ = builtInFuncContainer.Add("protocolFunctionBar", &mock.BuiltInFunctionStub{})
+	_ = builtInFuncContainer.Add("protocolFunctionFoo", &hostmock.BuiltInFunctionStub{})
+	_ = builtInFuncContainer.Add("protocolFunctionBar", &hostmock.BuiltInFunctionStub{})
 
 	enableEpochsHandler := worldmock.EnableEpochsHandlerStubAllFlags()
 
@@ -41,8 +41,8 @@ func TestReservedFunctions_IsFunctionReserved_WithBarnardOpcodesFlag(t *testing.
 	}
 
 	builtInFuncContainer := builtInFunctions.NewBuiltInFunctionContainer()
-	_ = builtInFuncContainer.Add("protocolFunctionFoo", &mock.BuiltInFunctionStub{})
-	_ = builtInFuncContainer.Add("protocolFunctionBar", &mock.BuiltInFunctionStub{})
+	_ = builtInFuncContainer.Add("protocolFunctionFoo", &hostmock.BuiltInFunctionStub{})
+	_ = builtInFuncContainer.Add("protocolFunctionBar", &hostmock.BuiltInFunctionStub{})
 
 	paperFlag := core.EnableEpochFlag("paper_flag")
 
@@ -99,8 +99,8 @@ func TestReservedFunctions_IsFunctionReserved_WithBarnardOpcodesFlag_Disabled(t 
 	}
 
 	builtInFuncContainer := builtInFunctions.NewBuiltInFunctionContainer()
-	_ = builtInFuncContainer.Add("protocolFunctionFoo", &mock.BuiltInFunctionStub{})
-	_ = builtInFuncContainer.Add("protocolFunctionBar", &mock.BuiltInFunctionStub{})
+	_ = builtInFuncContainer.Add("protocolFunctionFoo", &hostmock.BuiltInFunctionStub{})
+	_ = builtInFuncContainer.Add("protocolFunctionBar", &hostmock.BuiltInFunctionStub{})
 
 	paperFlag := core.EnableEpochFlag("paper_flag")
 
@@ -157,7 +157,7 @@ func TestReservedFunctions_DynamicActiveBuiltin(t *testing.T) {
 
 	builtInFuncContainer := builtInFunctions.NewBuiltInFunctionContainer()
 	isActive := false
-	stub := &mock.BuiltInFunctionStub{
+	stub := &hostmock.BuiltInFunctionStub{
 		IsActiveCalled: func() bool {
 			return isActive
 		},
