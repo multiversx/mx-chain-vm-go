@@ -10,7 +10,7 @@ import (
 	"github.com/multiversx/mx-chain-core-go/data/vm"
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
+	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 
 	"github.com/stretchr/testify/require"
@@ -104,11 +104,11 @@ func NewMEXSetup(
 		OwnerAccount:             ownerAccount,
 		OwnerAddress:             ownerAccount.Address,
 		RouterAddress:            ownerAccount.Address,
-		PairAddress:              test.MakeTestSCAddress("pairSC"),
+		PairAddress:              testcommon.MakeTestSCAddress("pairSC"),
 		TotalFeePercent:          300,
 		SpecialFeePercent:        50,
 		MaxObservationsPerRecord: 10,
-		Code:                     test.GetTestSCCode("pair", "../../"),
+		Code:                     testcommon.GetTestSCCode("pair", "../../"),
 		UserAccount:              userAccount,
 		UserWEGLDBalance:         5_000_000_000,
 		UserMEXBalance:           5_000_000_000,
@@ -124,7 +124,7 @@ func (mex *MEXSetup) Deploy() {
 	host := mex.Host
 	world := mex.World
 
-	vmInput := test.CreateTestContractCreateInputBuilder().
+	vmInput := testcommon.CreateTestContractCreateInputBuilder().
 		WithCallerAddr(mex.OwnerAddress).
 		WithContractCode(mex.Code).
 		WithContractCodeMetadata([]byte{5, 6}).
@@ -167,7 +167,7 @@ func (mex *MEXSetup) setLPToken() {
 	host := mex.Host
 	world := mex.World
 
-	vmInput := test.CreateTestContractCallInputBuilder().
+	vmInput := testcommon.CreateTestContractCallInputBuilder().
 		WithCallerAddr(mex.OwnerAddress).
 		WithRecipientAddr(mex.PairAddress).
 		WithFunction("setLpTokenIdentifier").
@@ -188,7 +188,7 @@ func (mex *MEXSetup) setActiveState() {
 	host := mex.Host
 	world := mex.World
 
-	vmInput := test.CreateTestContractCallInputBuilder().
+	vmInput := testcommon.CreateTestContractCallInputBuilder().
 		WithCallerAddr(mex.OwnerAddress).
 		WithRecipientAddr(mex.PairAddress).
 		WithFunction("resume").
@@ -208,7 +208,7 @@ func (mex *MEXSetup) setMaxObservationsPerRecord() {
 	host := mex.Host
 	world := mex.World
 
-	vmInput := test.CreateTestContractCallInputBuilder().
+	vmInput := testcommon.CreateTestContractCallInputBuilder().
 		WithCallerAddr(mex.OwnerAddress).
 		WithRecipientAddr(mex.PairAddress).
 		WithFunction("setMaxObservationsPerRecord").
@@ -248,7 +248,7 @@ func (mex *MEXSetup) AddLiquidity(
 	host := mex.Host
 	world := mex.World
 
-	vmInputBuiler := test.CreateTestContractCallInputBuilder().
+	vmInputBuiler := testcommon.CreateTestContractCallInputBuilder().
 		WithCallerAddr(mex.UserAccount.Address).
 		WithRecipientAddr(mex.PairAddress).
 		WithFunction("addLiquidity").
@@ -289,7 +289,7 @@ func (mex *MEXSetup) CreateSwapVMInputs(
 	rightToken []byte,
 	rightAmount uint64,
 ) (*vmcommon.ContractCallInput, *vmcommon.ContractCallInput) {
-	vmInputBuiler := test.CreateTestContractCallInputBuilder().
+	vmInputBuiler := testcommon.CreateTestContractCallInputBuilder().
 		WithCallerAddr(mex.UserAccount.Address).
 		WithRecipientAddr(mex.PairAddress)
 

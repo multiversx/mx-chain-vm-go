@@ -9,7 +9,7 @@ import (
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	"github.com/multiversx/mx-chain-vm-common-go/txDataBuilder"
 	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
+	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 )
@@ -22,8 +22,8 @@ func BackTransfer_ParentCallsChild(instanceMock *mock.InstanceMock, config inter
 
 		storedResult := []byte("ok")
 
-		testConfig := config.(*test.TestConfig)
-		input := test.DefaultTestContractCallInput()
+		testConfig := config.(*testcommon.TestConfig)
+		input := testcommon.DefaultTestContractCallInput()
 		input.GasProvided = testConfig.GasProvidedToChild
 		input.CallerAddr = testConfig.ParentAddress
 		input.RecipientAddr = testConfig.ChildAddress
@@ -43,7 +43,7 @@ func BackTransfer_ParentCallsChild(instanceMock *mock.InstanceMock, config inter
 					host.Runtime().FailExecution(fmt.Errorf("found esdt transfers %d", len(esdtTransfers)))
 					storedResult = []byte("err")
 				}
-				if !bytes.Equal(test.ESDTTestTokenName, esdtTransfers[0].ESDTTokenName) {
+				if !bytes.Equal(testcommon.ESDTTestTokenName, esdtTransfers[0].ESDTTokenName) {
 					host.Runtime().FailExecution(fmt.Errorf("invalid token name %s", string(esdtTransfers[0].ESDTTokenName)))
 					storedResult = []byte("err")
 				}
@@ -58,7 +58,7 @@ func BackTransfer_ParentCallsChild(instanceMock *mock.InstanceMock, config inter
 			}
 		}
 
-		_, err := host.Storage().SetStorage(test.ParentKeyA, storedResult)
+		_, err := host.Storage().SetStorage(testcommon.ParentKeyA, storedResult)
 		if err != nil {
 			host.Runtime().FailExecution(err)
 		}
@@ -72,7 +72,7 @@ func BackTransfer_ChildMakesAsync(instanceMock *mock.InstanceMock, config interf
 	instanceMock.AddMockMethod("childFunction", func() *mock.InstanceMock {
 		host := instanceMock.Host
 		instance := mock.GetMockInstance(host)
-		testConfig := config.(*test.TestConfig)
+		testConfig := config.(*testcommon.TestConfig)
 
 		callData := txDataBuilder.NewBuilder()
 		callData.Func("wasteGas")
@@ -101,7 +101,7 @@ func BackTransfer_ChildCallback(instanceMock *mock.InstanceMock, config interfac
 	instanceMock.AddMockMethod("myCallback", func() *mock.InstanceMock {
 		host := instanceMock.Host
 		instance := mock.GetMockInstance(host)
-		testConfig := config.(*test.TestConfig)
+		testConfig := config.(*testcommon.TestConfig)
 
 		valueBytes := big.NewInt(testConfig.TransferFromChildToParent).Bytes()
 		err := host.Output().Transfer(
@@ -113,7 +113,7 @@ func BackTransfer_ChildCallback(instanceMock *mock.InstanceMock, config interfac
 
 		transfer := &vmcommon.ESDTTransfer{
 			ESDTValue:      big.NewInt(int64(testConfig.ESDTTokensToTransfer)),
-			ESDTTokenName:  test.ESDTTestTokenName,
+			ESDTTokenName:  testcommon.ESDTTestTokenName,
 			ESDTTokenType:  0,
 			ESDTTokenNonce: 0,
 		}

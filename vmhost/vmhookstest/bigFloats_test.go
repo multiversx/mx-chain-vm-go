@@ -8,7 +8,7 @@ import (
 	"github.com/multiversx/mx-chain-core-go/core"
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
+	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 	"github.com/stretchr/testify/assert"
@@ -20,65 +20,65 @@ var floatArgument1 = []byte{1, 10, 0, 0, 0, 53, 0, 0, 0, 108, 136, 217, 65, 19, 
 var floatArgument2 = []byte{1, 10, 0, 0, 0, 53, 0, 0, 0, 11, 190, 100, 79, 147, 188, 10, 8, 0}
 
 func TestBigFloats_NewFromParts(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatNewFromPartsTest").
 			WithArguments(repsArgument).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				ReturnData([]byte{byte(numberOfReps - 1)})
 		})
 }
 
 func TestBigFloats_NewFromFrac(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatNewFromFracTest").
 			WithArguments(repsArgument).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				ReturnData([]byte{byte(numberOfReps - 1)})
 		})
 }
 
 func TestBigFloats_NewFromSci_Fail(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatNewFromSciTest").
 			WithArguments(repsArgument,
 				[]byte{0, 0, 1, 100}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ReturnCode(10)
 		})
 }
 
 func TestBigFloats_NewFromSci_Success(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatNewFromSciTest").
 			WithArguments(repsArgument,
 				[]byte{255, 255, 255, 254}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			value := float64(-199) * math.Pow10(-2)
 			encodedValue, _ := big.NewFloat(value).GobEncode()
 			verify.Ok().
@@ -87,17 +87,17 @@ func TestBigFloats_NewFromSci_Success(t *testing.T) {
 }
 
 func TestBigFloats_Add(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatAddTest").
 			WithArguments(repsArgument,
 				floatArgument1, floatArgument1).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			bigFloatValue := new(big.Float).Quo(big.NewFloat(0), big.NewFloat(1))
 			_ = bigFloatValue.GobDecode(floatArgument1)
 			initialValue := big.NewFloat(0).Set(bigFloatValue)
@@ -118,11 +118,11 @@ func TestBigFloats_Panic_FailExecution_Add(t *testing.T) {
 	floatArgument2 := []byte{1, 11, 0, 0, 0, 53, 0, 0, 0, 52, 222, 212, 49, 108, 64, 122, 107, 100}
 
 	t.Run("before ValidationOnGobDecodeFlag", func(t *testing.T) {
-		test.BuildInstanceCallTest(t).
+		testcommon.BuildInstanceCallTest(t).
 			WithContracts(
-				test.CreateInstanceContract(test.ParentAddress).
-					WithCode(test.GetTestSCCode("big-floats", "../../"))).
-			WithInput(test.CreateTestContractCallInputBuilder().
+				testcommon.CreateInstanceContract(testcommon.ParentAddress).
+					WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+			WithInput(testcommon.CreateTestContractCallInputBuilder().
 				WithGasProvided(100000).
 				WithFunction("BigFloatAddTest").
 				WithArguments([]byte{0, 0, 0, byte(10)},
@@ -133,25 +133,25 @@ func TestBigFloats_Panic_FailExecution_Add(t *testing.T) {
 					return flag != vmhost.ValidationOnGobDecodeFlag
 				},
 			}).
-			AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+			AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 				verify.
 					ReturnCode(10).
 					ReturnMessage("this big Float operation is not permitted while doing float.Add")
 			})
 	})
 	t.Run("after ValidationOnGobDecodeFlag", func(t *testing.T) {
-		test.BuildInstanceCallTest(t).
+		testcommon.BuildInstanceCallTest(t).
 			WithContracts(
-				test.CreateInstanceContract(test.ParentAddress).
-					WithCode(test.GetTestSCCode("big-floats", "../../"))).
-			WithInput(test.CreateTestContractCallInputBuilder().
+				testcommon.CreateInstanceContract(testcommon.ParentAddress).
+					WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+			WithInput(testcommon.CreateTestContractCallInputBuilder().
 				WithGasProvided(100000).
 				WithFunction("BigFloatAddTest").
 				WithArguments([]byte{0, 0, 0, byte(10)},
 					floatArgument1, floatArgument2).
 				Build()).
 			WithEnableEpochsHandler(worldmock.EnableEpochsHandlerStubAllFlags()).
-			AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+			AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 				verify.
 					ReturnCode(10).
 					ReturnMessage("big float decode error")
@@ -160,17 +160,17 @@ func TestBigFloats_Panic_FailExecution_Add(t *testing.T) {
 }
 
 func TestBigFloats_Sub(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatSubTest").
 			WithArguments([]byte{0, 0, 0, byte(10)},
 				floatArgument1, floatArgument1).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			bigFloatValue := new(big.Float).Quo(big.NewFloat(0), big.NewFloat(1))
 			_ = bigFloatValue.GobDecode(floatArgument1)
 			initialValue := big.NewFloat(0).Set(bigFloatValue)
@@ -191,11 +191,11 @@ func TestBigFloats_Panic_FailExecution_Sub(t *testing.T) {
 	floatArgument2 := []byte{1, 10, 0, 0, 0, 53, 0, 0, 0, 52, 222, 212, 49, 108, 64, 122, 107, 100}
 
 	t.Run("before ValidationOnGobDecodeFlag", func(t *testing.T) {
-		test.BuildInstanceCallTest(t).
+		testcommon.BuildInstanceCallTest(t).
 			WithContracts(
-				test.CreateInstanceContract(test.ParentAddress).
-					WithCode(test.GetTestSCCode("big-floats", "../../"))).
-			WithInput(test.CreateTestContractCallInputBuilder().
+				testcommon.CreateInstanceContract(testcommon.ParentAddress).
+					WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+			WithInput(testcommon.CreateTestContractCallInputBuilder().
 				WithGasProvided(100000).
 				WithFunction("BigFloatSubTest").
 				WithArguments([]byte{0, 0, 0, byte(10)},
@@ -206,25 +206,25 @@ func TestBigFloats_Panic_FailExecution_Sub(t *testing.T) {
 					return flag != vmhost.ValidationOnGobDecodeFlag
 				},
 			}).
-			AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+			AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 				verify.
 					ReturnCode(10).
 					ReturnMessage("this big Float operation is not permitted while doing float.Sub")
 			})
 	})
 	t.Run("after ValidationOnGobDecodeFlag", func(t *testing.T) {
-		test.BuildInstanceCallTest(t).
+		testcommon.BuildInstanceCallTest(t).
 			WithContracts(
-				test.CreateInstanceContract(test.ParentAddress).
-					WithCode(test.GetTestSCCode("big-floats", "../../"))).
-			WithInput(test.CreateTestContractCallInputBuilder().
+				testcommon.CreateInstanceContract(testcommon.ParentAddress).
+					WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+			WithInput(testcommon.CreateTestContractCallInputBuilder().
 				WithGasProvided(100000).
 				WithFunction("BigFloatSubTest").
 				WithArguments([]byte{0, 0, 0, byte(10)},
 					floatArgument1, floatArgument2).
 				Build()).
 			WithEnableEpochsHandler(worldmock.EnableEpochsHandlerStubAllFlags()).
-			AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+			AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 				verify.
 					ReturnCode(10).
 					ReturnMessage("big float decode error")
@@ -235,17 +235,17 @@ func TestBigFloats_Panic_FailExecution_Sub(t *testing.T) {
 func TestBigFloats_Success_Mul(t *testing.T) {
 	numberOfReps := 9
 	repsArgument := []byte{0, 0, 0, byte(numberOfReps)}
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatMulTest").
 			WithArguments(repsArgument,
 				floatArgument1).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			bigFloatValue := new(big.Float)
 			err := bigFloatValue.GobDecode(floatArgument1)
 			require.Nil(t, err)
@@ -262,17 +262,17 @@ func TestBigFloats_Success_Mul(t *testing.T) {
 func TestBigFloats_FailExponentTooBig_Mul(t *testing.T) {
 	numberOfReps := 10
 	repsArgument := []byte{0, 0, 0, byte(numberOfReps)}
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatMulTest").
 			WithArguments(repsArgument,
 				floatArgument1).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			bigFloatValue := new(big.Float)
 			err := bigFloatValue.GobDecode(floatArgument1)
 			require.Nil(t, err)
@@ -288,35 +288,35 @@ func TestBigFloats_FailExponentTooBig_Mul(t *testing.T) {
 func TestBigFloats_FailExecution_Mul(t *testing.T) {
 	numberOfReps := 30
 	repsArgument := []byte{0, 0, 0, byte(numberOfReps)}
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatMulTest").
 			WithArguments(repsArgument,
 				floatArgument1).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.
 				ReturnCode(10)
 		})
 }
 
 func TestBigFloats_Div(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatDivTest").
 			WithArguments(repsArgument,
 				floatArgument1,
 				floatArgument2).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			numerator := new(big.Float)
 			_ = numerator.GobDecode(floatArgument1)
 			denominator := new(big.Float)
@@ -332,18 +332,18 @@ func TestBigFloats_Div(t *testing.T) {
 }
 
 func TestBigFloats_Truncate(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatTruncateTest").
 			WithArguments(repsArgument,
 				floatArgument1,
 				floatArgument2).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			value1 := big.NewFloat(0)
 			_ = value1.GobDecode(floatArgument1)
 			value2 := big.NewFloat(0)
@@ -366,16 +366,16 @@ func TestBigFloats_Abs(t *testing.T) {
 	encodedFloat, _ := big.NewFloat(-1623).GobEncode()
 	bigFloatArguments[1] = encodedFloat
 
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatAbsTest").
 			WithArguments(bigFloatArguments...).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			encodedAbsFloat, _ := big.NewFloat(1623).GobEncode()
 			verify.Ok().
 				ReturnData(encodedAbsFloat)
@@ -388,16 +388,16 @@ func TestBigFloats_Neg(t *testing.T) {
 	encodedFloat, _ := big.NewFloat(-1623).GobEncode()
 	bigFloatArguments[1] = encodedFloat
 
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatNegTest").
 			WithArguments(bigFloatArguments...).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			encodedFloatValue, _ := big.NewFloat(-1623).GobEncode()
 			floatValue := new(big.Float)
 			err := floatValue.GobDecode(encodedFloatValue)
@@ -423,16 +423,16 @@ func TestBigFloats_Cmp(t *testing.T) {
 		argsCounter += 2
 	}
 
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatCmpTest").
 			WithArguments(bigFloatArguments...).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			encodedLastFloat := bigFloatArguments[numberOfReps*2]
 			lastFloat := new(big.Float)
 			_ = lastFloat.GobDecode(encodedLastFloat)
@@ -451,16 +451,16 @@ func TestBigFloats_Sign(t *testing.T) {
 	encodedFloat, _ := big.NewFloat(-1623).GobEncode()
 	bigFloatArguments[1] = encodedFloat
 
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatSignTest").
 			WithArguments(bigFloatArguments...).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			negativeSignFloat := big.NewFloat(-1)
 			verify.Ok().
 				ReturnData([]byte{byte(negativeSignFloat.Sign())})
@@ -476,16 +476,16 @@ func TestBigFloats_Clone(t *testing.T) {
 		bigFloatArguments[i+1] = encodedFloat
 	}
 
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatCloneTest").
 			WithArguments(bigFloatArguments...).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			encodedLastFloat := bigFloatArguments[numberOfReps]
 			lastFloat := new(big.Float)
 			_ = lastFloat.GobDecode(encodedLastFloat)
@@ -503,16 +503,16 @@ func TestBigFloats_Sqrt(t *testing.T) {
 		bigFloatArguments[i+1] = encodedFloat
 	}
 
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatSqrtTest").
 			WithArguments(bigFloatArguments...).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			encodedLastFloat := bigFloatArguments[numberOfReps]
 			lastFloat := new(big.Float)
 			_ = lastFloat.GobDecode(encodedLastFloat)
@@ -532,16 +532,16 @@ func TestBigFloats_Pow(t *testing.T) {
 		bigFloatArguments[i+1] = encodedFloat
 	}
 
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatPowTest").
 			WithArguments(bigFloatArguments...).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			resultFloat := big.NewFloat(1.6)
 			intermediaryFloat := new(big.Float).Mul(resultFloat, resultFloat)
 			resultFloat.Set(intermediaryFloat)
@@ -560,16 +560,16 @@ func TestBigFloats_Floor(t *testing.T) {
 		bigFloatArguments[i+1] = encodedFloat
 	}
 
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatFloorTest").
 			WithArguments(bigFloatArguments...).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			encodedLastFloat := bigFloatArguments[numberOfReps]
 			lastFloat := new(big.Float)
 			_ = lastFloat.GobDecode(encodedLastFloat)
@@ -589,16 +589,16 @@ func TestBigFloats_Ceil(t *testing.T) {
 		bigFloatArguments[i+1] = encodedFloat
 	}
 
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatCeilTest").
 			WithArguments(bigFloatArguments...).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			encodedLastFloat := bigFloatArguments[numberOfReps]
 			lastFloat := new(big.Float)
 			_ = lastFloat.GobDecode(encodedLastFloat)
@@ -619,16 +619,16 @@ func TestBigFloats_IsInt(t *testing.T) {
 		bigFloatArguments[i+1] = encodedFloat
 	}
 
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatIsIntTest").
 			WithArguments(bigFloatArguments...).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			encodedLastFloat := bigFloatArguments[numberOfReps]
 			lastFloat := new(big.Float)
 			_ = lastFloat.GobDecode(encodedLastFloat)
@@ -650,16 +650,16 @@ func TestBigFloats_SetInt64(t *testing.T) {
 		bigFloatArguments[i+1] = []byte{0, 0, 0, byte(i)}
 	}
 
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatSetInt64Test").
 			WithArguments(bigFloatArguments...).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			floatValue := big.NewFloat(0)
 			floatValue.SetInt64(int64(numberOfReps - 1))
 			encodedFloatValue, _ := floatValue.GobEncode()
@@ -676,16 +676,16 @@ func TestBigFloats_SetBigInt(t *testing.T) {
 		bigFloatArguments[i+1] = bigIntValue.Bytes()
 	}
 
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatSetBigIntTest").
 			WithArguments(bigFloatArguments...).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			floatValue := big.NewFloat(0)
 			floatValue.SetInt(big.NewInt(int64(numberOfReps) - 1))
 			encodedFloatValue, _ := floatValue.GobEncode()
@@ -695,16 +695,16 @@ func TestBigFloats_SetBigInt(t *testing.T) {
 }
 
 func TestBigFloats_GetConstPi(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatGetConstPiTest").
 			WithArguments([]byte{0, 0, 0, byte(numberOfReps)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			piValue := math.Pi
 			bigFloatValue := big.NewFloat(0).SetFloat64(piValue)
 			encodedFloat, _ := bigFloatValue.GobEncode()
@@ -714,16 +714,16 @@ func TestBigFloats_GetConstPi(t *testing.T) {
 }
 
 func TestBigFloats_GetConstE(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("big-floats", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("big-floats", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("BigFloatGetConstETest").
 			WithArguments([]byte{0, 0, 0, byte(numberOfReps)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			piValue := math.E
 			bigFloatValue := big.NewFloat(0).SetFloat64(piValue)
 			encodedFloat, _ := bigFloatValue.GobEncode()
@@ -735,9 +735,9 @@ func TestBigFloats_Pow_WithNoBarnardOpcodesFlag(t *testing.T) {
 	parentBalance := int64(100000)
 	gasProvided := uint64(100000)
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(parentBalance).
 				WithMethods(func(instanceMock *contextmock.InstanceMock, config interface{}) {
 					instanceMock.AddMockMethod("test", func() *contextmock.InstanceMock {
@@ -763,8 +763,8 @@ func TestBigFloats_Pow_WithNoBarnardOpcodesFlag(t *testing.T) {
 						return instance
 					})
 				})).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(gasProvided).
 			WithFunction("test").
 			Build()).
@@ -774,10 +774,10 @@ func TestBigFloats_Pow_WithNoBarnardOpcodesFlag(t *testing.T) {
 				return flag != vmhost.BarnardOpcodesFlag
 			}
 		}).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				GasRemaining(gasProvided-36).
-				GasUsed(test.ParentAddress, 36)
+				GasUsed(testcommon.ParentAddress, 36)
 		})
 	assert.Nil(t, err)
 }
@@ -786,9 +786,9 @@ func TestBigFloats_Pow_WithBarnardOpcodesFlag(t *testing.T) {
 	parentBalance := int64(100000)
 	gasProvided := uint64(100000)
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(parentBalance).
 				WithMethods(func(instanceMock *contextmock.InstanceMock, config interface{}) {
 					instanceMock.AddMockMethod("test", func() *contextmock.InstanceMock {
@@ -814,8 +814,8 @@ func TestBigFloats_Pow_WithBarnardOpcodesFlag(t *testing.T) {
 						return instance
 					})
 				})).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(gasProvided).
 			WithFunction("test").
 			Build()).
@@ -825,10 +825,10 @@ func TestBigFloats_Pow_WithBarnardOpcodesFlag(t *testing.T) {
 				return true
 			}
 		}).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				GasRemaining(gasProvided-41).
-				GasUsed(test.ParentAddress, 41)
+				GasUsed(testcommon.ParentAddress, 41)
 		})
 	assert.Nil(t, err)
 }

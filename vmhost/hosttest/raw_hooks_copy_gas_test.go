@@ -12,7 +12,7 @@ import (
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	"github.com/multiversx/mx-chain-vm-go/executor"
 	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
+	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 	"github.com/stretchr/testify/assert"
@@ -34,9 +34,9 @@ func TestHost_StorageLoad_CachedCopyGasMeteredUnderFlag(t *testing.T) {
 			var gasUsedByCachedLoad uint64
 			var dataCopyPerByte uint64
 
-			_, err := test.BuildMockInstanceCallTest(t).
+			_, err := testcommon.BuildMockInstanceCallTest(t).
 				WithContracts(
-					test.CreateMockContract(test.ParentAddress).
+					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100000000).
 						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
 							parentInstance.AddMockMethod("testStorageLoad", func() *contextmock.InstanceMock {
@@ -68,8 +68,8 @@ func TestHost_StorageLoad_CachedCopyGasMeteredUnderFlag(t *testing.T) {
 							})
 						}),
 				).
-				WithInput(test.CreateTestContractCallInputBuilder().
-					WithRecipientAddr(test.ParentAddress).
+				WithInput(testcommon.CreateTestContractCallInputBuilder().
+					WithRecipientAddr(testcommon.ParentAddress).
 					WithGasProvided(10000000).
 					WithFunction("testStorageLoad").
 					Build()).
@@ -82,7 +82,7 @@ func TestHost_StorageLoad_CachedCopyGasMeteredUnderFlag(t *testing.T) {
 						return true
 					}
 				}).
-				AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+				AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 					verify.Ok()
 				})
 
@@ -114,9 +114,9 @@ func TestHost_GetArgument_CopyGasMeteredUnderFlag(t *testing.T) {
 			var gasUsedForGetArg uint64
 			var dataCopyPerByte uint64
 
-			_, err := test.BuildMockInstanceCallTest(t).
+			_, err := testcommon.BuildMockInstanceCallTest(t).
 				WithContracts(
-					test.CreateMockContract(test.ParentAddress).
+					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100000000).
 						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
 							parentInstance.AddMockMethod("testArg", func() *contextmock.InstanceMock {
@@ -135,8 +135,8 @@ func TestHost_GetArgument_CopyGasMeteredUnderFlag(t *testing.T) {
 							})
 						}),
 				).
-				WithInput(test.CreateTestContractCallInputBuilder().
-					WithRecipientAddr(test.ParentAddress).
+				WithInput(testcommon.CreateTestContractCallInputBuilder().
+					WithRecipientAddr(testcommon.ParentAddress).
 					WithGasProvided(10000000).
 					WithFunction("testArg").
 					WithArguments(largeArg).
@@ -150,7 +150,7 @@ func TestHost_GetArgument_CopyGasMeteredUnderFlag(t *testing.T) {
 						return true
 					}
 				}).
-				AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+				AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 					verify.Ok()
 				})
 
@@ -182,9 +182,9 @@ func TestHost_GetReturnData_CopyGasMeteredUnderFlag(t *testing.T) {
 			var gasUsedForGetReturnData uint64
 			var dataCopyPerByte uint64
 
-			_, err := test.BuildMockInstanceCallTest(t).
+			_, err := testcommon.BuildMockInstanceCallTest(t).
 				WithContracts(
-					test.CreateMockContract(test.ParentAddress).
+					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100000000).
 						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
 							parentInstance.AddMockMethod("testReturnData", func() *contextmock.InstanceMock {
@@ -206,8 +206,8 @@ func TestHost_GetReturnData_CopyGasMeteredUnderFlag(t *testing.T) {
 							})
 						}),
 				).
-				WithInput(test.CreateTestContractCallInputBuilder().
-					WithRecipientAddr(test.ParentAddress).
+				WithInput(testcommon.CreateTestContractCallInputBuilder().
+					WithRecipientAddr(testcommon.ParentAddress).
 					WithGasProvided(10000000).
 					WithFunction("testReturnData").
 					Build()).
@@ -220,7 +220,7 @@ func TestHost_GetReturnData_CopyGasMeteredUnderFlag(t *testing.T) {
 						return true
 					}
 				}).
-				AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+				AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 					verify.Ok()
 				})
 
@@ -253,9 +253,9 @@ func TestHost_BigIntStorageLoadUnsigned_CopyGasMeteredUnderFlag(t *testing.T) {
 			var gasUsedForBigIntLoad uint64
 			var dataCopyPerByte uint64
 
-			_, err := test.BuildMockInstanceCallTest(t).
+			_, err := testcommon.BuildMockInstanceCallTest(t).
 				WithContracts(
-					test.CreateMockContract(test.ParentAddress).
+					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100000000).
 						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
 							parentInstance.AddMockMethod("testBigIntLoad", func() *contextmock.InstanceMock {
@@ -283,8 +283,8 @@ func TestHost_BigIntStorageLoadUnsigned_CopyGasMeteredUnderFlag(t *testing.T) {
 							})
 						}),
 				).
-				WithInput(test.CreateTestContractCallInputBuilder().
-					WithRecipientAddr(test.ParentAddress).
+				WithInput(testcommon.CreateTestContractCallInputBuilder().
+					WithRecipientAddr(testcommon.ParentAddress).
 					WithGasProvided(10000000).
 					WithFunction("testBigIntLoad").
 					Build()).
@@ -297,7 +297,7 @@ func TestHost_BigIntStorageLoadUnsigned_CopyGasMeteredUnderFlag(t *testing.T) {
 						return true
 					}
 				}).
-				AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+				AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 					verify.Ok()
 				})
 
@@ -324,9 +324,9 @@ func TestHost_RawHooks_OutOfGasUnderFlag(t *testing.T) {
 	for _, flagEnabled := range []bool{false, true} {
 		flagEnabled := flagEnabled
 		t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
-			_, err := test.BuildMockInstanceCallTest(t).
+			_, err := testcommon.BuildMockInstanceCallTest(t).
 				WithContracts(
-					test.CreateMockContract(test.ParentAddress).
+					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100000000).
 						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
 							parentInstance.AddMockMethod("testOutOfGas", func() *contextmock.InstanceMock {
@@ -341,8 +341,8 @@ func TestHost_RawHooks_OutOfGasUnderFlag(t *testing.T) {
 							})
 						}),
 				).
-				WithInput(test.CreateTestContractCallInputBuilder().
-					WithRecipientAddr(test.ParentAddress).
+				WithInput(testcommon.CreateTestContractCallInputBuilder().
+					WithRecipientAddr(testcommon.ParentAddress).
 					WithGasProvided(100).
 					WithFunction("testOutOfGas").
 					WithArguments(largeArg).
@@ -356,7 +356,7 @@ func TestHost_RawHooks_OutOfGasUnderFlag(t *testing.T) {
 						return true
 					}
 				}).
-				AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+				AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 					if flagEnabled {
 						verify.OutOfGas()
 					} else {
@@ -419,9 +419,9 @@ func TestHost_SmallIntStorageLoad_CachedCopyGasMeteredUnderFlag(t *testing.T) {
 					var gasUsedCached uint64
 					var dataCopyPerByte uint64
 
-					_, err := test.BuildMockInstanceCallTest(t).
+					_, err := testcommon.BuildMockInstanceCallTest(t).
 						WithContracts(
-							test.CreateMockContract(test.ParentAddress).
+							testcommon.CreateMockContract(testcommon.ParentAddress).
 								WithBalance(100_000_000).
 								WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
 									parentInstance.AddMockMethod("testSmallIntLoad", func() *contextmock.InstanceMock {
@@ -448,8 +448,8 @@ func TestHost_SmallIntStorageLoad_CachedCopyGasMeteredUnderFlag(t *testing.T) {
 									})
 								}),
 						).
-						WithInput(test.CreateTestContractCallInputBuilder().
-							WithRecipientAddr(test.ParentAddress).
+						WithInput(testcommon.CreateTestContractCallInputBuilder().
+							WithRecipientAddr(testcommon.ParentAddress).
 							WithGasProvided(10_000_000).
 							WithFunction("testSmallIntLoad").
 							Build()).
@@ -462,7 +462,7 @@ func TestHost_SmallIntStorageLoad_CachedCopyGasMeteredUnderFlag(t *testing.T) {
 								return true
 							}
 						}).
-						AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+						AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 							verify.Ok()
 						})
 
@@ -528,9 +528,9 @@ func TestHost_SmallIntGetArgument_CopyGasMeteredUnderFlag(t *testing.T) {
 					var gasUsed uint64
 					var dataCopyPerByte uint64
 
-					_, err := test.BuildMockInstanceCallTest(t).
+					_, err := testcommon.BuildMockInstanceCallTest(t).
 						WithContracts(
-							test.CreateMockContract(test.ParentAddress).
+							testcommon.CreateMockContract(testcommon.ParentAddress).
 								WithBalance(100_000_000).
 								WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
 									parentInstance.AddMockMethod("testSmallIntArg", func() *contextmock.InstanceMock {
@@ -548,8 +548,8 @@ func TestHost_SmallIntGetArgument_CopyGasMeteredUnderFlag(t *testing.T) {
 									})
 								}),
 						).
-						WithInput(test.CreateTestContractCallInputBuilder().
-							WithRecipientAddr(test.ParentAddress).
+						WithInput(testcommon.CreateTestContractCallInputBuilder().
+							WithRecipientAddr(testcommon.ParentAddress).
 							WithGasProvided(10_000_000).
 							WithFunction("testSmallIntArg").
 							WithArguments(tc.arg).
@@ -563,7 +563,7 @@ func TestHost_SmallIntGetArgument_CopyGasMeteredUnderFlag(t *testing.T) {
 								return true
 							}
 						}).
-						AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+						AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 							verify.Ok()
 						})
 
@@ -594,9 +594,9 @@ func TestHost_MBufferSetByteSlice_BufferCopyGasMeteredUnderFlag(t *testing.T) {
 			var gasUsedZeroWrite uint64
 			var dataCopyPerByte uint64
 
-			_, err := test.BuildMockInstanceCallTest(t).
+			_, err := testcommon.BuildMockInstanceCallTest(t).
 				WithContracts(
-					test.CreateMockContract(test.ParentAddress).
+					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100_000_000).
 						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
 							parentInstance.AddMockMethod("testMBufferSetSlice", func() *contextmock.InstanceMock {
@@ -616,8 +616,8 @@ func TestHost_MBufferSetByteSlice_BufferCopyGasMeteredUnderFlag(t *testing.T) {
 							})
 						}),
 				).
-				WithInput(test.CreateTestContractCallInputBuilder().
-					WithRecipientAddr(test.ParentAddress).
+				WithInput(testcommon.CreateTestContractCallInputBuilder().
+					WithRecipientAddr(testcommon.ParentAddress).
 					WithGasProvided(10_000_000).
 					WithFunction("testMBufferSetSlice").
 					Build()).
@@ -630,7 +630,7 @@ func TestHost_MBufferSetByteSlice_BufferCopyGasMeteredUnderFlag(t *testing.T) {
 						return true
 					}
 				}).
-				AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+				AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 					verify.Ok()
 				})
 
@@ -662,9 +662,9 @@ func TestHost_FinishZeroLength_And_DeleteFromReturnData_MeteredUnderFlag(t *test
 
 			const numEntries = 101
 
-			_, err := test.BuildMockInstanceCallTest(t).
+			_, err := testcommon.BuildMockInstanceCallTest(t).
 				WithContracts(
-					test.CreateMockContract(test.ParentAddress).
+					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100_000_000).
 						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
 							parentInstance.AddMockMethod("testReturnDataOps", func() *contextmock.InstanceMock {
@@ -700,8 +700,8 @@ func TestHost_FinishZeroLength_And_DeleteFromReturnData_MeteredUnderFlag(t *test
 							})
 						}),
 				).
-				WithInput(test.CreateTestContractCallInputBuilder().
-					WithRecipientAddr(test.ParentAddress).
+				WithInput(testcommon.CreateTestContractCallInputBuilder().
+					WithRecipientAddr(testcommon.ParentAddress).
 					WithGasProvided(10_000_000).
 					WithFunction("testReturnDataOps").
 					Build()).
@@ -716,7 +716,7 @@ func TestHost_FinishZeroLength_And_DeleteFromReturnData_MeteredUnderFlag(t *test
 						return true
 					}
 				}).
-				AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+				AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 					verify.Ok()
 				})
 
@@ -746,9 +746,9 @@ func TestHost_AsyncHooks_CopyAndClosureGasMeteredUnderFlag(t *testing.T) {
 			var gasUsed uint64
 			var persistPerByte uint64
 
-			_, err := test.BuildMockInstanceCallTest(t).
+			_, err := testcommon.BuildMockInstanceCallTest(t).
 				WithContracts(
-					test.CreateMockContract(test.ParentAddress).
+					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100_000_000).
 						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
 							parentInstance.AddMockMethod("mySuccessCb", func() *contextmock.InstanceMock {
@@ -760,7 +760,7 @@ func TestHost_AsyncHooks_CopyAndClosureGasMeteredUnderFlag(t *testing.T) {
 								managedTypes := host.ManagedTypes()
 								persistPerByte = host.Metering().GasSchedule().BaseOperationCost.PersistPerByte
 
-								destHandle := managedTypes.NewManagedBufferFromBytes(test.ChildAddress)
+								destHandle := managedTypes.NewManagedBufferFromBytes(testcommon.ChildAddress)
 								valHandle := managedTypes.NewBigIntFromInt64(0)
 								fnHandle := managedTypes.NewManagedBufferFromBytes([]byte("childFn"))
 								argsHandle := managedTypes.NewManagedBuffer()
@@ -788,7 +788,7 @@ func TestHost_AsyncHooks_CopyAndClosureGasMeteredUnderFlag(t *testing.T) {
 								return parentInstance
 							})
 						}),
-					test.CreateMockContract(test.ChildAddress).
+					testcommon.CreateMockContract(testcommon.ChildAddress).
 						WithBalance(0).
 						WithMethods(func(childInstance *contextmock.InstanceMock, config interface{}) {
 							childInstance.AddMockMethod("childFn", func() *contextmock.InstanceMock {
@@ -796,8 +796,8 @@ func TestHost_AsyncHooks_CopyAndClosureGasMeteredUnderFlag(t *testing.T) {
 							})
 						}),
 				).
-				WithInput(test.CreateTestContractCallInputBuilder().
-					WithRecipientAddr(test.ParentAddress).
+				WithInput(testcommon.CreateTestContractCallInputBuilder().
+					WithRecipientAddr(testcommon.ParentAddress).
 					WithGasProvided(50_000_000).
 					WithFunction("testPromiseClosure").
 					Build()).
@@ -811,7 +811,7 @@ func TestHost_AsyncHooks_CopyAndClosureGasMeteredUnderFlag(t *testing.T) {
 						return true
 					}
 				}).
-				AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+				AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 					verify.Ok()
 				})
 
@@ -834,9 +834,9 @@ func TestHost_ManagedCreateEC_OversizedNameCopyGasUnderFlag(t *testing.T) {
 	for _, flagEnabled := range []bool{false, true} {
 		flagEnabled := flagEnabled
 		t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
-			_, err := test.BuildMockInstanceCallTest(t).
+			_, err := testcommon.BuildMockInstanceCallTest(t).
 				WithContracts(
-					test.CreateMockContract(test.ParentAddress).
+					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100_000_000).
 						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
 							parentInstance.AddMockMethod("testCreateEC", func() *contextmock.InstanceMock {
@@ -851,8 +851,8 @@ func TestHost_ManagedCreateEC_OversizedNameCopyGasUnderFlag(t *testing.T) {
 							})
 						}),
 				).
-				WithInput(test.CreateTestContractCallInputBuilder().
-					WithRecipientAddr(test.ParentAddress).
+				WithInput(testcommon.CreateTestContractCallInputBuilder().
+					WithRecipientAddr(testcommon.ParentAddress).
 					WithGasProvided(1_000_000).
 					WithFunction("testCreateEC").
 					Build()).
@@ -866,7 +866,7 @@ func TestHost_ManagedCreateEC_OversizedNameCopyGasUnderFlag(t *testing.T) {
 						return true
 					}
 				}).
-				AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+				AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 					if flagEnabled {
 						verify.OutOfGas()
 					} else {
@@ -890,7 +890,7 @@ func TestHost_ESDTMetadataAndStorageLoadLength_MeteredUnderFlag(t *testing.T) {
 			Nonce:      1,
 			Name:       bytes.Repeat([]byte("N"), 500),
 			Hash:       bytes.Repeat([]byte("H"), 500),
-			Creator:    test.ParentAddress,
+			Creator:    testcommon.ParentAddress,
 			Attributes: bytes.Repeat([]byte("A"), 1000),
 			URIs:       [][]byte{bytes.Repeat([]byte("U"), 2000)},
 		},
@@ -902,9 +902,9 @@ func TestHost_ESDTMetadataAndStorageLoadLength_MeteredUnderFlag(t *testing.T) {
 		for _, flagEnabled := range []bool{false, true} {
 			flagEnabled := flagEnabled
 			t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
-				_, err := test.BuildMockInstanceCallTest(t).
+				_, err := testcommon.BuildMockInstanceCallTest(t).
 					WithContracts(
-						test.CreateMockContract(test.ParentAddress).
+						testcommon.CreateMockContract(testcommon.ParentAddress).
 							WithBalance(100_000_000).
 							WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
 								parentInstance.AddMockMethod("testNFTBalance", func() *contextmock.InstanceMock {
@@ -912,7 +912,7 @@ func TestHost_ESDTMetadataAndStorageLoadLength_MeteredUnderFlag(t *testing.T) {
 									hooks := vmhooks.NewVMHooksImpl(host)
 									managedTypes := host.ManagedTypes()
 
-									addrHandle := managedTypes.NewManagedBufferFromBytes(test.ParentAddress)
+									addrHandle := managedTypes.NewManagedBufferFromBytes(testcommon.ParentAddress)
 									tokHandle := managedTypes.NewManagedBufferFromBytes(tokenID)
 									valHandle := managedTypes.NewBigIntFromInt64(0)
 
@@ -923,15 +923,15 @@ func TestHost_ESDTMetadataAndStorageLoadLength_MeteredUnderFlag(t *testing.T) {
 								})
 							}),
 					).
-					WithInput(test.CreateTestContractCallInputBuilder().
-						WithRecipientAddr(test.ParentAddress).
+					WithInput(testcommon.CreateTestContractCallInputBuilder().
+						WithRecipientAddr(testcommon.ParentAddress).
 						WithGasProvided(1_000_000).
 						WithFunction("testNFTBalance").
 						Build()).
 					WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
 						createMockBuiltinFunctions(t, host, world)
 						host.Metering().GasSchedule().BaseOperationCost.DataCopyPerByte = 50
-						errSet := world.BuiltinFuncs.SetTokenData(test.ParentAddress, tokenID, 1, largeNFT)
+						errSet := world.BuiltinFuncs.SetTokenData(testcommon.ParentAddress, tokenID, 1, largeNFT)
 						require.NoError(t, errSet)
 
 						enableEpochsHandler := host.EnableEpochsHandler().(*worldmock.EnableEpochsHandlerStub)
@@ -942,7 +942,7 @@ func TestHost_ESDTMetadataAndStorageLoadLength_MeteredUnderFlag(t *testing.T) {
 							return true
 						}
 					}).
-					AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+					AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 						if flagEnabled {
 							verify.OutOfGas()
 						} else {
@@ -967,9 +967,9 @@ func TestHost_ESDTMetadataAndStorageLoadLength_MeteredUnderFlag(t *testing.T) {
 				var gasUsed uint64
 				var storageLoadPerByte uint64
 
-				_, err := test.BuildMockInstanceCallTest(t).
+				_, err := testcommon.BuildMockInstanceCallTest(t).
 					WithContracts(
-						test.CreateMockContract(test.ParentAddress).
+						testcommon.CreateMockContract(testcommon.ParentAddress).
 							WithBalance(100_000_000).
 							WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
 								parentInstance.AddMockMethod("testStorageLen", func() *contextmock.InstanceMock {
@@ -987,14 +987,14 @@ func TestHost_ESDTMetadataAndStorageLoadLength_MeteredUnderFlag(t *testing.T) {
 								})
 							}),
 					).
-					WithInput(test.CreateTestContractCallInputBuilder().
-						WithRecipientAddr(test.ParentAddress).
+					WithInput(testcommon.CreateTestContractCallInputBuilder().
+						WithRecipientAddr(testcommon.ParentAddress).
 						WithGasProvided(10_000_000).
 						WithFunction("testStorageLen").
 						Build()).
 					WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
 						host.Metering().GasSchedule().BaseOperationCost.DataCopyPerByte = 50
-						acct := world.AcctMap.GetAccount(test.ParentAddress)
+						acct := world.AcctMap.GetAccount(testcommon.ParentAddress)
 						acct.Storage[string(storageKey)] = largeVal
 
 						enableEpochsHandler := host.EnableEpochsHandler().(*worldmock.EnableEpochsHandlerStub)
@@ -1005,7 +1005,7 @@ func TestHost_ESDTMetadataAndStorageLoadLength_MeteredUnderFlag(t *testing.T) {
 							return true
 						}
 					}).
-					AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+					AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 						verify.Ok()
 					})
 
@@ -1055,13 +1055,13 @@ func TestHost_LogHooks_GasMetering(t *testing.T) {
 		gasProvided uint64,
 		flagEnabled bool,
 		body func(parentInstance *contextmock.InstanceMock, host vmhost.VMHost, hooks *vmhooks.VMHooksImpl),
-		assertResults func(verify *test.VMOutputVerifier),
+		assertResults func(verify *testcommon.VMOutputVerifier),
 	) {
 		t.Helper()
 
-		_, err := test.BuildMockInstanceCallTest(t).
+		_, err := testcommon.BuildMockInstanceCallTest(t).
 			WithContracts(
-				test.CreateMockContract(test.ParentAddress).
+				testcommon.CreateMockContract(testcommon.ParentAddress).
 					WithBalance(100_000_000).
 					WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
 						parentInstance.AddMockMethod(funcName, func() *contextmock.InstanceMock {
@@ -1071,13 +1071,13 @@ func TestHost_LogHooks_GasMetering(t *testing.T) {
 						})
 					}),
 			).
-			WithInput(test.CreateTestContractCallInputBuilder().
-				WithRecipientAddr(test.ParentAddress).
+			WithInput(testcommon.CreateTestContractCallInputBuilder().
+				WithRecipientAddr(testcommon.ParentAddress).
 				WithGasProvided(gasProvided).
 				WithFunction(funcName).
 				Build()).
 			WithSetup(setupLogGasAndFlag(flagEnabled)).
-			AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+			AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 				assertResults(verify)
 			})
 		require.NoError(t, err)
@@ -1108,7 +1108,7 @@ func TestHost_LogHooks_GasMetering(t *testing.T) {
 							gasPerCall[i] = gasBefore - host.Metering().GasLeft()
 						}
 					},
-					func(verify *test.VMOutputVerifier) {
+					func(verify *testcommon.VMOutputVerifier) {
 						verify.Ok()
 					},
 				)
@@ -1170,7 +1170,7 @@ func TestHost_LogHooks_GasMetering(t *testing.T) {
 								hooks.WriteEventLog(0, 0, 0, 0, executor.MemLength(len(payload)))
 								gasUsed = gasBefore - host.Metering().GasLeft()
 							},
-							func(verify *test.VMOutputVerifier) {
+							func(verify *testcommon.VMOutputVerifier) {
 								if flagEnabled && tc.expectOOG {
 									verify.OutOfGas()
 								} else {
@@ -1204,7 +1204,7 @@ func TestHost_LogHooks_GasMetering(t *testing.T) {
 					func(parentInstance *contextmock.InstanceMock, host vmhost.VMHost, hooks *vmhooks.VMHooksImpl) {
 						hooks.WriteEventLog(0, 0, 0, 0, -1)
 					},
-					func(verify *test.VMOutputVerifier) {
+					func(verify *testcommon.VMOutputVerifier) {
 						if flagEnabled {
 							verify.ExecutionFailed().ReturnMessage(vmhost.ErrNegativeLength.Error())
 						} else {
@@ -1246,7 +1246,7 @@ func TestHost_LogHooks_GasMetering(t *testing.T) {
 							gasPerCall[i] = gasBefore - host.Metering().GasLeft()
 						}
 					},
-					func(verify *test.VMOutputVerifier) {
+					func(verify *testcommon.VMOutputVerifier) {
 						verify.Ok()
 					},
 				)
@@ -1274,7 +1274,7 @@ func TestHost_LogHooks_GasMetering(t *testing.T) {
 						dataHandle := managedTypes.NewManagedBufferFromBytes(largePayload)
 						hooks.ManagedWriteLog(vecHandle, dataHandle)
 					},
-					func(verify *test.VMOutputVerifier) {
+					func(verify *testcommon.VMOutputVerifier) {
 						if flagEnabled {
 							verify.OutOfGas()
 						} else {
@@ -1302,7 +1302,7 @@ func TestHost_LogHooks_GasMetering(t *testing.T) {
 							gasPerCall[i] = gasBefore - host.Metering().GasLeft()
 						}
 					},
-					func(verify *test.VMOutputVerifier) {
+					func(verify *testcommon.VMOutputVerifier) {
 						verify.Ok()
 					},
 				)
@@ -1324,10 +1324,10 @@ func BenchmarkRawHooksCopyGas_UnderFlag(b *testing.B) {
 	largeNegOne := bytes.Repeat([]byte{0xFF}, 65_536)
 
 	b.Run("SmallIntGetUnsignedArgument_64KiB", func(b *testing.B) {
-		host := test.NewTestHostBuilder(b).WithBlockchainHook(worldmock.NewMockWorld()).Build()
+		host := testcommon.NewTestHostBuilder(b).WithBlockchainHook(worldmock.NewMockWorld()).Build()
 		defer host.Reset()
 
-		input := test.DefaultTestContractCallInput()
+		input := testcommon.DefaultTestContractCallInput()
 		input.GasProvided = uint64(b.N+1) * 10_000_000
 		input.Arguments = [][]byte{largeZero}
 		host.InitState()
@@ -1343,10 +1343,10 @@ func BenchmarkRawHooksCopyGas_UnderFlag(b *testing.B) {
 	})
 
 	b.Run("SmallIntGetSignedArgument_64KiB_MinusOne", func(b *testing.B) {
-		host := test.NewTestHostBuilder(b).WithBlockchainHook(worldmock.NewMockWorld()).Build()
+		host := testcommon.NewTestHostBuilder(b).WithBlockchainHook(worldmock.NewMockWorld()).Build()
 		defer host.Reset()
 
-		input := test.DefaultTestContractCallInput()
+		input := testcommon.DefaultTestContractCallInput()
 		input.GasProvided = uint64(b.N+1) * 10_000_000
 		input.Arguments = [][]byte{largeNegOne}
 		host.InitState()
@@ -1362,10 +1362,10 @@ func BenchmarkRawHooksCopyGas_UnderFlag(b *testing.B) {
 	})
 
 	b.Run("MBufferSetByteSlice_ZeroLenWrite_64KiB", func(b *testing.B) {
-		host := test.NewTestHostBuilder(b).WithBlockchainHook(worldmock.NewMockWorld()).Build()
+		host := testcommon.NewTestHostBuilder(b).WithBlockchainHook(worldmock.NewMockWorld()).Build()
 		defer host.Reset()
 
-		input := test.DefaultTestContractCallInput()
+		input := testcommon.DefaultTestContractCallInput()
 		input.GasProvided = uint64(b.N+1) * 10_000_000
 		host.InitState()
 		host.Runtime().InitStateFromContractCallInput(input)

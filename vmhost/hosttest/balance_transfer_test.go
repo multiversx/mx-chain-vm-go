@@ -8,7 +8,7 @@ import (
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
+	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 	"github.com/stretchr/testify/require"
 )
@@ -18,16 +18,16 @@ func TestHost_DestinationAddressMutationResistance(t *testing.T) {
 	childBalance := int64(50000)
 	gasProvided := uint64(1000000)
 
-	victimAddress := make([]byte, len(test.ChildAddress))
+	victimAddress := make([]byte, len(testcommon.ChildAddress))
 	copy(victimAddress, []byte("victim_address_123456789012345678"))
 	attackerRecipient := []byte("attacker_dest_000000000000000000")
 	stealAmount := big.NewInt(10000)
 
 	var capturedOutput *vmcommon.VMOutput
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(parentBalance).
 				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
 					parentInstance.AddMockMethod("attack", func() *contextmock.InstanceMock {
@@ -36,7 +36,7 @@ func TestHost_DestinationAddressMutationResistance(t *testing.T) {
 						hooks := vmhooks.NewVMHooksImpl(host)
 
 						// 1. Create managed buffer containing child contract's address
-						childAddrBuf := managedTypes.NewManagedBufferFromBytes(test.ChildAddress)
+						childAddrBuf := managedTypes.NewManagedBufferFromBytes(testcommon.ChildAddress)
 
 						// 2. Prepare arguments to call Child.doDebitTransfer
 						fnBuf := managedTypes.NewManagedBufferFromBytes([]byte("doDebitTransfer"))
@@ -65,7 +65,7 @@ func TestHost_DestinationAddressMutationResistance(t *testing.T) {
 						// and upon completion, PopMergeActiveState merges prevState into active state,
 						// rekeying the debited account under victimAddress!
 						dummyFnBuf := managedTypes.NewManagedBufferFromBytes([]byte("dummy"))
-						dummyAddrBuf := managedTypes.NewManagedBufferFromBytes(test.ChildAddress)
+						dummyAddrBuf := managedTypes.NewManagedBufferFromBytes(testcommon.ChildAddress)
 						_ = hooks.ManagedExecuteOnDestContext(
 							20000,
 							dummyAddrBuf,
@@ -75,12 +75,12 @@ func TestHost_DestinationAddressMutationResistance(t *testing.T) {
 							managedTypes.NewManagedBuffer(),
 						)
 						// Re-create Child in OutputAccounts so meteringContext.setGasUsedToOutputAccounts passes!
-						_, _ = host.Output().GetOutputAccount(test.ChildAddress)
+						_, _ = host.Output().GetOutputAccount(testcommon.ChildAddress)
 
 						return parentInstance
 					})
 				}),
-			test.CreateMockContract(test.ChildAddress).
+			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(childBalance).
 				WithMethods(func(childInstance *contextmock.InstanceMock, config interface{}) {
 					childInstance.AddMockMethod("doDebitTransfer", func() *contextmock.InstanceMock {
@@ -108,12 +108,12 @@ func TestHost_DestinationAddressMutationResistance(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(gasProvided).
 			WithFunction("attack").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			capturedOutput = verify.VmOutput
 		})
 
@@ -132,7 +132,7 @@ func TestHost_DestinationAddressMutationResistance(t *testing.T) {
 	require.Nil(t, victimAcc)
 
 	// Verify child account retained the debit instead
-	childAcc, hasChild := capturedOutput.OutputAccounts[string(test.ChildAddress)]
+	childAcc, hasChild := capturedOutput.OutputAccounts[string(testcommon.ChildAddress)]
 	require.True(t, hasChild, "Child account must be present")
 	require.Equal(t, big.NewInt(0).Neg(stealAmount), childAcc.BalanceDelta, "Child retains its own debit")
 }
@@ -142,16 +142,16 @@ func TestHost_StorageOverwriteResistance(t *testing.T) {
 	childBalance := int64(50000)
 	gasProvided := uint64(1000000)
 
-	victimAddress := make([]byte, len(test.ChildAddress))
+	victimAddress := make([]byte, len(testcommon.ChildAddress))
 	copy(victimAddress, []byte("victim_contract_0000000000000000"))
 	storageKey := []byte("target_storage_key")
 	storageValue := []byte("maliciously_written_value")
 
 	var capturedOutput *vmcommon.VMOutput
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(parentBalance).
 				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
 					parentInstance.AddMockMethod("attackStorage", func() *contextmock.InstanceMock {
@@ -160,7 +160,7 @@ func TestHost_StorageOverwriteResistance(t *testing.T) {
 						hooks := vmhooks.NewVMHooksImpl(host)
 
 						// 1. Create managed buffer containing child contract's address
-						childAddrBuf := managedTypes.NewManagedBufferFromBytes(test.ChildAddress)
+						childAddrBuf := managedTypes.NewManagedBufferFromBytes(testcommon.ChildAddress)
 
 						// 2. Prepare arguments to call Child.doStorageWrite
 						fnBuf := managedTypes.NewManagedBufferFromBytes([]byte("doStorageWrite"))
@@ -183,7 +183,7 @@ func TestHost_StorageOverwriteResistance(t *testing.T) {
 
 						// 5. Trigger a second nested execution to rekey via PopMergeActiveState
 						dummyFnBuf := managedTypes.NewManagedBufferFromBytes([]byte("dummy"))
-						dummyAddrBuf := managedTypes.NewManagedBufferFromBytes(test.ChildAddress)
+						dummyAddrBuf := managedTypes.NewManagedBufferFromBytes(testcommon.ChildAddress)
 						_ = hooks.ManagedExecuteOnDestContext(
 							20000,
 							dummyAddrBuf,
@@ -193,12 +193,12 @@ func TestHost_StorageOverwriteResistance(t *testing.T) {
 							managedTypes.NewManagedBuffer(),
 						)
 						// Re-create Child in OutputAccounts so meteringContext.setGasUsedToOutputAccounts passes
-						_, _ = host.Output().GetOutputAccount(test.ChildAddress)
+						_, _ = host.Output().GetOutputAccount(testcommon.ChildAddress)
 
 						return parentInstance
 					})
 				}),
-			test.CreateMockContract(test.ChildAddress).
+			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(childBalance).
 				WithMethods(func(childInstance *contextmock.InstanceMock, config interface{}) {
 					childInstance.AddMockMethod("doStorageWrite", func() *contextmock.InstanceMock {
@@ -215,12 +215,12 @@ func TestHost_StorageOverwriteResistance(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(gasProvided).
 			WithFunction("attackStorage").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			capturedOutput = verify.VmOutput
 		})
 
@@ -238,7 +238,7 @@ func TestHost_StorageOverwriteResistance(t *testing.T) {
 	require.Nil(t, victimAcc)
 
 	// Verify that Child account retained its own storage updates
-	childAcc, hasChild := capturedOutput.OutputAccounts[string(test.ChildAddress)]
+	childAcc, hasChild := capturedOutput.OutputAccounts[string(testcommon.ChildAddress)]
 	require.True(t, hasChild, "Child account must be present")
 	require.NotNil(t, childAcc.StorageUpdates[string(storageKey)], "Child account retains its own storage key")
 	require.Equal(t, storageValue, childAcc.StorageUpdates[string(storageKey)].Data)

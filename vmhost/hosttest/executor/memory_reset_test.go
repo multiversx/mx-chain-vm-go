@@ -7,7 +7,7 @@ import (
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	"github.com/multiversx/mx-chain-vm-go/executor"
 	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
+	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/stretchr/testify/require"
 )
@@ -27,7 +27,7 @@ func memResetInstance(t *testing.T, host vmhost.VMHost) executor.Instance {
 	}
 	tracker, ok := host.Runtime().GetInstanceTracker().(memResetWarmGetter)
 	require.True(t, ok, "instance tracker does not expose the warm cache")
-	codeHash := host.Blockchain().GetCodeHash(test.ParentAddress)
+	codeHash := host.Blockchain().GetCodeHash(testcommon.ParentAddress)
 	instance, ok := tracker.GetWarmInstance(codeHash)
 	require.True(t, ok, "no warm instance for the parent contract")
 	return instance
@@ -44,13 +44,13 @@ func memResetBase(t *testing.T, instance executor.Instance) uintptr {
 // static memories has no bounds checks and relies on the guard region that
 // was reserved when the instance was created.
 func TestExecution_WarmInstance_ResetKeepsMemoryBase(t *testing.T) {
-	testCase := test.BuildInstanceCallTest(t).
+	testCase := testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeFromWat("memory-reset", "../../../")))
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCodeFromWat("memory-reset", "../../../")))
 
 	makeInput := func(function string) *vmcommon.ContractCallInput {
-		return test.CreateTestContractCallInputBuilder().
+		return testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(10_000_000).
 			WithFunction(function).
 			Build()
@@ -60,7 +60,7 @@ func TestExecution_WarmInstance_ResetKeepsMemoryBase(t *testing.T) {
 
 	// Cold instance: grow to four pages and leave the instance warm.
 	testCase.WithInput(makeInput("growAndDirty")).
-		AndAssertResultsWithoutReset(func(host vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResultsWithoutReset(func(host vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok()
 			instance := memResetInstance(t, host)
 			require.Equal(t, uint32(4*memResetPageSize), instance.MemLength())
@@ -70,7 +70,7 @@ func TestExecution_WarmInstance_ResetKeepsMemoryBase(t *testing.T) {
 	// Warm reuse: Reset() ran before this call. Memory is back at one page and
 	// its base address has not moved.
 	testCase.WithInput(makeInput("touchMinimum")).
-		AndAssertResultsWithoutReset(func(host vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResultsWithoutReset(func(host vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok()
 			instance := memResetInstance(t, host)
 			require.Equal(t, uint32(memResetPageSize), instance.MemLength())
@@ -82,11 +82,11 @@ func TestExecution_WarmInstance_ResetKeepsMemoryBase(t *testing.T) {
 	// A failed call evicts the warm instance, so grow again before each one.
 	for _, function := range []string{"loadGrownPage", "loadHigh", "loadLast"} {
 		testCase.WithInput(makeInput("growAndDirty")).
-			AndAssertResultsWithoutReset(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+			AndAssertResultsWithoutReset(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 				verify.Ok()
 			})
 		testCase.WithInput(makeInput(function)).
-			AndAssertResultsWithoutReset(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+			AndAssertResultsWithoutReset(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 				verify.ExecutionFailed()
 			})
 	}

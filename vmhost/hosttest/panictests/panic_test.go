@@ -8,7 +8,7 @@ import (
 	"time"
 
 	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
+	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/stretchr/testify/require"
 )
@@ -16,9 +16,9 @@ import (
 const increment = "increment"
 
 func TestExecution_PanicInGoWithSilentWasmer_SIGSEGV(t *testing.T) {
-	code := test.GetTestSCCode("counter", "../../../")
-	blockchain := test.BlockchainHookStubForCallSigSegv(code, big.NewInt(1))
-	host := test.NewTestHostBuilder(t).
+	code := testcommon.GetTestSCCode("counter", "../../../")
+	blockchain := testcommon.BlockchainHookStubForCallSigSegv(code, big.NewInt(1))
+	host := testcommon.NewTestHostBuilder(t).
 		WithWasmerSIGSEGVPassthrough(true).
 		WithBlockchainHook(blockchain).
 		Build()
@@ -34,7 +34,7 @@ func TestExecution_PanicInGoWithSilentWasmer_SIGSEGV(t *testing.T) {
 		return nil, 0, nil
 	}
 
-	input := test.CreateTestContractCallInputBuilder().
+	input := testcommon.CreateTestContractCallInputBuilder().
 		WithGasProvided(1000000).
 		WithFunction(increment).
 		Build()
@@ -50,9 +50,9 @@ func TestExecution_PanicInGoWithSilentWasmer_SIGSEGV(t *testing.T) {
 }
 
 func TestExecution_PanicInGoWithSilentWasmer_SIGFPE(t *testing.T) {
-	code := test.GetTestSCCode("counter", "../../../")
-	blockchain := test.BlockchainHookStubForCallSigSegv(code, big.NewInt(1))
-	host := test.NewTestHostBuilder(t).
+	code := testcommon.GetTestSCCode("counter", "../../../")
+	blockchain := testcommon.BlockchainHookStubForCallSigSegv(code, big.NewInt(1))
+	host := testcommon.NewTestHostBuilder(t).
 		WithWasmerSIGSEGVPassthrough(true).
 		WithBlockchainHook(blockchain).
 		Build()
@@ -70,7 +70,7 @@ func TestExecution_PanicInGoWithSilentWasmer_SIGFPE(t *testing.T) {
 		return nil, 0, nil
 	}
 
-	input := test.CreateTestContractCallInputBuilder().
+	input := testcommon.CreateTestContractCallInputBuilder().
 		WithGasProvided(1000000).
 		WithFunction(increment).
 		Build()
@@ -96,9 +96,9 @@ func TestTwoPanicsInSuccession(t *testing.T) {
 }
 
 func TestExecution_PanicInGoWithSilentWasmer_Timeout(t *testing.T) {
-	code := test.GetTestSCCode("counter", "../../../")
-	blockchain := test.BlockchainHookStubForCallSigSegv(code, big.NewInt(1))
-	host := test.NewTestHostBuilder(t).
+	code := testcommon.GetTestSCCode("counter", "../../../")
+	blockchain := testcommon.BlockchainHookStubForCallSigSegv(code, big.NewInt(1))
+	host := testcommon.NewTestHostBuilder(t).
 		WithWasmerSIGSEGVPassthrough(true).
 		WithBlockchainHook(blockchain).
 		Build()
@@ -111,7 +111,7 @@ func TestExecution_PanicInGoWithSilentWasmer_Timeout(t *testing.T) {
 		return nil, 0, nil
 	}
 
-	input := test.CreateTestContractCallInputBuilder().
+	input := testcommon.CreateTestContractCallInputBuilder().
 		WithGasProvided(1000000).
 		WithFunction(increment).
 		Build()
@@ -127,9 +127,9 @@ func TestExecution_PanicInGoWithSilentWasmer_Timeout(t *testing.T) {
 }
 
 func TestExecution_PanicInGoWithSilentWasmer_TimeoutAndSIGSEGV(t *testing.T) {
-	code := test.GetTestSCCode("counter", "../../../")
-	blockchain := test.BlockchainHookStubForCallSigSegv(code, big.NewInt(1))
-	host := test.NewTestHostBuilder(t).
+	code := testcommon.GetTestSCCode("counter", "../../../")
+	blockchain := testcommon.BlockchainHookStubForCallSigSegv(code, big.NewInt(1))
+	host := testcommon.NewTestHostBuilder(t).
 		WithWasmerSIGSEGVPassthrough(true).
 		WithBlockchainHook(blockchain).
 		Build()
@@ -147,7 +147,7 @@ func TestExecution_PanicInGoWithSilentWasmer_TimeoutAndSIGSEGV(t *testing.T) {
 		return nil, 0, nil
 	}
 
-	input := test.CreateTestContractCallInputBuilder().
+	input := testcommon.CreateTestContractCallInputBuilder().
 		WithGasProvided(1000000).
 		WithFunction(increment).
 		Build()
@@ -171,9 +171,9 @@ func TestExecution_MultipleHostsPanicInGoWithSilentWasmer_TimeoutAndSIGSEGV(t *t
 	hosts := make([]vmhost.VMHost, numParallel)
 	blockchains := make([]*mock.BlockchainHookStub, numParallel)
 	for k := 0; k < numParallel; k++ {
-		code := test.GetTestSCCode("counter", "../../../")
-		blockchains[k] = test.BlockchainHookStubForCallSigSegv(code, big.NewInt(1))
-		hosts[k] = test.NewTestHostBuilder(t).
+		code := testcommon.GetTestSCCode("counter", "../../../")
+		blockchains[k] = testcommon.BlockchainHookStubForCallSigSegv(code, big.NewInt(1))
+		hosts[k] = testcommon.NewTestHostBuilder(t).
 			WithWasmerSIGSEGVPassthrough(true).
 			WithBlockchainHook(blockchains[k]).
 			Build()
@@ -197,7 +197,7 @@ func TestExecution_MultipleHostsPanicInGoWithSilentWasmer_TimeoutAndSIGSEGV(t *t
 	wg.Add(numParallel)
 	for k := 0; k < numParallel; k++ {
 		go func(idx int) {
-			input := test.CreateTestContractCallInputBuilder().
+			input := testcommon.CreateTestContractCallInputBuilder().
 				WithGasProvided(1000000).
 				WithFunction(increment).
 				Build()

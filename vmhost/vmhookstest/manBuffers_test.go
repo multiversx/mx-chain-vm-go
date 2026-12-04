@@ -10,7 +10,7 @@ import (
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	vmMath "github.com/multiversx/mx-chain-vm-go/math"
 	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
+	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 	"github.com/stretchr/testify/assert"
@@ -44,16 +44,16 @@ func buildRandomizer(host vmhost.VMHost) io.Reader {
 }
 
 func TestManBuffers_MixedFunctions(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("managed-buffers", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("managed-buffers", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("mBufferMethod").
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
-			expectedStorageEntry := test.CreateStoreEntry(test.ParentAddress).WithKey(mBufferKey).WithValue(managedBuffer)
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+			expectedStorageEntry := testcommon.CreateStoreEntry(testcommon.ParentAddress).WithKey(mBufferKey).WithValue(managedBuffer)
 			verify.Ok().
 				ReturnData(managedBuffer, []byte("succ")).
 				Storage(expectedStorageEntry)
@@ -61,48 +61,48 @@ func TestManBuffers_MixedFunctions(t *testing.T) {
 }
 
 func TestManBuffers_New(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("managed-buffers", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("managed-buffers", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("mBufferNewTest").
 			WithArguments([]byte{byte(numberOfReps)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				ReturnData([]byte{byte(numberOfReps - 1)})
 		})
 }
 
 func TestManBuffers_NewFromBytes(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("managed-buffers", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("managed-buffers", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("mBufferNewFromBytesTest").
 			WithArguments([]byte{byte(numberOfReps)}, []byte{byte(lengthOfBuffer)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				ReturnData(managedBuffer)
 		})
 }
 
 func TestManBuffers_SetRandom(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("managed-buffers", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("managed-buffers", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("mBufferSetRandomTest").
 			WithArguments([]byte{byte(numberOfReps)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			randReader := buildRandomizer(host)
 
 			randomBuffer := make([]byte, numberOfReps)
@@ -115,32 +115,32 @@ func TestManBuffers_SetRandom(t *testing.T) {
 }
 
 func TestManBuffers_GetLength(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("managed-buffers", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("managed-buffers", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("mBufferGetLengthTest").
 			WithArguments([]byte{byte(numberOfReps)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				ReturnData([]byte{byte(numberOfReps)})
 		})
 }
 
 func TestManBuffers_GetBytes(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("managed-buffers", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("managed-buffers", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("mBufferGetBytesTest").
 			WithArguments([]byte{byte(numberOfReps)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			randReader := buildRandomizer(host)
 
 			randomBuffer := make([]byte, numberOfReps)
@@ -153,16 +153,16 @@ func TestManBuffers_GetBytes(t *testing.T) {
 }
 
 func TestManBuffers_AppendBytes(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("managed-buffers", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("managed-buffers", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("mBufferAppendTest").
 			WithArguments([]byte{byte(numberOfReps)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			randReader := buildRandomizer(host)
 
 			finalBuffer := make([]byte, 0)
@@ -177,16 +177,16 @@ func TestManBuffers_AppendBytes(t *testing.T) {
 }
 
 func TestManBuffers_mBufferToBigIntUnsigned(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("managed-buffers", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("managed-buffers", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("mBufferToBigIntUnsignedTest").
 			WithArguments([]byte{byte(numberOfReps)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			randReader := buildRandomizer(host)
 
 			randomBuffer := make([]byte, numberOfReps)
@@ -199,16 +199,16 @@ func TestManBuffers_mBufferToBigIntUnsigned(t *testing.T) {
 }
 
 func TestManBuffers_mBufferToBigIntSigned(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("managed-buffers", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("managed-buffers", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("mBufferToBigIntSignedTest").
 			WithArguments([]byte{byte(numberOfReps)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			randReader := buildRandomizer(host)
 
 			randomBuffer := make([]byte, numberOfReps)
@@ -222,16 +222,16 @@ func TestManBuffers_mBufferToBigIntSigned(t *testing.T) {
 }
 
 func TestManBuffers_mBufferFromBigIntUnsigned(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("managed-buffers", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("managed-buffers", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(1000000).
 			WithFunction("mBufferFromBigIntUnsignedTest").
 			WithArguments([]byte{byte(numberOfReps)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			randReader := buildRandomizer(host)
 
 			randomBuffer := make([]byte, numberOfReps)
@@ -244,16 +244,16 @@ func TestManBuffers_mBufferFromBigIntUnsigned(t *testing.T) {
 }
 
 func TestManBuffers_mBufferFromBigIntSigned(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("managed-buffers", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("managed-buffers", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("mBufferFromBigIntSignedTest").
 			WithArguments([]byte{byte(numberOfReps)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			randReader := buildRandomizer(host)
 
 			randomBuffer := make([]byte, numberOfReps)
@@ -267,27 +267,27 @@ func TestManBuffers_mBufferFromBigIntSigned(t *testing.T) {
 }
 
 func TestManBuffers_StorageStore(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("managed-buffers", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("managed-buffers", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("mBufferStorageStoreTest").
 			WithArguments([]byte{byte(numberOfReps)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			randReader := buildRandomizer(host)
 
 			lastRandomBuffer := make([]byte, numberOfReps)
 			lastRandomKey := make([]byte, 5)
-			storage := make([]test.StoreEntry, 0)
+			storage := make([]testcommon.StoreEntry, 0)
 			for i := 0; i < numberOfReps; i++ {
 				keyBuffer := make([]byte, 5)
 				randomBuffer := make([]byte, numberOfReps)
 				_, _ = randReader.Read(keyBuffer)
 				_, _ = randReader.Read(randomBuffer)
-				entry := test.CreateStoreEntry(test.ParentAddress).WithKey(keyBuffer).WithValue(randomBuffer)
+				entry := testcommon.CreateStoreEntry(testcommon.ParentAddress).WithKey(keyBuffer).WithValue(randomBuffer)
 				storage = append(storage, entry)
 				if i == numberOfReps-1 {
 					lastRandomBuffer = randomBuffer
@@ -301,27 +301,27 @@ func TestManBuffers_StorageStore(t *testing.T) {
 }
 
 func TestManBuffers_StorageLoad(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("managed-buffers", "../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("managed-buffers", "../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("mBufferStorageLoadTest").
 			WithArguments([]byte{byte(numberOfReps)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			randReader := buildRandomizer(host)
 
 			lastRandomBuffer := make([]byte, numberOfReps)
 			lastRandomKey := make([]byte, 5)
-			storage := make([]test.StoreEntry, 0)
+			storage := make([]testcommon.StoreEntry, 0)
 			for i := 0; i < numberOfReps; i++ {
 				keyBuffer := make([]byte, 5)
 				randomBuffer := make([]byte, numberOfReps)
 				_, _ = randReader.Read(keyBuffer)
 				_, _ = randReader.Read(randomBuffer)
-				entry := test.CreateStoreEntry(test.ParentAddress).WithKey(keyBuffer).WithValue(randomBuffer)
+				entry := testcommon.CreateStoreEntry(testcommon.ParentAddress).WithKey(keyBuffer).WithValue(randomBuffer)
 				storage = append(storage, entry)
 				if i == numberOfReps-1 {
 					lastRandomBuffer = randomBuffer
@@ -338,9 +338,9 @@ func TestManBuffers_Ints_WithNoBarnardOpcodesFlag(t *testing.T) {
 	parentBalance := int64(100000)
 	gasProvided := uint64(100000)
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(parentBalance).
 				WithMethods(func(instanceMock *contextmock.InstanceMock, config interface{}) {
 					instanceMock.AddMockMethod("test", func() *contextmock.InstanceMock {
@@ -369,8 +369,8 @@ func TestManBuffers_Ints_WithNoBarnardOpcodesFlag(t *testing.T) {
 						return instance
 					})
 				})).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(gasProvided).
 			WithFunction("test").
 			Build()).
@@ -380,10 +380,10 @@ func TestManBuffers_Ints_WithNoBarnardOpcodesFlag(t *testing.T) {
 				return flag != vmhost.BarnardOpcodesFlag
 			}
 		}).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				GasRemaining(gasProvided-35).
-				GasUsed(test.ParentAddress, 35)
+				GasUsed(testcommon.ParentAddress, 35)
 		})
 	assert.Nil(t, err)
 }
@@ -392,9 +392,9 @@ func TestManBuffers_Ints_WithBarnardOpcodesFlag(t *testing.T) {
 	parentBalance := int64(100000)
 	gasProvided := uint64(100000)
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(parentBalance).
 				WithMethods(func(instanceMock *contextmock.InstanceMock, config interface{}) {
 					instanceMock.AddMockMethod("test", func() *contextmock.InstanceMock {
@@ -429,8 +429,8 @@ func TestManBuffers_Ints_WithBarnardOpcodesFlag(t *testing.T) {
 						return instance
 					})
 				})).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(gasProvided).
 			WithFunction("test").
 			Build()).
@@ -440,10 +440,10 @@ func TestManBuffers_Ints_WithBarnardOpcodesFlag(t *testing.T) {
 				return true
 			}
 		}).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				GasRemaining(gasProvided-69).
-				GasUsed(test.ParentAddress, 69)
+				GasUsed(testcommon.ParentAddress, 69)
 		})
 	assert.Nil(t, err)
 }
@@ -452,9 +452,9 @@ func TestManBuffers_Int32OverflowBoundsCheck(t *testing.T) {
 	parentBalance := int64(100000)
 	gasProvided := uint64(100000)
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(parentBalance).
 				WithMethods(func(instanceMock *contextmock.InstanceMock, config interface{}) {
 					instanceMock.AddMockMethod("test", func() *contextmock.InstanceMock {
@@ -498,12 +498,12 @@ func TestManBuffers_Int32OverflowBoundsCheck(t *testing.T) {
 						return contextmock.GetMockInstance(host)
 					})
 				})).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(gasProvided).
 			WithFunction("test").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.Ok()
 		})
 	assert.Nil(t, err)
@@ -513,9 +513,9 @@ func TestManBuffers_ManagedBufferSetByteSlice_CopyOnWrite(t *testing.T) {
 	parentBalance := int64(100000)
 	gasProvided := uint64(100000)
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(parentBalance).
 				WithMethods(func(instanceMock *contextmock.InstanceMock, config interface{}) {
 					instanceMock.AddMockMethod("test", func() *contextmock.InstanceMock {
@@ -545,12 +545,12 @@ func TestManBuffers_ManagedBufferSetByteSlice_CopyOnWrite(t *testing.T) {
 						return contextmock.GetMockInstance(host)
 					})
 				})).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(gasProvided).
 			WithFunction("test").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.Ok()
 		})
 	assert.Nil(t, err)
@@ -560,9 +560,9 @@ func TestManBuffers_MBufferStorageLoad_InvalidHandleReturnsOne(t *testing.T) {
 	parentBalance := int64(100000)
 	gasProvided := uint64(100000)
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(parentBalance).
 				WithMethods(func(instanceMock *contextmock.InstanceMock, config interface{}) {
 					instanceMock.AddMockMethod("test", func() *contextmock.InstanceMock {
@@ -577,12 +577,12 @@ func TestManBuffers_MBufferStorageLoad_InvalidHandleReturnsOne(t *testing.T) {
 						return contextmock.GetMockInstance(host)
 					})
 				})).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(gasProvided).
 			WithFunction("test").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.ExecutionFailed().ReturnMessage(vmhost.ErrNoManagedBufferUnderThisHandle.Error())
 		})
 	assert.Nil(t, err)
@@ -592,9 +592,9 @@ func TestManBuffers_MBufferStorageLoad_ValidKey(t *testing.T) {
 	parentBalance := int64(100000)
 	gasProvided := uint64(100000)
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(parentBalance).
 				WithMethods(func(instanceMock *contextmock.InstanceMock, config interface{}) {
 					instanceMock.AddMockMethod("test", func() *contextmock.InstanceMock {
@@ -625,12 +625,12 @@ func TestManBuffers_MBufferStorageLoad_ValidKey(t *testing.T) {
 						return contextmock.GetMockInstance(host)
 					})
 				})).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(gasProvided).
 			WithFunction("test").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.Ok()
 		})
 	assert.Nil(t, err)
@@ -674,9 +674,9 @@ func TestManBuffers_MBufferFromSmallIntSigned_Negatives(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			_, err := test.BuildMockInstanceCallTest(t).
+			_, err := testcommon.BuildMockInstanceCallTest(t).
 				WithContracts(
-					test.CreateMockContract(test.ParentAddress).
+					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(parentBalance).
 						WithMethods(func(instanceMock *contextmock.InstanceMock, config interface{}) {
 							instanceMock.AddMockMethod("test", func() *contextmock.InstanceMock {
@@ -693,8 +693,8 @@ func TestManBuffers_MBufferFromSmallIntSigned_Negatives(t *testing.T) {
 								return contextmock.GetMockInstance(host)
 							})
 						})).
-				WithInput(test.CreateTestContractCallInputBuilder().
-					WithRecipientAddr(test.ParentAddress).
+				WithInput(testcommon.CreateTestContractCallInputBuilder().
+					WithRecipientAddr(testcommon.ParentAddress).
 					WithGasProvided(gasProvided).
 					WithFunction("test").
 					Build()).
@@ -707,7 +707,7 @@ func TestManBuffers_MBufferFromSmallIntSigned_Negatives(t *testing.T) {
 						return true
 					}
 				}).
-				AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+				AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 					verify.Ok()
 				})
 			assert.Nil(t, err)
@@ -737,9 +737,9 @@ func TestManBuffers_MBufferNewFromBytes_GasUsage(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			_, err := test.BuildMockInstanceCallTest(t).
+			_, err := testcommon.BuildMockInstanceCallTest(t).
 				WithContracts(
-					test.CreateMockContract(test.ParentAddress).
+					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(parentBalance).
 						WithMethods(func(instanceMock *contextmock.InstanceMock, config interface{}) {
 							instanceMock.AddMockMethod("test", func() *contextmock.InstanceMock {
@@ -767,8 +767,8 @@ func TestManBuffers_MBufferNewFromBytes_GasUsage(t *testing.T) {
 								return contextmock.GetMockInstance(host)
 							})
 						})).
-				WithInput(test.CreateTestContractCallInputBuilder().
-					WithRecipientAddr(test.ParentAddress).
+				WithInput(testcommon.CreateTestContractCallInputBuilder().
+					WithRecipientAddr(testcommon.ParentAddress).
 					WithGasProvided(gasProvided).
 					WithFunction("test").
 					Build()).
@@ -781,7 +781,7 @@ func TestManBuffers_MBufferNewFromBytes_GasUsage(t *testing.T) {
 						return true
 					}
 				}).
-				AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+				AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 					verify.Ok()
 				})
 			assert.Nil(t, err)
@@ -811,9 +811,9 @@ func TestManBuffers_ManagedBufferToHex_GasUsage(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			_, err := test.BuildMockInstanceCallTest(t).
+			_, err := testcommon.BuildMockInstanceCallTest(t).
 				WithContracts(
-					test.CreateMockContract(test.ParentAddress).
+					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(parentBalance).
 						WithMethods(func(instanceMock *contextmock.InstanceMock, config interface{}) {
 							instanceMock.AddMockMethod("test", func() *contextmock.InstanceMock {
@@ -845,8 +845,8 @@ func TestManBuffers_ManagedBufferToHex_GasUsage(t *testing.T) {
 								return contextmock.GetMockInstance(host)
 							})
 						})).
-				WithInput(test.CreateTestContractCallInputBuilder().
-					WithRecipientAddr(test.ParentAddress).
+				WithInput(testcommon.CreateTestContractCallInputBuilder().
+					WithRecipientAddr(testcommon.ParentAddress).
 					WithGasProvided(gasProvided).
 					WithFunction("test").
 					Build()).
@@ -859,7 +859,7 @@ func TestManBuffers_ManagedBufferToHex_GasUsage(t *testing.T) {
 						return true
 					}
 				}).
-				AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+				AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 					verify.Ok()
 				})
 			assert.Nil(t, err)

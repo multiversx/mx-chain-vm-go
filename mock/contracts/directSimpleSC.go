@@ -8,20 +8,20 @@ import (
 
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
+	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 )
 
 // WasteGasChildMock is an exposed mock contract method
 func WasteGasChildMock(instanceMock *mock.InstanceMock, config interface{}) {
-	testConfig := config.(*test.TestConfig)
-	instanceMock.AddMockMethod("wasteGas", test.SimpleWasteGasMockMethod(instanceMock, testConfig.GasUsedByChild))
+	testConfig := config.(*testcommon.TestConfig)
+	instanceMock.AddMockMethod("wasteGas", testcommon.SimpleWasteGasMockMethod(instanceMock, testConfig.GasUsedByChild))
 }
 
 // ReportOriginalCaller is an exposed mock contract method
 func ReportOriginalCaller(instanceMock *mock.InstanceMock, config interface{}) {
-	testConfig := config.(*test.TestConfig)
+	testConfig := config.(*testcommon.TestConfig)
 	instanceMock.AddMockMethod("reportOriginalCaller", func() *mock.InstanceMock {
 		host := instanceMock.Host
 		instance := mock.GetMockInstance(host)
@@ -55,11 +55,11 @@ func FailChildAndBurnESDTMock(instanceMock *mock.InstanceMock, _ interface{}) {
 
 		runtime := host.Runtime()
 
-		input := test.DefaultTestContractCallInput()
+		input := testcommon.DefaultTestContractCallInput()
 		input.CallerAddr = runtime.GetContextAddress()
 		input.GasProvided = runtime.GetVMInput().GasProvided / 2
 		input.Arguments = [][]byte{
-			test.ESDTTestTokenName,
+			testcommon.ESDTTestTokenName,
 			runtime.Arguments()[0],
 		}
 		input.RecipientAddr = host.Runtime().GetContextAddress()
@@ -78,7 +78,7 @@ func FailChildAndBurnESDTMock(instanceMock *mock.InstanceMock, _ interface{}) {
 // ExecOnSameCtxParentMock is an exposed mock contract method
 func ExecOnSameCtxParentMock(instanceMock *mock.InstanceMock, config interface{}) {
 	instanceMock.AddMockMethod("execOnSameCtx", func() *mock.InstanceMock {
-		testConfig := config.(*test.TestConfig)
+		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
 		instance := mock.GetMockInstance(host)
 		err := host.Metering().UseGasBounded(testConfig.GasUsedByParent)
@@ -94,7 +94,7 @@ func ExecOnSameCtxParentMock(instanceMock *mock.InstanceMock, config interface{}
 			return instance
 		}
 
-		input := test.DefaultTestContractCallInput()
+		input := testcommon.DefaultTestContractCallInput()
 		input.GasProvided = testConfig.GasProvidedToChild
 		input.CallerAddr = instance.Address
 
@@ -118,7 +118,7 @@ func ExecOnSameCtxParentMock(instanceMock *mock.InstanceMock, config interface{}
 // ExecOnDestCtxParentMock is an exposed mock contract method
 func ExecOnDestCtxParentMock(instanceMock *mock.InstanceMock, config interface{}) {
 	instanceMock.AddMockMethod("execOnDestCtx", func() *mock.InstanceMock {
-		testConfig := config.(*test.TestConfig)
+		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
 		instance := mock.GetMockInstance(host)
 		err := host.Metering().UseGasBounded(testConfig.GasUsedByParent)
@@ -134,7 +134,7 @@ func ExecOnDestCtxParentMock(instanceMock *mock.InstanceMock, config interface{}
 			return instance
 		}
 
-		input := test.DefaultTestContractCallInput()
+		input := testcommon.DefaultTestContractCallInput()
 		input.GasProvided = testConfig.GasProvidedToChild
 		input.CallerAddr = instance.Address
 
@@ -158,7 +158,7 @@ func ExecOnDestCtxParentMock(instanceMock *mock.InstanceMock, config interface{}
 // ExecOnDestCtxSingleCallParentMock is an exposed mock contract method
 func ExecOnDestCtxSingleCallParentMock(instanceMock *mock.InstanceMock, config interface{}) {
 	instanceMock.AddMockMethod("execOnDestCtxSingleCall", func() *mock.InstanceMock {
-		testConfig := config.(*test.TestConfig)
+		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
 		instance := mock.GetMockInstance(host)
 		_ = host.Metering().UseGasBounded(testConfig.GasUsedByParent)
@@ -169,7 +169,7 @@ func ExecOnDestCtxSingleCallParentMock(instanceMock *mock.InstanceMock, config i
 			return instance
 		}
 
-		input := test.DefaultTestContractCallInput()
+		input := testcommon.DefaultTestContractCallInput()
 		input.GasProvided = testConfig.GasProvidedToChild
 		input.CallerAddr = instance.Address
 
@@ -196,11 +196,11 @@ func ExecOnDestCtxSingleCallParentMock(instanceMock *mock.InstanceMock, config i
 func LocalCallAnotherContract(exposedFunctionName string, recipientAddress []byte, functionToCall string) func(instanceMock *mock.InstanceMock, config interface{}) {
 	return func(instanceMock *mock.InstanceMock, config interface{}) {
 		instanceMock.AddMockMethod(exposedFunctionName, func() *mock.InstanceMock {
-			testConfig := config.(*test.TestConfig)
+			testConfig := config.(*testcommon.TestConfig)
 			host := instanceMock.Host
 			instance := mock.GetMockInstance(host)
 
-			input := test.DefaultTestContractCallInput()
+			input := testcommon.DefaultTestContractCallInput()
 			input.GasProvided = testConfig.GasProvidedToChild
 			input.CallerAddr = instance.Address
 
@@ -222,8 +222,8 @@ func LocalCallAnotherContract(exposedFunctionName string, recipientAddress []byt
 
 // WasteGasParentMock is an exposed mock contract method
 func WasteGasParentMock(instanceMock *mock.InstanceMock, config interface{}) {
-	testConfig := config.(*test.TestConfig)
-	instanceMock.AddMockMethod("wasteGas", test.SimpleWasteGasMockMethod(instanceMock, testConfig.GasUsedByParent))
+	testConfig := config.(*testcommon.TestConfig)
+	instanceMock.AddMockMethod("wasteGas", testcommon.SimpleWasteGasMockMethod(instanceMock, testConfig.GasUsedByParent))
 }
 
 // InitFunctionMock is the exposed init function
@@ -256,24 +256,24 @@ const (
 
 // ESDTTransferToParentMock is an exposed mock contract method
 func ESDTTransferToParentMock(instanceMock *mock.InstanceMock, config interface{}) {
-	testConfig := config.(*test.TestConfig)
+	testConfig := config.(*testcommon.TestConfig)
 	esdtTransferToParentMock(instanceMock, testConfig, esdtOnCallbackSuccess)
 }
 
 func ESDTTransferToParentMockNoReturnData(instanceMock *mock.InstanceMock, config interface{}) {
-	testConfig := config.(*test.TestConfig)
+	testConfig := config.(*testcommon.TestConfig)
 	esdtTransferToParentMock(instanceMock, testConfig, esdtOnCallbackNoReturnData)
 }
 
 // ESDTTransferToParentWrongESDTArgsNumberMock is an exposed mock contract method
 func ESDTTransferToParentWrongESDTArgsNumberMock(instanceMock *mock.InstanceMock, config interface{}) {
-	testConfig := config.(*test.TestConfig)
+	testConfig := config.(*testcommon.TestConfig)
 	esdtTransferToParentMock(instanceMock, testConfig, esdtOnCallbackWrongNumOfArgs)
 }
 
 // ESDTTransferToParentCallbackWillFail is an exposed mock contract method
 func ESDTTransferToParentCallbackWillFail(instanceMock *mock.InstanceMock, config interface{}) {
-	testConfig := config.(*test.TestConfig)
+	testConfig := config.(*testcommon.TestConfig)
 	esdtTransferToParentMock(instanceMock, testConfig, esdtOnCallbackFail)
 }
 
@@ -284,7 +284,7 @@ func ESDTTransferToParentAndNewAsyncFromCallbackMock(instanceMock *mock.Instance
 
 func esdtTransferToParentMock(instanceMock *mock.InstanceMock, config interface{}, behavior int) {
 	instanceMock.AddMockMethod("transferESDTToParent", func() *mock.InstanceMock {
-		testConfig := config.(*test.TestConfig)
+		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
 		instance := mock.GetMockInstance(host)
 		_ = host.Metering().UseGasBounded(testConfig.GasUsedByChild)
@@ -307,14 +307,14 @@ func esdtTransferToParentMock(instanceMock *mock.InstanceMock, config interface{
 		for numCallbacks := uint64(0); numCallbacks < numberOfBackTransfers; numCallbacks++ {
 			transfer := &vmcommon.ESDTTransfer{
 				ESDTValue:      big.NewInt(int64(testConfig.CallbackESDTTokensToTransfer)),
-				ESDTTokenName:  test.ESDTTestTokenName,
+				ESDTTokenName:  testcommon.ESDTTestTokenName,
 				ESDTTokenType:  0,
 				ESDTTokenNonce: 0,
 			}
 
 			ret := vmhooks.TransferESDTNFTExecuteWithTypedArgs(
 				host,
-				test.ParentAddress,
+				testcommon.ParentAddress,
 				[]*vmcommon.ESDTTransfer{transfer},
 				int64(testConfig.GasProvidedToChild),
 				nil,
@@ -343,19 +343,19 @@ var (
 
 // ParentSetStorageMock is an exposed mock contract method
 func ParentSetStorageMock(instanceMock *mock.InstanceMock, config interface{}) {
-	testConfig := config.(*test.TestConfig)
+	testConfig := config.(*testcommon.TestConfig)
 	instanceMock.AddMockMethod("parentSetStorage", func() *mock.InstanceMock {
 		host := instanceMock.Host
 		instance := mock.GetMockInstance(host)
-		_, _ = host.Storage().SetStorage(test.ParentKeyA, TestStorageValue1) // add
-		_, _ = host.Storage().SetStorage(test.ParentKeyA, TestStorageValue2) // delete
-		_, _ = host.Storage().SetStorage(test.ParentKeyB, TestStorageValue2) // add
-		_, _ = host.Storage().SetStorage(test.ParentKeyB, TestStorageValue3) // delete
+		_, _ = host.Storage().SetStorage(testcommon.ParentKeyA, TestStorageValue1) // add
+		_, _ = host.Storage().SetStorage(testcommon.ParentKeyA, TestStorageValue2) // delete
+		_, _ = host.Storage().SetStorage(testcommon.ParentKeyB, TestStorageValue2) // add
+		_, _ = host.Storage().SetStorage(testcommon.ParentKeyB, TestStorageValue3) // delete
 
-		input := test.DefaultTestContractCallInput()
+		input := testcommon.DefaultTestContractCallInput()
 		input.GasProvided = testConfig.GasProvidedToChild
 		input.CallerAddr = instance.Address
-		input.RecipientAddr = test.ChildAddress
+		input.RecipientAddr = testcommon.ChildAddress
 		input.Function = "childSetStorage"
 
 		arguments := host.Runtime().Arguments()
@@ -378,10 +378,10 @@ func ChildSetStorageMock(instanceMock *mock.InstanceMock, _ interface{}) {
 	instanceMock.AddMockMethod("childSetStorage", func() *mock.InstanceMock {
 		host := instanceMock.Host
 		instance := mock.GetMockInstance(host)
-		_, _ = host.Storage().SetStorage(test.ChildKey, TestStorageValue2)  // add
-		_, _ = host.Storage().SetStorage(test.ChildKey, TestStorageValue1)  // add
-		_, _ = host.Storage().SetStorage(test.ChildKeyB, TestStorageValue1) // add
-		_, _ = host.Storage().SetStorage(test.ChildKeyB, TestStorageValue4) // delete
+		_, _ = host.Storage().SetStorage(testcommon.ChildKey, TestStorageValue2)  // add
+		_, _ = host.Storage().SetStorage(testcommon.ChildKey, TestStorageValue1)  // add
+		_, _ = host.Storage().SetStorage(testcommon.ChildKeyB, TestStorageValue1) // add
+		_, _ = host.Storage().SetStorage(testcommon.ChildKeyB, TestStorageValue4) // delete
 		return instance
 	})
 }
@@ -391,7 +391,7 @@ func SimpleChildSetStorageMock(instanceMock *mock.InstanceMock, config interface
 	instanceMock.AddMockMethod("simpleChildSetStorage", func() *mock.InstanceMock {
 		host := instanceMock.Host
 		instance := mock.GetMockInstance(host)
-		_, _ = host.Storage().SetStorage(test.ChildKey, test.ChildData)
+		_, _ = host.Storage().SetStorage(testcommon.ChildKey, testcommon.ChildData)
 		return instance
 	})
 }

@@ -5,7 +5,7 @@ import (
 
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
+	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 	"github.com/stretchr/testify/assert"
 )
@@ -14,9 +14,9 @@ func TestManagedMap(t *testing.T) {
 	key := []byte("key")
 	value := []byte("value")
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(1000).
 				WithMethods(func(instance *mock.InstanceMock, config interface{}) {
 					instance.AddMockMethod("testFunction", func() *mock.InstanceMock {
@@ -95,12 +95,12 @@ func TestManagedMap(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(1000).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				ReturnData(value, []byte{1}, value, []byte{0}, []byte{})
 		})

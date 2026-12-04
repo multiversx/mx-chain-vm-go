@@ -7,7 +7,7 @@ import (
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	"github.com/multiversx/mx-chain-vm-go/executor"
 	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
+	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/wasmer2"
 	"github.com/stretchr/testify/assert"
@@ -17,15 +17,15 @@ import (
 func TestWASMGlobals_NoGlobals(t *testing.T) {
 	value := int64(42)
 
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/noglobals", "noglobals", "../../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCodeModuleFromWat("wasmbacking/noglobals", "noglobals", "../../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("getnumber").
 			Build()).
-		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().ReturnData(
 				big.NewInt(value).Bytes(),
 			)
@@ -35,15 +35,15 @@ func TestWASMGlobals_NoGlobals(t *testing.T) {
 func TestWASMGlobals_SingleMutable(t *testing.T) {
 	value := int64(66561)
 
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/single-mutable", "single-mutable", "../../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCodeModuleFromWat("wasmbacking/single-mutable", "single-mutable", "../../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("getglobal").
 			Build()).
-		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().ReturnData(
 				big.NewInt(value).Bytes(),
 			)
@@ -51,30 +51,30 @@ func TestWASMGlobals_SingleMutable(t *testing.T) {
 }
 
 func TestWASMGlobals_ImportedGlobal(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/imported-global", "imported-global", "../../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCodeModuleFromWat("wasmbacking/imported-global", "imported-global", "../../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("get_imported_global").
 			Build()).
-		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ContractInvalid()
 		})
 }
 
 func TestWASMGlobals_MultipleMutables_WithReset(t *testing.T) {
-	testCase := test.BuildInstanceCallTest(t).
+	testCase := testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/multiple-mutable", "multiple-mutable", "../../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCodeModuleFromWat("wasmbacking/multiple-mutable", "multiple-mutable", "../../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("increment_globals").
 			Build())
 
-	assertFunc := func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+	assertFunc := func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 		verify.Ok().ReturnData(
 			[]byte{},
 			[]byte{2},
@@ -88,163 +88,163 @@ func TestWASMGlobals_MultipleMutables_WithReset(t *testing.T) {
 }
 
 func TestWASMGlobals_SingleImmutable(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/single-immutable", "single-immutable", "../../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCodeModuleFromWat("wasmbacking/single-immutable", "single-immutable", "../../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("getglobal").
 			Build()).
-		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ContractInvalid()
 		})
 }
 
 func TestWasmMemories_DeployWithoutMemory(t *testing.T) {
-	test.BuildInstanceCreatorTest(t).
-		WithInput(test.CreateTestContractCreateInputBuilder().
+	testcommon.BuildInstanceCreatorTest(t).
+		WithInput(testcommon.CreateTestContractCreateInputBuilder().
 			WithGasProvided(1000).
-			WithContractCode(test.GetTestSCCodeModuleFromWat("wasmbacking/memoryless", "memoryless", "../../../")).
+			WithContractCode(testcommon.GetTestSCCodeModuleFromWat("wasmbacking/memoryless", "memoryless", "../../../")).
 			Build()).
 		WithAddress(newAddress).
-		AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ContractInvalid()
 		})
 }
 
 func TestWASMMemories_NoPages(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/mem-no-pages", "mem-no-pages", "../../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCodeModuleFromWat("wasmbacking/mem-no-pages", "mem-no-pages", "../../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("main").
 			Build()).
-		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().ReturnData([]byte{42})
 		})
 }
 
 func TestWASMMemories_NoMaxPages(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/mem-no-max-pages", "mem-no-max-pages", "../../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCodeModuleFromWat("wasmbacking/mem-no-max-pages", "mem-no-max-pages", "../../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("main").
 			Build()).
-		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().ReturnData([]byte{42})
 		})
 }
 
 func TestWASMMemories_SinglePage(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/mem-single-page", "mem-single-page", "../../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCodeModuleFromWat("wasmbacking/mem-single-page", "mem-single-page", "../../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("main").
 			Build()).
-		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().ReturnData([]byte{42})
 		})
 }
 
 func TestWASMMemories_MultiplePages(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/mem-multiple-pages", "mem-multiple-pages", "../../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCodeModuleFromWat("wasmbacking/mem-multiple-pages", "mem-multiple-pages", "../../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("main").
 			Build()).
-		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().ReturnData([]byte{42})
 		})
 }
 
 func TestWASMMemories_MultipleMaxPages(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/mem-multiple-max-pages", "mem-multiple-max-pages", "../../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCodeModuleFromWat("wasmbacking/mem-multiple-max-pages", "mem-multiple-max-pages", "../../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("main").
 			Build()).
-		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().ReturnData([]byte{42})
 		})
 }
 
 func TestWASMMemories_ExceededPages(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/mem-exceeded-pages", "mem-exceeded-pages", "../../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCodeModuleFromWat("wasmbacking/mem-exceeded-pages", "mem-exceeded-pages", "../../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("main").
 			Build()).
-		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ContractInvalid()
 		})
 }
 
 func TestWASMMemories_ExceededMaxPages(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/mem-exceeded-max-pages", "mem-exceeded-max-pages", "../../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCodeModuleFromWat("wasmbacking/mem-exceeded-max-pages", "mem-exceeded-max-pages", "../../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("main").
 			Build()).
-		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ContractInvalid()
 		})
 }
 
 func TestWASMMemories_MinPagesGreaterThanMaxPages(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/mem-min-pages-greater-than-max-pages", "mem-min-pages-greater-than-max-pages", "../../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCodeModuleFromWat("wasmbacking/mem-min-pages-greater-than-max-pages", "mem-min-pages-greater-than-max-pages", "../../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("main").
 			Build()).
-		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ContractInvalid()
 		})
 }
 
 func TestWASMMemories_MultipleMemories(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/multiple-memories", "multiple-memories", "../../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCodeModuleFromWat("wasmbacking/multiple-memories", "multiple-memories", "../../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("main").
 			Build()).
-		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ContractInvalid()
 		})
 }
 
 func TestWASMMemories_ResetContent(t *testing.T) {
-	testCase := test.BuildInstanceCallTest(t).
+	testCase := testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/mem-content", "mem-content", "../../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCodeModuleFromWat("wasmbacking/mem-content", "mem-content", "../../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("main").
 			Build())
@@ -252,7 +252,7 @@ func TestWASMMemories_ResetContent(t *testing.T) {
 	keyword := "ok"
 	keywordOffset := 1024
 
-	assertFunc := func(host vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+	assertFunc := func(host vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 		verify.Ok().ReturnData([]byte(keyword))
 		instance := extractSingleTrackedInstanceFromHost(verify.T, host)
 		require.NotNil(verify.T, instance)
@@ -266,11 +266,11 @@ func TestWASMMemories_ResetContent(t *testing.T) {
 }
 
 func TestWASMMemories_ResetDataInitializers(t *testing.T) {
-	testCase := test.BuildInstanceCallTest(t).
+	testCase := testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/mem-data-initializer", "mem-data-initializer", "../../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCodeModuleFromWat("wasmbacking/mem-data-initializer", "mem-data-initializer", "../../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("main").
 			Build())
@@ -278,7 +278,7 @@ func TestWASMMemories_ResetDataInitializers(t *testing.T) {
 	keyword := "ok"
 	keywordOffset := 1024
 
-	assertFunc := func(host vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+	assertFunc := func(host vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 		verify.Ok().ReturnData([]byte(keyword))
 
 		instance := extractSingleTrackedInstanceFromHost(verify.T, host)
@@ -294,16 +294,16 @@ func TestWASMMemories_ResetDataInitializers(t *testing.T) {
 }
 
 func TestWASMMemories_WithGrow(t *testing.T) {
-	testCase := test.BuildInstanceCallTest(t).
+	testCase := testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/mem-grow", "mem-grow", "../../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCodeModuleFromWat("wasmbacking/mem-grow", "mem-grow", "../../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("main").
 			Build())
 
-	assertFunc := func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+	assertFunc := func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 		verify.Ok().ReturnData(
 			big.NewInt(6).Bytes(),
 		)
@@ -315,54 +315,54 @@ func TestWASMMemories_WithGrow(t *testing.T) {
 }
 
 func TestWASMCreateAndCall(t *testing.T) {
-	deployInput := test.CreateTestContractCreateInputBuilder().
+	deployInput := testcommon.CreateTestContractCreateInputBuilder().
 		WithGasProvided(100000).
-		WithContractCode(test.GetTestSCCode("counter", "../../../")).
-		WithCallerAddr(test.UserAddress).
+		WithContractCode(testcommon.GetTestSCCode("counter", "../../../")).
+		WithCallerAddr(testcommon.UserAddress).
 		Build()
 
 	world := worldmock.NewMockWorld()
-	host := test.NewTestHostBuilder(t).
+	host := testcommon.NewTestHostBuilder(t).
 		WithBlockchainHook(world).
 		WithBuiltinFunctions().
 		Build()
 	world.NewAddressMocks = append(world.NewAddressMocks, &worldmock.NewAddressMock{
-		CreatorAddress: test.UserAddress,
+		CreatorAddress: testcommon.UserAddress,
 		CreatorNonce:   0,
-		NewAddress:     test.ParentAddress,
+		NewAddress:     testcommon.ParentAddress,
 	})
-	world.AcctMap.CreateAccount(test.UserAddress, world)
+	world.AcctMap.CreateAccount(testcommon.UserAddress, world)
 	vmOutput, err := host.RunSmartContractCreate(deployInput)
-	verify := test.NewVMOutputVerifier(t, vmOutput, err)
+	verify := testcommon.NewVMOutputVerifier(t, vmOutput, err)
 	verify.Ok()
 	err = world.UpdateAccounts(vmOutput.OutputAccounts, nil)
 	assert.Nil(t, err)
 
-	input := test.CreateTestContractCallInputBuilder().
+	input := testcommon.CreateTestContractCallInputBuilder().
 		WithGasProvided(100000).
 		WithFunction("increment").
-		WithCallerAddr(test.UserAddress).
-		WithRecipientAddr(test.ParentAddress).
+		WithCallerAddr(testcommon.UserAddress).
+		WithRecipientAddr(testcommon.ParentAddress).
 		Build()
 
 	for i := 0; i < 10; i++ {
 		vmOutput, err = host.RunSmartContractCall(input)
-		verify = test.NewVMOutputVerifier(t, vmOutput, err)
+		verify = testcommon.NewVMOutputVerifier(t, vmOutput, err)
 		verify.Ok()
 	}
 }
 
 func TestWASMMiddleware_GlobalsUnreachable(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCodeModuleFromWat("wasmbacking/middleware-globals", "middleware-globals", "../../../"))).
-		WithInput(test.CreateTestContractCallInputBuilder().
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCodeModuleFromWat("wasmbacking/middleware-globals", "middleware-globals", "../../../"))).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100000).
 			WithFunction("getglobal").
 			Build()).
 		WithExecutorFactory(wasmer2.ExecutorFactory()).
-		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ContractInvalid()
 		})
 }
