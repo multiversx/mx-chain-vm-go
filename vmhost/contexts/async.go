@@ -374,7 +374,7 @@ func (context *asyncContext) SetContextCallback(callbackName string, data []byte
 func (context *asyncContext) SetAsyncArgumentsForCall(input *vmcommon.ContractCallInput) {
 	newCallID := context.generateNewCallID()
 	context.incrementCallsCounter()
-	input.VMInput.AsyncArguments = &vmcommon.AsyncArguments{
+	input.AsyncArguments = &vmcommon.AsyncArguments{
 		CallID:       newCallID,
 		CallerCallID: context.GetCallID(),
 	}
@@ -386,7 +386,7 @@ func (context *asyncContext) SetAsyncArgumentsForCallback(
 	asyncCall *vmhost.AsyncCall,
 	gasAccumulated uint64) {
 	newCallID := context.generateNewCallID()
-	input.VMInput.AsyncArguments = &vmcommon.AsyncArguments{
+	input.AsyncArguments = &vmcommon.AsyncArguments{
 		CallID:                       newCallID,
 		CallerCallID:                 asyncCall.CallID,
 		CallbackAsyncInitiatorCallID: context.callID,
