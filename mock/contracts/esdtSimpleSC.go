@@ -7,18 +7,18 @@ import (
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	"github.com/multiversx/mx-chain-vm-common-go/txDataBuilder"
 	"github.com/multiversx/mx-chain-vm-go/executor"
-	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 )
 
 // ExecESDTTransferAndCallChild is an exposed mock contract method
-func ExecESDTTransferAndCallChild(instanceMock *mock.InstanceMock, config interface{}) {
-	instanceMock.AddMockMethod("execESDTTransferAndCall", func() *mock.InstanceMock {
+func ExecESDTTransferAndCallChild(instanceMock *contextmock.InstanceMock, config interface{}) {
+	instanceMock.AddMockMethod("execESDTTransferAndCall", func() *contextmock.InstanceMock {
 		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
-		instance := mock.GetMockInstance(host)
+		instance := contextmock.GetMockInstance(host)
 		err := host.Metering().UseGasBounded(testConfig.GasUsedByParent)
 		if err != nil {
 			host.Runtime().SetRuntimeBreakpointValue(vmhost.BreakpointOutOfGas)
@@ -52,11 +52,11 @@ func ExecESDTTransferAndCallChild(instanceMock *mock.InstanceMock, config interf
 }
 
 // ExecESDTTransferWithAPICall is an exposed mock contract method
-func ExecESDTTransferWithAPICall(instanceMock *mock.InstanceMock, config interface{}) {
-	instanceMock.AddMockMethod("execESDTTransferWithAPICall", func() *mock.InstanceMock {
+func ExecESDTTransferWithAPICall(instanceMock *contextmock.InstanceMock, config interface{}) {
+	instanceMock.AddMockMethod("execESDTTransferWithAPICall", func() *contextmock.InstanceMock {
 		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
-		instance := mock.GetMockInstance(host)
+		instance := contextmock.GetMockInstance(host)
 		err := host.Metering().UseGasBounded(testConfig.GasUsedByParent)
 		if err != nil {
 			host.Runtime().SetRuntimeBreakpointValue(vmhost.BreakpointOutOfGas)
@@ -102,11 +102,11 @@ func ExecESDTTransferWithAPICall(instanceMock *mock.InstanceMock, config interfa
 }
 
 // ExecESDTTransferAndAsyncCallChild is an exposed mock contract method
-func ExecESDTTransferAndAsyncCallChild(instanceMock *mock.InstanceMock, config interface{}) {
-	instanceMock.AddMockMethod("execESDTTransferAndAsyncCall", func() *mock.InstanceMock {
+func ExecESDTTransferAndAsyncCallChild(instanceMock *contextmock.InstanceMock, config interface{}) {
+	instanceMock.AddMockMethod("execESDTTransferAndAsyncCall", func() *contextmock.InstanceMock {
 		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
-		instance := mock.GetMockInstance(host)
+		instance := contextmock.GetMockInstance(host)
 		err := host.Metering().UseGasBounded(testConfig.GasUsedByParent)
 		if err != nil {
 			host.Runtime().SetRuntimeBreakpointValue(vmhost.BreakpointOutOfGas)

@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
-	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
@@ -21,8 +21,8 @@ func TestManaged_SetByteSlice(t *testing.T) {
 		WithContracts(
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(1000).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 						managedType := host.ManagedTypes()
 						mBuffer := managedType.NewManagedBufferFromBytes(
@@ -66,8 +66,8 @@ func TestManaged_CopyByteSlice_DifferentBuffer(t *testing.T) {
 		WithContracts(
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(1000).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 						managedType := host.ManagedTypes()
 						sourceMBuffer := managedType.NewManagedBufferFromBytes(
@@ -110,8 +110,8 @@ func TestManaged_CopyByteSlice_SameBuffer(t *testing.T) {
 		WithContracts(
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(1000).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 						managedType := host.ManagedTypes()
 						sourceMBuffer := managedType.NewManagedBufferFromBytes(

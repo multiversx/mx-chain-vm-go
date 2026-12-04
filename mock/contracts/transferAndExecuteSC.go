@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math/big"
 
-	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 )
@@ -17,11 +17,11 @@ var TransferAndExecuteFuncName = "transferAndExecute"
 var TransferAndExecuteReturnData = []byte{1, 2, 3}
 
 // TransferAndExecute is an exposed mock contract method
-func TransferAndExecute(instanceMock *mock.InstanceMock, config interface{}) {
-	instanceMock.AddMockMethod(TransferAndExecuteFuncName, func() *mock.InstanceMock {
+func TransferAndExecute(instanceMock *contextmock.InstanceMock, config interface{}) {
+	instanceMock.AddMockMethod(TransferAndExecuteFuncName, func() *contextmock.InstanceMock {
 		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
-		instance := mock.GetMockInstance(host)
+		instance := contextmock.GetMockInstance(host)
 
 		_ = host.Metering().UseGasBounded(testConfig.GasUsedByParent)
 
@@ -44,11 +44,11 @@ func TransferAndExecute(instanceMock *mock.InstanceMock, config interface{}) {
 	})
 }
 
-func TransferEGLDToParent(instanceMock *mock.InstanceMock, config interface{}) {
-	instanceMock.AddMockMethod("transferEGLDToParent", func() *mock.InstanceMock {
+func TransferEGLDToParent(instanceMock *contextmock.InstanceMock, config interface{}) {
+	instanceMock.AddMockMethod("transferEGLDToParent", func() *contextmock.InstanceMock {
 		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
-		instance := mock.GetMockInstance(host)
+		instance := contextmock.GetMockInstance(host)
 
 		_ = host.Metering().UseGasBounded(testConfig.GasUsedByChild)
 
@@ -64,11 +64,11 @@ func TransferEGLDToParent(instanceMock *mock.InstanceMock, config interface{}) {
 	})
 }
 
-func TransferAndExecuteWithBuiltIn(instanceMock *mock.InstanceMock, config interface{}) {
-	instanceMock.AddMockMethod("transferAndExecuteWithBuiltIn", func() *mock.InstanceMock {
+func TransferAndExecuteWithBuiltIn(instanceMock *contextmock.InstanceMock, config interface{}) {
+	instanceMock.AddMockMethod("transferAndExecuteWithBuiltIn", func() *contextmock.InstanceMock {
 		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
-		instance := mock.GetMockInstance(host)
+		instance := contextmock.GetMockInstance(host)
 
 		_ = host.Metering().UseGasBounded(testConfig.GasUsedByChild)
 

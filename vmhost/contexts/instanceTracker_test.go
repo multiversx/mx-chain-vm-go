@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/multiversx/mx-chain-core-go/core"
-	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/wasmer2"
 	"github.com/stretchr/testify/require"
 )
@@ -39,7 +39,7 @@ func TestInstanceTracker_InitState(t *testing.T) {
 	require.Equal(t, 0, iTracker.numRunningInstances)
 
 	for i := 0; i < 5; i++ {
-		_ = iTracker.SetNewInstance(mock.NewInstanceMock(nil), Bytecode)
+		_ = iTracker.SetNewInstance(contextmock.NewInstanceMock(nil), Bytecode)
 	}
 
 	require.Equal(t, 5, iTracker.numRunningInstances)
@@ -64,7 +64,7 @@ func TestInstanceTracker_GetWarmInstance(t *testing.T) {
 	testData := []string{"warm1", "bytecode1", "bytecode2", "warm2"}
 
 	for _, codeHash := range testData {
-		_ = iTracker.SetNewInstance(mock.NewInstanceMock([]byte(codeHash)), Bytecode)
+		_ = iTracker.SetNewInstance(contextmock.NewInstanceMock([]byte(codeHash)), Bytecode)
 		iTracker.codeHash = []byte(codeHash)
 		if strings.Contains(codeHash, "warm") {
 			iTracker.SaveAsWarmInstance()
@@ -96,7 +96,7 @@ func TestInstanceTracker_UseWarmInstance(t *testing.T) {
 	testData := []string{"warm1", "bytecode1", "warm2", "bytecode2"}
 
 	for _, codeHash := range testData {
-		_ = iTracker.SetNewInstance(mock.NewInstanceMock([]byte(codeHash)), Bytecode)
+		_ = iTracker.SetNewInstance(contextmock.NewInstanceMock([]byte(codeHash)), Bytecode)
 		iTracker.codeHash = []byte(codeHash)
 
 		if strings.Contains(codeHash, "warm") {
@@ -125,7 +125,7 @@ func TestInstanceTracker_IsCodeHashOnStack_Ok(t *testing.T) {
 	testData := []string{"alpha", "beta", "alpha", "active"}
 
 	for i, codeHash := range testData {
-		_ = iTracker.SetNewInstance(mock.NewInstanceMock([]byte(codeHash)), Bytecode)
+		_ = iTracker.SetNewInstance(contextmock.NewInstanceMock([]byte(codeHash)), Bytecode)
 		iTracker.codeHash = []byte(codeHash)
 		if i < 2 || codeHash == "active" {
 			iTracker.SaveAsWarmInstance()
@@ -158,7 +158,7 @@ func TestInstanceTracker_PopSetActiveSelfScenario(t *testing.T) {
 	testData := []string{"alpha", "alpha", "alpha", "alpha", "active"}
 
 	for i, codeHash := range testData {
-		_ = iTracker.SetNewInstance(mock.NewInstanceMock([]byte(codeHash)), Bytecode)
+		_ = iTracker.SetNewInstance(contextmock.NewInstanceMock([]byte(codeHash)), Bytecode)
 		iTracker.codeHash = []byte(codeHash)
 		if i == 0 || codeHash == "active" {
 			iTracker.SaveAsWarmInstance()
@@ -188,7 +188,7 @@ func TestInstanceTracker_PopSetActiveSimpleScenario(t *testing.T) {
 	testData := []string{"alpha", "beta", "alpha", "beta", "active"}
 
 	for i, codeHash := range testData {
-		_ = iTracker.SetNewInstance(mock.NewInstanceMock([]byte(codeHash)), Bytecode)
+		_ = iTracker.SetNewInstance(contextmock.NewInstanceMock([]byte(codeHash)), Bytecode)
 		iTracker.codeHash = []byte(codeHash)
 		if i < 2 || codeHash == "active" {
 			iTracker.SaveAsWarmInstance()
@@ -227,7 +227,7 @@ func TestInstanceTracker_PopSetActiveComplexScenario(t *testing.T) {
 	testData := []string{"alpha", "beta", "gamma", "beta", "gamma", "delta", "alpha", "active"}
 
 	for i, codeHash := range testData {
-		_ = iTracker.SetNewInstance(mock.NewInstanceMock([]byte(codeHash)), Bytecode)
+		_ = iTracker.SetNewInstance(contextmock.NewInstanceMock([]byte(codeHash)), Bytecode)
 		iTracker.codeHash = []byte(codeHash)
 		if i < 3 || codeHash == "delta" || codeHash == "active" {
 			iTracker.SaveAsWarmInstance()
@@ -256,7 +256,7 @@ func TestInstanceTracker_PopSetActiveWarmOnlyScenario(t *testing.T) {
 	testData := []string{"alpha", "beta", "gamma", "delta", "active"}
 
 	for _, codeHash := range testData {
-		_ = iTracker.SetNewInstance(mock.NewInstanceMock([]byte(codeHash)), Bytecode)
+		_ = iTracker.SetNewInstance(contextmock.NewInstanceMock([]byte(codeHash)), Bytecode)
 		iTracker.codeHash = []byte(codeHash)
 		iTracker.SaveAsWarmInstance()
 
@@ -284,7 +284,7 @@ func TestInstanceTracker_ForceCleanInstanceWithBypass(t *testing.T) {
 	testData := []string{"warm1", "bytecode1"}
 
 	for _, codeHash := range testData {
-		_ = iTracker.SetNewInstance(mock.NewInstanceMock([]byte(codeHash)), Bytecode)
+		_ = iTracker.SetNewInstance(contextmock.NewInstanceMock([]byte(codeHash)), Bytecode)
 		iTracker.codeHash = []byte(codeHash)
 
 		if strings.Contains(codeHash, "warm") {
@@ -313,7 +313,7 @@ func TestInstanceTracker_DoubleForceClean(t *testing.T) {
 	iTracker, err := NewInstanceTracker()
 	require.Nil(t, err)
 
-	_ = iTracker.SetNewInstance(mock.NewInstanceMock(nil), Bytecode)
+	_ = iTracker.SetNewInstance(contextmock.NewInstanceMock(nil), Bytecode)
 	require.NotNil(t, iTracker.instance)
 	require.Equal(t, 1, iTracker.numRunningInstances)
 
@@ -370,9 +370,9 @@ func TestInstanceTracker_SetNewInstance_TooManyInstancesCleansColdInstanceAndLea
 	iTracker, err := NewInstanceTracker()
 	require.Nil(t, err)
 
-	var lastAcceptedInstance *mock.InstanceMock
+	var lastAcceptedInstance *contextmock.InstanceMock
 	for i := 0; i < warmCacheSize-2; i++ {
-		inst := mock.NewInstanceMock([]byte{byte(i)})
+		inst := contextmock.NewInstanceMock([]byte{byte(i)})
 		err := iTracker.SetNewInstance(inst, Bytecode)
 		require.Nil(t, err)
 		lastAcceptedInstance = inst
@@ -383,7 +383,7 @@ func TestInstanceTracker_SetNewInstance_TooManyInstancesCleansColdInstanceAndLea
 	require.Equal(t, lastAcceptedInstance, iTracker.instance)
 
 	// 99th cold instance must be rejected, cleaned, and must not mutate tracker state
-	rejectedColdInstance := mock.NewInstanceMock([]byte("rejected"))
+	rejectedColdInstance := contextmock.NewInstanceMock([]byte("rejected"))
 	err = iTracker.SetNewInstance(rejectedColdInstance, Bytecode)
 	require.Equal(t, errTooManyInstances, err)
 	require.True(t, rejectedColdInstance.IsAlreadyCleaned(), "rejected cold instance must be cleaned")
@@ -401,7 +401,7 @@ func TestInstanceTracker_ConcurrentAccess(t *testing.T) {
 	iTracker, err := NewInstanceTracker()
 	require.Nil(t, err)
 
-	inst1 := mock.NewInstanceMock([]byte("inst1"))
+	inst1 := contextmock.NewInstanceMock([]byte("inst1"))
 	err = iTracker.SetNewInstance(inst1, Bytecode)
 	require.Nil(t, err)
 
@@ -414,7 +414,7 @@ func TestInstanceTracker_ConcurrentAccess(t *testing.T) {
 	}()
 
 	for i := 0; i < 500; i++ {
-		inst := mock.NewInstanceMock([]byte(fmt.Sprintf("loop%d", i)))
+		inst := contextmock.NewInstanceMock([]byte(fmt.Sprintf("loop%d", i)))
 		iTracker.ReplaceInstance(inst)
 		iTracker.UnsetInstance()
 	}
@@ -425,7 +425,7 @@ func TestInstanceTracker_AbandonInstance_Ok(t *testing.T) {
 	iTracker, err := NewInstanceTracker()
 	require.Nil(t, err)
 
-	inst1 := mock.NewInstanceMock([]byte("inst1"))
+	inst1 := contextmock.NewInstanceMock([]byte("inst1"))
 	err = iTracker.SetNewInstance(inst1, Bytecode)
 	require.Nil(t, err)
 	iTracker.SetCodeHash([]byte("code1"))
@@ -445,7 +445,7 @@ func TestInstanceTracker_AbandonInstance_Ok(t *testing.T) {
 }
 
 type mockEpochsHandler struct {
-	mock.DefaultEnableEpochsHandlerStub
+	contextmock.DefaultEnableEpochsHandlerStub
 	isFlagEnabled bool
 }
 
@@ -454,7 +454,7 @@ func (m *mockEpochsHandler) IsFlagEnabled(_ core.EnableEpochFlag) bool {
 }
 
 type mockTrackedInstance struct {
-	*mock.InstanceMock
+	*contextmock.InstanceMock
 	id string
 }
 
@@ -471,7 +471,7 @@ func TestInstanceTracker_AttributeExtraGasUsageFlag_Gating(t *testing.T) {
 	require.Nil(t, err)
 	iTrackerDisabled.SetEnableEpochsHandler(&mockEpochsHandler{isFlagEnabled: false})
 
-	baseMock := mock.NewInstanceMock(nil)
+	baseMock := contextmock.NewInstanceMock(nil)
 	for i := 0; i < 150; i++ {
 		// Mock ID format "%p-%d" like Wasmer2Instance
 		inst := &mockTrackedInstance{

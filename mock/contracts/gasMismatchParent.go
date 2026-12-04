@@ -3,17 +3,17 @@ package contracts
 import (
 	"math/big"
 
-	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 )
 
 // GasMismatchAsyncCallParentMock is an exposed mock contract method
-func GasMismatchAsyncCallParentMock(instanceMock *mock.InstanceMock, _ interface{}) {
-	instanceMock.AddMockMethod("gasMismatchParent", func() *mock.InstanceMock {
+func GasMismatchAsyncCallParentMock(instanceMock *contextmock.InstanceMock, _ interface{}) {
+	instanceMock.AddMockMethod("gasMismatchParent", func() *contextmock.InstanceMock {
 		host := instanceMock.Host
 		managedTypes := host.ManagedTypes()
-		instance := mock.GetMockInstance(host)
+		instance := contextmock.GetMockInstance(host)
 
 		destHandle := managedTypes.NewManagedBufferFromBytes(testcommon.ChildAddress)
 		valueHandle := managedTypes.NewBigIntFromInt64(0)
@@ -35,10 +35,10 @@ func GasMismatchAsyncCallParentMock(instanceMock *mock.InstanceMock, _ interface
 }
 
 // GasMismatchCallBackParentMock is an exposed mock contract method
-func GasMismatchCallBackParentMock(instanceMock *mock.InstanceMock, _ interface{}) {
-	instanceMock.AddMockMethod("callBack", func() *mock.InstanceMock {
+func GasMismatchCallBackParentMock(instanceMock *contextmock.InstanceMock, _ interface{}) {
+	instanceMock.AddMockMethod("callBack", func() *contextmock.InstanceMock {
 		host := instanceMock.Host
-		instance := mock.GetMockInstance(host)
+		instance := contextmock.GetMockInstance(host)
 		output := host.Output()
 		arguments := host.Runtime().Arguments()
 

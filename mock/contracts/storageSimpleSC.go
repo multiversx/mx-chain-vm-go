@@ -1,15 +1,15 @@
 package contracts
 
 import (
-	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 )
 
 // LoadStore is an exposed mock contract method
-func LoadStore(instanceMock *mock.InstanceMock, _ interface{}) {
-	instanceMock.AddMockMethod("loadStore", func() *mock.InstanceMock {
+func LoadStore(instanceMock *contextmock.InstanceMock, _ interface{}) {
+	instanceMock.AddMockMethod("loadStore", func() *contextmock.InstanceMock {
 		host := instanceMock.Host
-		instance := mock.GetMockInstance(host)
+		instance := contextmock.GetMockInstance(host)
 
 		arguments := host.Runtime().Arguments()
 		if len(arguments) != 1 {
@@ -27,10 +27,10 @@ func LoadStore(instanceMock *mock.InstanceMock, _ interface{}) {
 }
 
 // LoadStoreFromAddress is an exposed mock contract method
-func LoadStoreFromAddress(instanceMock *mock.InstanceMock, _ interface{}) {
-	instanceMock.AddMockMethod("loadStoreFromAddress", func() *mock.InstanceMock {
+func LoadStoreFromAddress(instanceMock *contextmock.InstanceMock, _ interface{}) {
+	instanceMock.AddMockMethod("loadStoreFromAddress", func() *contextmock.InstanceMock {
 		host := instanceMock.Host
-		instance := mock.GetMockInstance(host)
+		instance := contextmock.GetMockInstance(host)
 
 		arguments := host.Runtime().Arguments()
 		if len(arguments) != 2 {
@@ -50,10 +50,10 @@ func LoadStoreFromAddress(instanceMock *mock.InstanceMock, _ interface{}) {
 }
 
 // SetStore is an exposed mock contract method
-func SetStore(instanceMock *mock.InstanceMock, _ interface{}) {
-	instanceMock.AddMockMethod("setStore", func() *mock.InstanceMock {
+func SetStore(instanceMock *contextmock.InstanceMock, _ interface{}) {
+	instanceMock.AddMockMethod("setStore", func() *contextmock.InstanceMock {
 		host := instanceMock.Host
-		instance := mock.GetMockInstance(host)
+		instance := contextmock.GetMockInstance(host)
 
 		arguments := host.Runtime().Arguments()
 		if len(arguments) != 2 {

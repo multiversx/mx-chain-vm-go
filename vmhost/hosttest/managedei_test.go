@@ -12,7 +12,7 @@ import (
 
 	"github.com/multiversx/mx-chain-vm-go/crypto/hashing"
 	"github.com/multiversx/mx-chain-vm-go/crypto/signing/secp256"
-	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/mock/contracts"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
@@ -61,8 +61,8 @@ func testManagedIsESDTFrozen(t *testing.T, isFrozen bool) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						managedTypes := host.ManagedTypes()
@@ -129,8 +129,8 @@ func testManagedIsESDTFrozenIsPaused(t *testing.T, isPaused bool) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						managedTypes := host.ManagedTypes()
@@ -184,8 +184,8 @@ func testManagedIsESDTFrozenIsLimitedTransfer(t *testing.T, isLimitedTransfer bo
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						managedTypes := host.ManagedTypes()
@@ -227,8 +227,8 @@ func Test_ManagedBufferToHex(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						managedTypes := host.ManagedTypes()
@@ -273,8 +273,8 @@ func Test_BigIntToString(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						managedTypes := host.ManagedTypes()
@@ -310,8 +310,8 @@ func Test_BigIntToString(t *testing.T) {
 
 // Real contracts always check first that the big int fits.
 // This special test case represents an intentionally badly written contract.
-func bigIntToInt64MockContract(parentInstance *mock.InstanceMock, _ interface{}) {
-	parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+func bigIntToInt64MockContract(parentInstance *contextmock.InstanceMock, _ interface{}) {
+	parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 		vmHooksImpl := vmhooks.NewVMHooksImpl(parentInstance.Host)
 
 		inputHandle := int32(0)
@@ -388,8 +388,8 @@ func Test_ManagedRipemd160(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						managedTypes := host.ManagedTypes()
@@ -464,8 +464,8 @@ func Test_ManagedVerifyBLS(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						key, message, sig := blsSplitString(t, blsCheckOK)
@@ -516,8 +516,8 @@ func Test_ManagedVerifyEd25519(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						managedTypes := host.ManagedTypes()
@@ -568,8 +568,8 @@ func Test_VerifySecp256k1(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						managedTypes := host.ManagedTypes()
@@ -620,8 +620,8 @@ func Test_VerifyCustomSecp256k1(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						managedTypes := host.ManagedTypes()
@@ -670,8 +670,8 @@ func Test_VerifySecp256r1(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						managedTypes := host.ManagedTypes()
@@ -722,8 +722,8 @@ func Test_ManagedEncodeSecp256k1DerSignature(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						managedTypes := host.ManagedTypes()
@@ -767,8 +767,8 @@ func Test_ManagedVerifyBLSSignatureShare(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						key, message, sig := blsSplitString(t, blsCheckOK)
@@ -813,8 +813,8 @@ func Test_ManagedVerifyBLSMultiSig(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						keys, message, sig := blsMultiSigSplitString(t, blsMultiSigOk)
@@ -864,8 +864,8 @@ func Test_ManagedScalarBaseMultEC(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						managedTypes := host.ManagedTypes()
@@ -916,8 +916,8 @@ func Test_ManagedScalarMultEC(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						managedTypes := host.ManagedTypes()
@@ -972,8 +972,8 @@ func Test_ManagedMarshalEC(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						managedTypes := host.ManagedTypes()
@@ -1026,8 +1026,8 @@ func Test_ManagedUnmarshalEC(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						managedTypes := host.ManagedTypes()
@@ -1083,8 +1083,8 @@ func Test_ManagedMarshalCompressedEC(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						managedTypes := host.ManagedTypes()
@@ -1137,8 +1137,8 @@ func Test_ManagedUnmarshalCompressedEC(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						managedTypes := host.ManagedTypes()
@@ -1194,8 +1194,8 @@ func Test_ManagedGenerateKeyEC(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						managedTypes := host.ManagedTypes()
@@ -1244,8 +1244,8 @@ func Test_ManagedCreateEC(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						p224ec := elliptic.P224().Params()
@@ -1311,8 +1311,8 @@ func Test_ManagedDeleteContract(t *testing.T) {
 				WithConfig(testConfig).
 				WithCodeMetadata([]byte{vmcommon.MetadataUpgradeable, 0}).
 				WithOwnerAddress(testcommon.ParentAddress).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 						managedTypes := host.ManagedTypes()
 
@@ -1400,8 +1400,8 @@ func Test_ManagedCallCheck(t *testing.T) {
 				WithConfig(testConfig).
 				WithCodeMetadata([]byte{vmcommon.MetadataUpgradeable, 0}).
 				WithOwnerAddress(testcommon.ParentAddress).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						testHooks := vmhooks.NewVMHooksImpl(parentInstance.Host)
 						testHooks.DeleteContract(0, 0, 0x40000000, 0, 0)
 						return parentInstance
@@ -1437,8 +1437,8 @@ func TestBaseOpsAPI_NFTNonceOverflow(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 						managed := host.ManagedTypes()
 
@@ -1511,8 +1511,8 @@ func TestBaseOpsAPI_GetESDTTokenType(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 						managed := host.ManagedTypes()
 
@@ -1576,8 +1576,8 @@ func Test_ManagedGetCodeMetadata(t *testing.T) {
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithCodeMetadata(metadata).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						managedTypes := host.ManagedTypes()
@@ -1622,8 +1622,8 @@ func Test_ManagedGetCodeHash(t *testing.T) {
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithCodeHash(codeHash).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						output, err := vmhooks.ManagedGetCodeHashTyped(host, testcommon.ParentAddress)
@@ -1655,8 +1655,8 @@ func Test_ManagedIsBuiltinFunction(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						managedTypes := host.ManagedTypes()
@@ -1710,8 +1710,8 @@ func Test_Direct_ManagedGetBackTransfers(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("callChild", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("callChild", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 						input := testcommon.DefaultTestContractCallInput()
 						input.GasProvided = testConfig.GasProvidedToChild
@@ -1734,8 +1734,8 @@ func Test_Direct_ManagedGetBackTransfers(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("childFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("childFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						valueBytes := egldTransfer.Bytes()
@@ -1799,8 +1799,8 @@ func Test_MultipleCalls_ManagedGetBackTransfers(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("callChild", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("callChild", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						for i := 0; i < callsNumber; i++ {
@@ -1827,8 +1827,8 @@ func Test_MultipleCalls_ManagedGetBackTransfers(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("childFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("childFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						valueBytes := egldTransfer.Bytes()
@@ -1889,8 +1889,8 @@ func Test_MultipleCalls_MultipleReads_ManagedGetBackTransfers(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("callChild", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("callChild", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						for i := 0; i < callsNumber; i++ {
@@ -1916,8 +1916,8 @@ func Test_MultipleCalls_MultipleReads_ManagedGetBackTransfers(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("childFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("childFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						valueBytes := egldTransfer.Bytes()
@@ -2036,12 +2036,12 @@ func Test_ManagedMultiTransferESDTNFTExecuteByUser_JustTransfer(t *testing.T) {
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
 				WithCodeMetadata([]byte{0, (1 << vmcommon.MetadataPayableBySC) | (1 << vmcommon.MetadataPayable)}).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {}),
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {}),
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						transfer := &vmcommon.ESDTTransfer{
@@ -2104,8 +2104,8 @@ func Test_ManagedMultiTransferESDTNFTExecuteByUser(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("childFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("childFunction", func() *contextmock.InstanceMock {
 
 						return parentInstance
 					})
@@ -2113,8 +2113,8 @@ func Test_ManagedMultiTransferESDTNFTExecuteByUser(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						transfer := &vmcommon.ESDTTransfer{
@@ -2172,8 +2172,8 @@ func Test_ManagedMultiTransferESDTNFTExecuteByUser_ReturnOnFail(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("childFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("childFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						host.Runtime().SignalUserError("triggered erorr")
@@ -2184,8 +2184,8 @@ func Test_ManagedMultiTransferESDTNFTExecuteByUser_ReturnOnFail(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						transfer := &vmcommon.ESDTTransfer{
@@ -2246,12 +2246,12 @@ func Test_ManagedManagedGetAllTransfersCallValue_NoCallValue(t *testing.T) {
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
 				WithCodeMetadata([]byte{0, (1 << vmcommon.MetadataPayableBySC) | (1 << vmcommon.MetadataPayable)}).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {}),
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {}),
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						transfers, err := vmhooks.ManagedGetAllTransfersCallValueTyped(host)
@@ -2294,12 +2294,12 @@ func Test_ManagedManagedGetAllTransfersCallValue_NoTokenNoCallValue(t *testing.T
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
 				WithCodeMetadata([]byte{0, (1 << vmcommon.MetadataPayableBySC) | (1 << vmcommon.MetadataPayable)}).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {}),
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {}),
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						transfers, err := vmhooks.ManagedGetAllTransfersCallValueTyped(host)
@@ -2335,12 +2335,12 @@ func Test_ManagedManagedGetAllTransfersCallValue_OnlyCallValue(t *testing.T) {
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
 				WithCodeMetadata([]byte{0, (1 << vmcommon.MetadataPayableBySC) | (1 << vmcommon.MetadataPayable)}).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {}),
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {}),
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						transfers, err := vmhooks.ManagedGetAllTransfersCallValueTyped(host)
@@ -2381,8 +2381,8 @@ func Test_ManagedMultiTransferESDTNFTExecuteByUser_DisabledFlagFails(t *testing.
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 						testHooks := vmhooks.NewVMHooksImpl(host)
 						ret := testHooks.ManagedMultiTransferESDTNFTExecuteByUser(0, 0, 0, 0, 0, 0)
