@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	crypto "github.com/multiversx/mx-chain-crypto-go"
+	"github.com/multiversx/mx-chain-crypto-go"
 	"github.com/multiversx/mx-chain-crypto-go/signing"
 	"github.com/multiversx/mx-chain-crypto-go/signing/mcl"
-	llsig "github.com/multiversx/mx-chain-crypto-go/signing/mcl/multisig"
+	mclMultiSig "github.com/multiversx/mx-chain-crypto-go/signing/mcl/multisig"
 	"github.com/multiversx/mx-chain-crypto-go/signing/multisig"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -87,7 +87,7 @@ func createKeysAndMultiSignerBlsKOSK(
 ) ([][]byte, [][]byte, crypto.MultiSigner) {
 
 	kg, privKeys, pubKeys := createMultiSignerSetup(grSize, suite)
-	llSigner := &llsig.BlsMultiSignerKOSK{}
+	llSigner := &mclMultiSig.BlsMultiSignerKOSK{}
 	multiSigner, _ := multisig.NewBLSMultisig(llSigner, kg)
 
 	return privKeys, pubKeys, multiSigner

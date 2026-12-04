@@ -6,14 +6,14 @@ import (
 	"encoding/binary"
 	"errors"
 	"io"
-	basicMath "math"
+	"math"
 	"math/big"
 
 	"github.com/multiversx/mx-chain-core-go/core/check"
 	"github.com/multiversx/mx-chain-core-go/data/vm"
 	logger "github.com/multiversx/mx-chain-logger-go"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
-	"github.com/multiversx/mx-chain-vm-go/math"
+	vmMath "github.com/multiversx/mx-chain-vm-go/math"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 )
 
@@ -57,7 +57,7 @@ type managedTypesContext struct {
 	host                vmhost.VMHost
 	managedTypesValues  managedTypesState
 	managedTypesStack   []managedTypesState
-	randomnessGenerator math.RandomnessGenerator
+	randomnessGenerator vmMath.RandomnessGenerator
 }
 
 // structure for transfers where scA call scB and scB makes transfers without execution to scA
@@ -116,7 +116,7 @@ func (context *managedTypesContext) initRandomizer() {
 	blocksRandomSeed := append(bytes.Clone(previousRandomSeed), currentRandomSeed...)
 	randomSeed := append(blocksRandomSeed, txHash...)
 
-	randomizer := math.NewSeedRandReader(randomSeed)
+	randomizer := vmMath.NewSeedRandReader(randomSeed)
 	context.randomnessGenerator = randomizer
 }
 
@@ -298,7 +298,7 @@ func (context *managedTypesContext) ConsumeGasForThisIntNumberOfBytes(byteLen in
 	gasToUse := uint64(0)
 	metering := context.host.Metering()
 	if byteLen > maxBigIntByteLenForNormalCost {
-		gasToUse = math.MulUint64(uint64(byteLen), metering.GasSchedule().BigIntAPICost.CopyPerByteForTooBig)
+		gasToUse = vmMath.MulUint64(uint64(byteLen), metering.GasSchedule().BigIntAPICost.CopyPerByteForTooBig)
 		err := context.useGasBoundedWithBackwardCompatibility(gasToUse)
 		if err != nil {
 			return err
@@ -311,7 +311,7 @@ func (context *managedTypesContext) ConsumeGasForThisIntNumberOfBytes(byteLen in
 // ConsumeGasForBytes uses gas for the given bytes
 func (context *managedTypesContext) ConsumeGasForBytes(bytes []byte) error {
 	metering := context.host.Metering()
-	gasToUse := math.MulUint64(uint64(len(bytes)), metering.GasSchedule().BaseOperationCost.DataCopyPerByte)
+	gasToUse := vmMath.MulUint64(uint64(len(bytes)), metering.GasSchedule().BaseOperationCost.DataCopyPerByte)
 	return context.useGasBoundedWithBackwardCompatibility(gasToUse)
 }
 
@@ -320,8 +320,8 @@ func (context *managedTypesContext) ConsumeGasForThisBigIntNumberOfBytes(byteLen
 	metering := context.host.Metering()
 
 	gasToUseBigInt := big.NewInt(0).Mul(byteLen, big.NewInt(int64(metering.GasSchedule().BigIntAPICost.CopyPerByteForTooBig)))
-	maxGasBigInt := big.NewInt(0).SetUint64(basicMath.MaxUint64)
-	gasToUse := uint64(basicMath.MaxUint64)
+	maxGasBigInt := big.NewInt(0).SetUint64(math.MaxUint64)
+	gasToUse := uint64(math.MaxUint64)
 	if gasToUseBigInt.Cmp(maxGasBigInt) < 0 {
 		gasToUse = gasToUseBigInt.Uint64()
 	}

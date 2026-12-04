@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 )
@@ -224,7 +224,7 @@ func TestCall_InvalidExports(t *testing.T) {
 					WithFunction("init").
 					WithGasProvided(1000000).
 					Build()).
-				AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+				AndAssertResults(func(_ vmhost.VMHost, _ *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 					verify.ContractInvalid().ReturnMessage(vmhost.ErrContractInvalid.Error())
 				})
 		})

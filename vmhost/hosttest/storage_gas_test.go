@@ -6,7 +6,7 @@ import (
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	"github.com/multiversx/mx-chain-vm-go/mock/contracts"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
+	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/stretchr/testify/assert"
 )
@@ -32,14 +32,14 @@ func loadStorage(t *testing.T, key []byte) {
 
 	var fixRawHooksCopyGasLimits bool
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(0).
 				WithConfig(nil).
 				WithMethods(contracts.LoadStore)).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("loadStore").
 			WithArguments(key).
@@ -52,15 +52,15 @@ func loadStorage(t *testing.T, key []byte) {
 			host.Metering().GasSchedule().BaseOperationCost.PersistPerByte = 0
 			fixRawHooksCopyGasLimits = host.Runtime().FixRawHooksCopyGasLimits()
 
-			accountHandler, _ := world.GetUserAccount(test.ParentAddress)
+			accountHandler, _ := world.GetUserAccount(testcommon.ParentAddress)
 			(accountHandler.(*worldmock.Account)).Storage[string(key)] = value
 		}).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			expectedUsedGas := computeExpectedGasForGetStorage(key, value, fixRawHooksCopyGasLimits)
 			verify.
 				Ok().
 				GasRemaining(testConfig.GasProvided-expectedUsedGas).
-				GasUsed(test.ParentAddress, expectedUsedGas).
+				GasUsed(testcommon.ParentAddress, expectedUsedGas).
 				ReturnData(value)
 		})
 	assert.Nil(t, err)
@@ -80,21 +80,21 @@ func loadStorageFromAddress(t *testing.T, key []byte) {
 
 	var fixRawHooksCopyGasLimits bool
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.UserAddress).
+			testcommon.CreateMockContract(testcommon.UserAddress).
 				WithBalance(0).
 				WithConfig(nil).
 				WithMethods(),
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(0).
 				WithConfig(nil).
 				WithMethods(contracts.LoadStoreFromAddress)).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("loadStoreFromAddress").
-			WithArguments(test.UserAddress, key).
+			WithArguments(testcommon.UserAddress, key).
 			Build()).
 		WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
 			setZeroCodeCosts(host)
@@ -104,16 +104,16 @@ func loadStorageFromAddress(t *testing.T, key []byte) {
 			host.Metering().GasSchedule().BaseOperationCost.PersistPerByte = 0
 			fixRawHooksCopyGasLimits = host.Runtime().FixRawHooksCopyGasLimits()
 
-			account := world.AcctMap[string(test.UserAddress)]
+			account := world.AcctMap[string(testcommon.UserAddress)]
 			account.Storage[string(key)] = value
 			account.CodeMetadata = []byte{vmcommon.MetadataReadable, 0}
 		}).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			expectedUsedGas := computeExpectedGasForGetStorage(key, value, fixRawHooksCopyGasLimits)
 			verify.
 				Ok().
 				GasRemaining(testConfig.GasProvided-expectedUsedGas).
-				GasUsed(test.ParentAddress, expectedUsedGas).
+				GasUsed(testcommon.ParentAddress, expectedUsedGas).
 				ReturnData(value)
 		})
 	assert.Nil(t, err)
@@ -149,18 +149,18 @@ func setStorage(t *testing.T, key []byte) {
 	dataCopyGas := uint64(1)
 	var fixRawHooksCopyGasLimits bool
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.UserAddress).
+			testcommon.CreateMockContract(testcommon.UserAddress).
 				WithBalance(0).
 				WithConfig(nil).
 				WithMethods(),
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(0).
 				WithConfig(nil).
 				WithMethods(contracts.SetStore)).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("setStore").
 			WithArguments(key, value).
@@ -172,11 +172,11 @@ func setStorage(t *testing.T, key []byte) {
 			host.Metering().GasSchedule().BaseOperationCost.PersistPerByte = 0
 			fixRawHooksCopyGasLimits = host.Runtime().FixRawHooksCopyGasLimits()
 
-			account := world.AcctMap[string(test.UserAddress)]
+			account := world.AcctMap[string(testcommon.UserAddress)]
 			account.Storage[string(key)] = value
 			account.CodeMetadata = []byte{vmcommon.MetadataReadable, 0}
 		}).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			expectedUsedGas := 2 * storageStoreGas
 			if len(key) > vmhost.AddressLen {
 				keyCount := uint64(1)
@@ -187,7 +187,7 @@ func setStorage(t *testing.T, key []byte) {
 			}
 			verify.
 				Ok().
-				GasUsed(test.ParentAddress, expectedUsedGas).
+				GasUsed(testcommon.ParentAddress, expectedUsedGas).
 				GasRemaining(testConfig.GasProvided - expectedUsedGas)
 		})
 	assert.Nil(t, err)
@@ -207,19 +207,19 @@ var expectedDeletedByChild = len(contracts.TestStorageValue1) - len(contracts.Te
 
 func TestBytesCount_SetStorage_ExecuteOnSameCtx(t *testing.T) {
 	simpleGasTestConfig := makeTestConfig()
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(simpleGasTestConfig.ParentBalance).
 				WithConfig(simpleGasTestConfig).
 				WithMethods(contracts.ParentSetStorageMock),
-			test.CreateMockContract(test.ChildAddress).
+			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(simpleGasTestConfig.ChildBalance).
 				WithConfig(simpleGasTestConfig).
 				WithMethods(contracts.ChildSetStorageMock),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(simpleGasTestConfig.GasProvided).
 			WithFunction("parentSetStorage").
 			WithArguments([]byte{0}).
@@ -227,16 +227,16 @@ func TestBytesCount_SetStorage_ExecuteOnSameCtx(t *testing.T) {
 		WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
 			setZeroCodeCosts(host)
 		}).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok().
-				BytesAddedToStorage(test.ParentAddress,
+				BytesAddedToStorage(testcommon.ParentAddress,
 					expectedAddByParent+expectedAddByChild).
-				BytesAddedToStorage(test.ChildAddress,
+				BytesAddedToStorage(testcommon.ChildAddress,
 					0).
-				BytesDeletedFromStorage(test.ParentAddress,
+				BytesDeletedFromStorage(testcommon.ParentAddress,
 					expectedDeletedByParent+expectedDeletedByChild).
-				BytesDeletedFromStorage(test.ChildAddress,
+				BytesDeletedFromStorage(testcommon.ChildAddress,
 					0)
 		})
 	assert.Nil(t, err)
@@ -244,19 +244,19 @@ func TestBytesCount_SetStorage_ExecuteOnSameCtx(t *testing.T) {
 
 func TestBytesCount_SetStorage_ExecuteOnDestCtx(t *testing.T) {
 	simpleGasTestConfig := makeTestConfig()
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(simpleGasTestConfig.ParentBalance).
 				WithConfig(simpleGasTestConfig).
 				WithMethods(contracts.ParentSetStorageMock),
-			test.CreateMockContract(test.ChildAddress).
+			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(simpleGasTestConfig.ChildBalance).
 				WithConfig(simpleGasTestConfig).
 				WithMethods(contracts.ChildSetStorageMock),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(simpleGasTestConfig.GasProvided).
 			WithFunction("parentSetStorage").
 			WithArguments([]byte{1}).
@@ -264,16 +264,16 @@ func TestBytesCount_SetStorage_ExecuteOnDestCtx(t *testing.T) {
 		WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
 			setZeroCodeCosts(host)
 		}).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok().
-				BytesAddedToStorage(test.ParentAddress,
+				BytesAddedToStorage(testcommon.ParentAddress,
 					expectedAddByParent).
-				BytesAddedToStorage(test.ChildAddress,
+				BytesAddedToStorage(testcommon.ChildAddress,
 					expectedAddByChild).
-				BytesDeletedFromStorage(test.ParentAddress,
+				BytesDeletedFromStorage(testcommon.ParentAddress,
 					expectedDeletedByParent).
-				BytesDeletedFromStorage(test.ChildAddress,
+				BytesDeletedFromStorage(testcommon.ChildAddress,
 					expectedDeletedByChild)
 		})
 	assert.Nil(t, err)

@@ -15,7 +15,7 @@ import (
 	"github.com/multiversx/mx-chain-vm-go/config"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/hostCore"
-	"github.com/multiversx/mx-chain-vm-go/vmhost/mock"
+	hostmock "github.com/multiversx/mx-chain-vm-go/vmhost/mock"
 	"github.com/stretchr/testify/require"
 )
 
@@ -61,7 +61,7 @@ func newPureFunctionExecutor() (*pureFunctionExecutor, error) {
 			BuiltInFuncContainer:      builtInFunctions.NewBuiltInFunctionContainer(),
 			ProtectedKeyPrefix:        []byte("E" + "L" + "R" + "O" + "N" + "D"),
 			ESDTTransferParser:        esdtTransferParser,
-			EpochNotifier:             &mock.EpochNotifierStub{},
+			EpochNotifier:             &hostmock.EpochNotifierStub{},
 			EnableEpochsHandler:       enableEpochsHandler,
 			WasmerSIGSEGVPassthrough:  false,
 			Hasher:                    defaultHasher,

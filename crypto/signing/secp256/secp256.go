@@ -1,7 +1,7 @@
 package secp256
 
 import (
-	cryptoEcsda "crypto/ecdsa"
+	cryptoEcdsa "crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/sha256"
 	"errors"
@@ -156,7 +156,7 @@ func (sec *secp256) VerifySecp256r1(key []byte, msg []byte, sig []byte) error {
 		return err
 	}
 
-	verified := cryptoEcsda.Verify(cpk, h[:], s.R, s.S)
+	verified := cryptoEcdsa.Verify(cpk, h[:], s.R, s.S)
 	if !verified {
 		return errSignatureVerificationFailed
 	}
@@ -164,11 +164,11 @@ func (sec *secp256) VerifySecp256r1(key []byte, msg []byte, sig []byte) error {
 	return nil
 }
 
-func (sec *secp256) unmarshalPubKey(key []byte) (*cryptoEcsda.PublicKey, error) {
+func (sec *secp256) unmarshalPubKey(key []byte) (*cryptoEcdsa.PublicKey, error) {
 	if len(key) != pubKeySize {
 		return nil, errPublicKeyLengthMissmatch
 	}
-	cpk := &cryptoEcsda.PublicKey{Curve: sec.secp256r1}
+	cpk := &cryptoEcdsa.PublicKey{Curve: sec.secp256r1}
 	cpk.X, cpk.Y = elliptic.UnmarshalCompressed(sec.secp256r1, key)
 	if cpk.X == nil || cpk.Y == nil {
 		return nil, errInvalidPublicKey

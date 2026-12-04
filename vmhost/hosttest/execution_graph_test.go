@@ -15,7 +15,6 @@ import (
 	"github.com/multiversx/mx-chain-vm-common-go/parsers"
 	"github.com/multiversx/mx-chain-vm-common-go/txDataBuilder"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/contexts"
 	"github.com/stretchr/testify/assert"
@@ -32,286 +31,286 @@ import (
 var logAsync = logger.GetOrCreate("vm/async")
 
 func TestGraph_SyncCalls_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestSyncCalls())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestSyncCalls())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_SyncCalls2_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestSyncCalls2())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestSyncCalls2())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_SyncCalls_FailPropagation_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestSyncCallsFailPropagation())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestSyncCallsFailPropagation())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_OneAsyncCall_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestOneAsyncCall())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestOneAsyncCall())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_OneAsyncCallCustomGasLocked_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestOneAsyncCallCustomGasLocked())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestOneAsyncCallCustomGasLocked())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_OneAsyncCallNoCallback_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestOneAsyncCallNoCallback())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestOneAsyncCallNoCallback())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_OneAsyncCallFail_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestOneAsyncCallFail())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestOneAsyncCallFail())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_OneAsyncCallNoCallbackFail_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestOneAsyncCallNoCallbackFail())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestOneAsyncCallNoCallbackFail())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallIndirectFail_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallIndirectFail())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallIndirectFail())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_OneAsyncCallbackFail_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestOneAsyncCallbackFail())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestOneAsyncCallbackFail())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallbackIndirectFail_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallbackIndirectFail())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallbackIndirectFail())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_OneAsyncCallCrossShard_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestOneAsyncCallCrossShard())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestOneAsyncCallCrossShard())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_OneAsyncCallNoCallbackCrossShard_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestOneAsyncCallNoCallbackCrossShard())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestOneAsyncCallNoCallbackCrossShard())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_OneAsyncCallCrossShard2_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestOneAsyncCallCrossShard2())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestOneAsyncCallCrossShard2())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_OneAsyncCallFailCrossShard_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestOneAsyncCallFailCrossShard())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestOneAsyncCallFailCrossShard())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_OneAsyncCallFailNoCallbackCrossShard_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestOneAsyncCallFailNoCallbackCrossShard())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestOneAsyncCallFailNoCallbackCrossShard())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallIndirectFailCrossShard_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallIndirectFailCrossShard())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallIndirectFailCrossShard())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_OneAsyncCallbackFailCrossShard_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestOneAsyncCallbackFailCrossShard())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestOneAsyncCallbackFailCrossShard())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallbackIndirectFailCrossShard_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallbackIndirectFailCrossShard())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallbackIndirectFailCrossShard())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCalls_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCalls())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCalls())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsFirstNoCallback_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsFirstNoCallback())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsFirstNoCallback())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsSecondNoCallback_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsSecondNoCallback())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsSecondNoCallback())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsFirstFail_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsFirstFail())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsFirstFail())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsSecondFail_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsSecondFail())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsSecondFail())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsBothFail_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsBothFail())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsBothFail())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsFirstCallbackFail_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsFirstCallbackFail())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsFirstCallbackFail())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsSecondCallbackFail_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsSecondCallbackFail())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsSecondCallbackFail())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsBothCallbacksFail_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsBothCallbacksFail())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsBothCallbacksFail())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCalls_LocalCross_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsLocalCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsLocalCross())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsFirstNoCallback_LocalCross_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncFirstNoCallbackCallsLocalCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncFirstNoCallbackCallsLocalCross())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsSecondNoCallback_LocalCross_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncSecondNoCallbackCallsLocalCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncSecondNoCallbackCallsLocalCross())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsFirstFail_LocalCross_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsFirstFailLocalCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsFirstFailLocalCross())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsSecondFail_LocalCross_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsSecondFailLocalCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsSecondFailLocalCross())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsBothFail_LocalCross_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsBothFailLocalCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsBothFailLocalCross())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsFirstCallbackFail_LocalCross_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsFirstCallbackFailLocalCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsFirstCallbackFailLocalCross())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsSecondCallbackFail_LocalCross_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsSecondCallbackFailLocalCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsSecondCallbackFailLocalCross())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsBothCallbacksFail_LocalCross_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsBothCallbacksFailLocalCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsBothCallbacksFailLocalCross())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCalls_CrossLocal_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsCrossLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsCrossLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsFirstNoCallback_CrossLocal_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsFirstNoCallbackCrossLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsFirstNoCallbackCrossLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsSecondNoCallback_CrossLocal_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsSecondNoCallbackCrossLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsSecondNoCallbackCrossLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsFirstFail_CrossLocal_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsFirstFailCrossLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsFirstFailCrossLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsSecondFail_CrossLocal_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsSecondFailCrossLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsSecondFailCrossLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsBothFail_CrossLocal_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsBothFailCrossLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsBothFailCrossLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsFirstCallbackFail_CrossLocal_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsFirstCallbackFailCrossLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsFirstCallbackFailCrossLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsSecondCallbackFail_CrossLocal_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsSecondCallbackFailCrossLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsSecondCallbackFailCrossLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsBothCallbacksFail_CrossLocal_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsBothCallbacksFailCrossLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsBothCallbacksFailCrossLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsCrossShard_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsCrossShard())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsCrossShard())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsFirstNoCallback_CrossShard_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsFirstNoCallbackCrossShard())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsFirstNoCallbackCrossShard())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsSecondNoCallback_CrossShard_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsSecondNoCallbackCrossShard())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsSecondNoCallbackCrossShard())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsFirstFailCrossShard_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsFirstFailCrossShard())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsFirstFailCrossShard())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsSecondFailCrossShard_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsSecondFailCrossShard())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsSecondFailCrossShard())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsBothFailCrossShard_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsBothFailCrossShard())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsBothFailCrossShard())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsFirstCallbackFailCrossShard_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsFirstCallbackFailCrossShard())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsFirstCallbackFailCrossShard())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsSecondCallbackFailCrossShard_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsSecondCallbackFailCrossShard())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsSecondCallbackFailCrossShard())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_TwoAsyncCallsBothCallbacksFailCrossShard_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestTwoAsyncCallsBothCallbacksFailCrossShard())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestTwoAsyncCallsBothCallbacksFailCrossShard())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncsOnMultiLevelFail1_CallGraph(t *testing.T) {
 	// TODO remove test for R2
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsync())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsync())
 	runGraphCallTestTemplateWithCustomAssertsConfig(t, callGraph, &assertsConfig{
 		assertsAfterEachRootCall: noAssertsAfterEachRootCall,
-		finalAsserts: func(t *testing.T, world *worldmock.MockWorld, expectedCallFinishData []*test.CallFinishDataItem, callsFinishData *test.CallsFinishData) {
+		finalAsserts: func(t *testing.T, world *worldmock.MockWorld, expectedCallFinishData []*testcommon.CallFinishDataItem, callsFinishData *testcommon.CallsFinishData) {
 			checkThatStoreIsEmpty(t, world)
 			require.Equal(t, testcommon.ErrAsyncRegisterFail, callsFinishData.Data[1].FailError)
 		},
@@ -320,10 +319,10 @@ func TestGraph_AsyncsOnMultiLevelFail1_CallGraph(t *testing.T) {
 
 func TestGraph_AsyncsOnMultiLevelFail2_CallGraph(t *testing.T) {
 	// TODO remove test for R2
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestSyncAndAsync5())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestSyncAndAsync5())
 	runGraphCallTestTemplateWithCustomAssertsConfig(t, callGraph, &assertsConfig{
 		assertsAfterEachRootCall: noAssertsAfterEachRootCall,
-		finalAsserts: func(t *testing.T, world *worldmock.MockWorld, expectedCallFinishData []*test.CallFinishDataItem, callsFinishData *test.CallsFinishData) {
+		finalAsserts: func(t *testing.T, world *worldmock.MockWorld, expectedCallFinishData []*testcommon.CallFinishDataItem, callsFinishData *testcommon.CallsFinishData) {
 			checkThatStoreIsEmpty(t, world)
 			require.Equal(t, testcommon.ErrAsyncRegisterFail, callsFinishData.Data[1].FailError)
 		},
@@ -332,137 +331,137 @@ func TestGraph_AsyncsOnMultiLevelFail2_CallGraph(t *testing.T) {
 
 func TestGraph_AsyncCallsAsync_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsync())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsync())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsyncFirstNoCallback_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncFirstNoCallback())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncFirstNoCallback())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsyncSecondNoCallback_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncSecondNoCallback())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncSecondNoCallback())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsyncFirstFail_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncFirstFail())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncFirstFail())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsyncFirstCallbackFail_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncFirstCallbackFail())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncFirstCallbackFail())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsyncSecondFail_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncSecondFail())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncSecondFail())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsyncSecondCallbackFail_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncSecondCallbackFail())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncSecondCallbackFail())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsyncBothCallbacksFail_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncBothCallbacksFail())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncBothCallbacksFail())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsync_CrossLocal_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncCrossLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncCrossLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsyncFirstNoCallback_CrossLocal_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncFirstNoCallbackCrossLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncFirstNoCallbackCrossLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsyncSecondNoCallback_CrossLocal_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncSecondNoCallbackCrossLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncSecondNoCallbackCrossLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsyncFirstFail_CrossLocal_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncFirstFailCrossLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncFirstFailCrossLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsyncSecondFail_CrossLocal_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncSecondFailCrossLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncSecondFailCrossLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsyncFirstCallbackFail_CrossLocal_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncFirstCallbackFailCrossLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncFirstCallbackFailCrossLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsyncSecondCallbackFail_CrossLocal_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncSecondCallbackFailCrossLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncSecondCallbackFailCrossLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsyncBothCallbacksFail_CrossLocal_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncBothCallbacksFailCrossLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncBothCallbacksFailCrossLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsync_LocalCross_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncLocalCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncLocalCross())
 	// TODO this is temp until R2
 	runGraphCallTestTemplateWithCustomAssertsConfig(t, callGraph, assertsConfigForR1MultiLevel)
 }
 
 func TestGraph_AsyncCallsAsyncFirstNoCallback_LocalCross_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncFirstNoCallbackLocalCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncFirstNoCallbackLocalCross())
 	// TODO this is temp until R2
 	runGraphCallTestTemplateWithCustomAssertsConfig(t, callGraph, assertsConfigForR1MultiLevel)
 }
 
 func TestGraph_AsyncCallsAsyncSecondNoCallback_LocalCross_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncSecondNoCallbackLocalCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncSecondNoCallbackLocalCross())
 	// TODO this is temp until R2
 	runGraphCallTestTemplateWithCustomAssertsConfig(t, callGraph, assertsConfigForR1MultiLevel)
 }
 
 func TestGraph_AsyncCallsAsyncFirstFail_LocalCross_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncFirstFailLocalCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncFirstFailLocalCross())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsyncSecondFail_LocalCross_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncSecondFailLocalCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncSecondFailLocalCross())
 	// TODO this is temp until R2
 	runGraphCallTestTemplateWithCustomAssertsConfig(t, callGraph, assertsConfigForR1MultiLevel)
 }
 
 func TestGraph_AsyncCallsAsyncFirstCallbackFail_LocalCross_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncFirstCallbackFailLocalCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncFirstCallbackFailLocalCross())
 	// TODO this is temp until R2
 	runGraphCallTestTemplateWithCustomAssertsConfig(t, callGraph, assertsConfigForR1MultiLevel)
 }
@@ -471,7 +470,7 @@ func TestGraph_AsyncCallsAsyncSecondCallbackFail_LocalCross_CallGraph(t *testing
 	// TODO matei-p activate in R2 - this fails in R1 due gas usage missmatch error that
 	// prevents storage cleanup taking place
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncSecondCallbackFailLocalCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncSecondCallbackFailLocalCross())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
@@ -479,290 +478,290 @@ func TestGraph_AsyncCallsAsyncBothCallbacksFail_LocalCross_CallGraph(t *testing.
 	// TODO matei-p activate in R2 - this fails in R1 due gas usage missmatch error that
 	// prevents storage cleanup taking place
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncBothCallbacksFailLocalCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncBothCallbacksFailLocalCross())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsyncCrossShard_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncCrossShard())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncCrossShard())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsyncFirstNoCallbackCrossShard_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncFirstNoCallbackCrossShard())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncFirstNoCallbackCrossShard())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsyncSecondNoCallbackCrossShard_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncSecondNoCallbackCrossShard())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncSecondNoCallbackCrossShard())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsyncFirstFailCrossShard_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncFirstFailCrossShard())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncFirstFailCrossShard())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsyncSecondFailCrossShard_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncSecondFailCrossShard())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncSecondFailCrossShard())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsyncFirstCallbackFailCrossShard_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncFirstCallbackFailCrossShard())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncFirstCallbackFailCrossShard())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsyncSecondCallbackFailCrossShard_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncSecondCallbackFailCrossShard())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncSecondCallbackFailCrossShard())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCallsAsyncBothCallbacksFailCrossShard_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsAsyncBothCallbacksFailCrossShard())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsAsyncBothCallbacksFailCrossShard())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_DifferentTypeOfCallsToSameFunction_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestDifferentTypeOfCallsToSameFunction())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestDifferentTypeOfCallsToSameFunction())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_SameContractWithDifferentSubCalls_LocalLocal_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestSameContractWithDifferentSubCallsLocalLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestSameContractWithDifferentSubCallsLocalLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_SameContractWithDifferentSubCalls_LocalCross_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestSameContractWithDifferentSubCallsLocalCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestSameContractWithDifferentSubCallsLocalCross())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_SameContractWithDifferentSubCalls_CrossLocal_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestSameContractWithDifferentSubCallsCrossLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestSameContractWithDifferentSubCallsCrossLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_SameContractWithDifferentSubCalls_CrossCross_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestSameContractWithDifferentSubCallsCrossCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestSameContractWithDifferentSubCallsCrossCross())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_CallbackCallsSync_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestCallbackCallsSync())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestCallbackCallsSync())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_CallbackCallsAsync_LocalLocal_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestCallbackCallsAsyncLocalLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestCallbackCallsAsyncLocalLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_CallbackCallsAsyncFail_LocalLocal_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestCallbackCallsAsyncFailLocalLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestCallbackCallsAsyncFailLocalLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_CallbackCallsAsyncCallbackFail_LocalLocal_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestCallbackCallsAsyncCallbackFailLocalLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestCallbackCallsAsyncCallbackFailLocalLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_CallbackCallsAsync_LocalCross_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestCallbackCallsAsyncLocalCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestCallbackCallsAsyncLocalCross())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_CallbackCallsAsyncFail_LocalCross_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestCallbackCallsAsyncFailLocalCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestCallbackCallsAsyncFailLocalCross())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_CallbackCallsAsyncCallbackFail_LocalCross_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestCallbackCallsAsyncCallbackFailLocalCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestCallbackCallsAsyncCallbackFailLocalCross())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_CallbackCallsAsync_CrossLocal_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestCallbackCallsAsyncCrossLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestCallbackCallsAsyncCrossLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_CallbackCallsAsyncFail_CrossLocal_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestCallbackCallsAsyncFailCrossLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestCallbackCallsAsyncFailCrossLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_CallbackCallsAsyncCallbackFail_CrossLocal_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestCallbackCallsAsyncCallbackFailCrossLocal())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestCallbackCallsAsyncCallbackFailCrossLocal())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_CallbackCallsAsync_CrossCross_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestCallbackCallsAsyncCrossCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestCallbackCallsAsyncCrossCross())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_CallbackCallsAsyncFail_CrossCross_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestCallbackCallsAsyncFailCrossCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestCallbackCallsAsyncFailCrossCross())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_CallbackCallsAsyncCallbackFail_CrossCross_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestCallbackCallsAsyncCallbackFailCrossCross())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestCallbackCallsAsyncCallbackFailCrossCross())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_SyncAndAsync1_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestSyncAndAsync1())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestSyncAndAsync1())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_SyncAndAsync2_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestSyncAndAsync2())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestSyncAndAsync2())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_SyncAndAsync3_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestSyncAndAsync3())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestSyncAndAsync3())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_SyncAndAsync4_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestSyncAndAsync4())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestSyncAndAsync4())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_SyncAndAsync5_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestSyncAndAsync5())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestSyncAndAsync5())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_SyncAndAsync6_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestSyncAndAsync6())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestSyncAndAsync6())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_SyncAndAsync7_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestSyncAndAsync7())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestSyncAndAsync7())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_SyncAndAsync8_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestSyncAndAsync8())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestSyncAndAsync8())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_SyncAndAsync9_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestSyncAndAsync9())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestSyncAndAsync9())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_SyncAndAsync10_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestSyncAndAsync10())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestSyncAndAsync10())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_SyncAndAsync11_CallGraph(t *testing.T) {
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestSyncAndAsync11())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestSyncAndAsync11())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCall2_CrossShard_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsCrossShard2())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsCrossShard2())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCall3_CrossShard_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsCrossShard3())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsCrossShard3())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCall4_CrossShard_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsCrossShard4())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsCrossShard4())
 	// TODO this is temp until R2
 	runGraphCallTestTemplateWithCustomAssertsConfig(t, callGraph, assertsConfigForR1MultiLevel)
 }
 
 func TestGraph_AsyncCall5_CrossShard_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsCrossShard5())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsCrossShard5())
 	// TODO this is temp until R2
 	runGraphCallTestTemplateWithCustomAssertsConfig(t, callGraph, assertsConfigForR1MultiLevel)
 }
 
 func TestGraph_AsyncCall6_CrossShard_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsCrossShard6())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsCrossShard6())
 	// TODO this is temp until R2
 	runGraphCallTestTemplateWithCustomAssertsConfig(t, callGraph, assertsConfigForR1MultiLevel)
 }
 
 func TestGraph_AsyncCall7_CrossShard_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsCrossShard7())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsCrossShard7())
 	RunGraphCallTestTemplate(t, callGraph)
 }
 
 func TestGraph_AsyncCall8_CrossShard_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsCrossShard8())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsCrossShard8())
 	// TODO this is temp until R2
 	runGraphCallTestTemplateWithCustomAssertsConfig(t, callGraph, assertsConfigForR1MultiLevel)
 }
 
 func TestGraph_AsyncCall9_CrossShard_CallGraph(t *testing.T) {
 	t.Skip("multi-level only")
-	callGraph := test.MakeGraphAndImage(test.CreateGraphTestAsyncCallsCrossShard9())
+	callGraph := testcommon.MakeGraphAndImage(testcommon.CreateGraphTestAsyncCallsCrossShard9())
 	// TODO this is temp until R2
 	runGraphCallTestTemplateWithCustomAssertsConfig(t, callGraph, assertsConfigForR1MultiLevel)
 }
 
 type assertsConfig struct {
-	assertsAfterEachRootCall func(*test.TestCallNode, *worldmock.MockWorld, *test.VMOutputVerifier, []string)
-	finalAsserts             func(t *testing.T, world *worldmock.MockWorld, expectedCallFinishData []*test.CallFinishDataItem, callsFinishData *test.CallsFinishData)
+	assertsAfterEachRootCall func(*testcommon.TestCallNode, *worldmock.MockWorld, *testcommon.VMOutputVerifier, []string)
+	finalAsserts             func(t *testing.T, world *worldmock.MockWorld, expectedCallFinishData []*testcommon.CallFinishDataItem, callsFinishData *testcommon.CallsFinishData)
 }
 
-var noAssertsAfterEachRootCall = func(*test.TestCallNode, *worldmock.MockWorld, *test.VMOutputVerifier, []string) {}
+var noAssertsAfterEachRootCall = func(*testcommon.TestCallNode, *worldmock.MockWorld, *testcommon.VMOutputVerifier, []string) {}
 
 //nolint:all
 var assertsConfigForR1MultiLevel = &assertsConfig{
 	assertsAfterEachRootCall: noAssertsAfterEachRootCall,
-	finalAsserts: func(t *testing.T, world *worldmock.MockWorld, expectedCallFinishData []*test.CallFinishDataItem, callsFinishData *test.CallsFinishData) {
+	finalAsserts: func(t *testing.T, world *worldmock.MockWorld, expectedCallFinishData []*testcommon.CallFinishDataItem, callsFinishData *testcommon.CallsFinishData) {
 		checkCallFinishDataForGraphTesting(t, expectedCallFinishData, callsFinishData.Data)
 	},
 }
 
-func RunGraphCallTestTemplate(t *testing.T, callGraph *test.TestCallGraph) {
+func RunGraphCallTestTemplate(t *testing.T, callGraph *testcommon.TestCallGraph) {
 	// regular tests, with full asserts
 	runGraphCallTestTemplateWithCustomAssertsConfig(t, callGraph, &assertsConfig{
-		assertsAfterEachRootCall: func(startNode *test.TestCallNode, world *worldmock.MockWorld, verify *test.VMOutputVerifier, expectedErrorsForRound []string) {
+		assertsAfterEachRootCall: func(startNode *testcommon.TestCallNode, world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier, expectedErrorsForRound []string) {
 			if startNode.ErrFail == nil {
 				verify.Ok().
 					HasRuntimeErrors(expectedErrorsForRound...)
@@ -774,17 +773,17 @@ func RunGraphCallTestTemplate(t *testing.T, callGraph *test.TestCallGraph) {
 					HasRuntimeErrors(expectedErrorsForRound...)
 			}
 		},
-		finalAsserts: func(t *testing.T, world *worldmock.MockWorld, expectedCallFinishData []*test.CallFinishDataItem, callsFinishData *test.CallsFinishData) {
+		finalAsserts: func(t *testing.T, world *worldmock.MockWorld, expectedCallFinishData []*testcommon.CallFinishDataItem, callsFinishData *testcommon.CallsFinishData) {
 			checkThatStoreIsEmpty(t, world)
 			checkCallFinishDataForGraphTesting(t, expectedCallFinishData, callsFinishData.Data)
 		},
 	})
 }
 
-func runGraphCallTestTemplateWithCustomAssertsConfig(t *testing.T, callGraph *test.TestCallGraph, assertsConfig *assertsConfig) {
+func runGraphCallTestTemplateWithCustomAssertsConfig(t *testing.T, callGraph *testcommon.TestCallGraph, assertsConfig *assertsConfig) {
 	testConfig := makeTestConfig()
 	testConfig.GasProvided = callGraph.StartNode.GasLimit
-	testConfig.GasLockCost = test.DefaultCallGraphLockedGas
+	testConfig.GasLockCost = testcommon.DefaultCallGraphLockedGas
 
 	executionGraph := callGraph.CreateExecutionGraphFromCallGraph()
 
@@ -795,8 +794,8 @@ func runGraphCallTestTemplateWithCustomAssertsConfig(t *testing.T, callGraph *te
 	gasGraph.ComputeRemainingGasAfterCallbacks()
 
 	startNode := gasGraph.GetStartNode()
-	crossShardCallsQueue := test.NewCrossShardCallQueue()
-	crossShardCallsQueue.Enqueue(test.UserAddress, startNode, vm.DirectCall, []byte{}, []byte{})
+	crossShardCallsQueue := testcommon.NewCrossShardCallQueue()
+	crossShardCallsQueue.Enqueue(testcommon.UserAddress, startNode, vm.DirectCall, []byte{}, []byte{})
 
 	computeCallIDs(gasGraph)
 
@@ -811,21 +810,21 @@ func runGraphCallTestTemplateWithCustomAssertsConfig(t *testing.T, callGraph *te
 
 	var currentVMOutput *vmcommon.VMOutput
 
-	runtimeConfigsForCalls := make(map[string]*test.RuntimeConfigOfCall)
-	callsFinishData := &test.CallsFinishData{
-		Data: make([]*test.CallFinishDataItem, 0),
+	runtimeConfigsForCalls := make(map[string]*testcommon.RuntimeConfigOfCall)
+	callsFinishData := &testcommon.CallsFinishData{
+		Data: make([]*testcommon.CallFinishDataItem, 0),
 	}
 
 	world := worldmock.NewMockWorld()
 
 	// create contracts
-	mockInstancesTestTemplate := test.BuildMockInstanceCallTest(t).
+	mockInstancesTestTemplate := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContractsFromAsyncTestCallGraph(callGraph, callsFinishData, runtimeConfigsForCalls, testConfig)...,
+			testcommon.CreateMockContractsFromAsyncTestCallGraph(callGraph, callsFinishData, runtimeConfigsForCalls, testConfig)...,
 		)
 	contractsInitialized := false
 
-	var crossShardCall *test.CrossShardCall
+	var crossShardCall *testcommon.CrossShardCall
 	for !crossShardCallsQueue.IsEmpty() {
 		crossShardCall = crossShardCallsQueue.Dequeue()
 		startNode = crossShardCall.StartNode
@@ -852,7 +851,7 @@ func runGraphCallTestTemplateWithCustomAssertsConfig(t *testing.T, callGraph *te
 		)
 
 		currentVMOutput, _ = mockInstancesTestTemplate.
-			WithInput(test.CreateTestContractCallInputBuilder().
+			WithInput(testcommon.CreateTestContractCallInputBuilder().
 				WithCallerAddr(crossShardCall.CallerAddress).
 				WithRecipientAddr(startNode.Call.ContractAddress).
 				WithFunction(startNode.Call.FunctionName).
@@ -914,10 +913,10 @@ func createAsyncArgumentsFromAsyncData(
 	return asyncArguments
 }
 
-func computeExpectedErrorsForRound(gasGraph *test.TestCallGraph, startNode *test.TestCallNode) []string {
+func computeExpectedErrorsForRound(gasGraph *testcommon.TestCallGraph, startNode *testcommon.TestCallNode) []string {
 	visits := make(map[uint]bool)
 	expectedErrorsForRound := make([]string, 0)
-	gasGraph.DfsGraphFromNode(startNode, func(path []*test.TestCallNode, parent *test.TestCallNode, node *test.TestCallNode, incomingEdge *test.TestCallEdge) *test.TestCallNode {
+	gasGraph.DfsGraphFromNode(startNode, func(path []*testcommon.TestCallNode, parent *testcommon.TestCallNode, node *testcommon.TestCallNode, incomingEdge *testcommon.TestCallEdge) *testcommon.TestCallNode {
 		if node.ExecutionRound != startNode.ExecutionRound {
 			return node
 		}
@@ -945,12 +944,12 @@ func checkThatStoreIsEmpty(t testing.TB, world *worldmock.MockWorld) {
 	}
 }
 
-func getCrossShardEdgesFromSubtree(gasGraph *test.TestCallGraph, startNode *test.TestCallNode, _ *test.CrossShardCallsQueue) []*test.TestCallEdge {
-	crossShardEdges := make([]*test.TestCallEdge, 0)
+func getCrossShardEdgesFromSubtree(gasGraph *testcommon.TestCallGraph, startNode *testcommon.TestCallNode, _ *testcommon.CrossShardCallsQueue) []*testcommon.TestCallEdge {
+	crossShardEdges := make([]*testcommon.TestCallEdge, 0)
 	visits := make(map[uint]bool)
-	gasGraph.DfsGraphFromNode(startNode, func(path []*test.TestCallNode, parent *test.TestCallNode, node *test.TestCallNode, incomingEdge *test.TestCallEdge) *test.TestCallNode {
+	gasGraph.DfsGraphFromNode(startNode, func(path []*testcommon.TestCallNode, parent *testcommon.TestCallNode, node *testcommon.TestCallNode, incomingEdge *testcommon.TestCallEdge) *testcommon.TestCallNode {
 		for _, edge := range node.AdjacentEdges {
-			if edge.Type == test.AsyncCrossShard || edge.Type == test.CallbackCrossShard {
+			if edge.Type == testcommon.AsyncCrossShard || edge.Type == testcommon.CallbackCrossShard {
 				crossShardEdges = append(crossShardEdges, edge)
 			}
 		}
@@ -959,12 +958,12 @@ func getCrossShardEdgesFromSubtree(gasGraph *test.TestCallGraph, startNode *test
 
 	// if a parent context async exists, add it's callback edge also
 	incomingEdgeType := startNode.GetIncomingEdgeType()
-	if incomingEdgeType == test.CallbackCrossShard &&
+	if incomingEdgeType == testcommon.CallbackCrossShard &&
 		startNode.Parent != nil && startNode.Parent.Parent != nil {
 		prevPrevNode := startNode.Parent.Parent
 		if prevPrevNode.IsAsync() {
 			for _, edge := range prevPrevNode.AdjacentEdges {
-				if edge.Type == test.Callback || edge.Type == test.CallbackCrossShard {
+				if edge.Type == testcommon.Callback || edge.Type == testcommon.CallbackCrossShard {
 					crossShardEdges = append(crossShardEdges, edge)
 				}
 			}
@@ -974,7 +973,7 @@ func getCrossShardEdgesFromSubtree(gasGraph *test.TestCallGraph, startNode *test
 	return crossShardEdges
 }
 
-func executionOrderTraversal(gasGraph *test.TestCallGraph, nodeProcessing func(node *test.TestCallNode)) {
+func executionOrderTraversal(gasGraph *testcommon.TestCallGraph, nodeProcessing func(node *testcommon.TestCallNode)) {
 	sortedNodes := make(NodesList, 0)
 	for _, node := range gasGraph.Nodes {
 		if node.WillNotExecute() {
@@ -989,20 +988,20 @@ func executionOrderTraversal(gasGraph *test.TestCallGraph, nodeProcessing func(n
 	}
 }
 
-type NodesList []*test.TestCallNode
+type NodesList []*testcommon.TestCallNode
 
 func (nodes NodesList) Len() int           { return len(nodes) }
 func (nodes NodesList) Less(i, j int) bool { return nodes[i].ExecutionRound < nodes[j].ExecutionRound }
 func (nodes NodesList) Swap(i, j int)      { nodes[i], nodes[j] = nodes[j], nodes[i] }
 
-func computeCallIDs(gasGraph *test.TestCallGraph) {
-	executionOrderTraversal(gasGraph, func(node *test.TestCallNode) {
+func computeCallIDs(gasGraph *testcommon.TestCallGraph) {
+	executionOrderTraversal(gasGraph, func(node *testcommon.TestCallNode) {
 		if node.IsLeaf() || node.Parent == nil {
 			return
 		}
 
-		var parent *test.TestCallNode
-		if node.GetIncomingEdgeType() == test.Callback {
+		var parent *testcommon.TestCallNode
+		if node.GetIncomingEdgeType() == testcommon.Callback {
 			parent = node.Parent.Parent
 		} else {
 			parent = node.Parent
@@ -1018,22 +1017,22 @@ func computeCallIDs(gasGraph *test.TestCallGraph) {
 
 }
 
-func computeExpectedValues(gasGraph *test.TestCallGraph) []*test.CallFinishDataItem {
-	expectedCallsFinishData := make([]*test.CallFinishDataItem, 0)
+func computeExpectedValues(gasGraph *testcommon.TestCallGraph) []*testcommon.CallFinishDataItem {
+	expectedCallsFinishData := make([]*testcommon.CallFinishDataItem, 0)
 
-	executionOrderTraversal(gasGraph, func(node *test.TestCallNode) {
+	executionOrderTraversal(gasGraph, func(node *testcommon.TestCallNode) {
 		parent := node.Parent
 		if !node.IsLeaf() {
 			return
 		}
 
-		if parent.Call.FunctionName == test.FakeCallbackName {
+		if parent.Call.FunctionName == testcommon.FakeCallbackName {
 			return
 		}
 
-		expectedCallFinishData := &test.CallFinishDataItem{
-			OriginalCallerAddr:  test.UserAddress,
-			ContractAndFunction: string(parent.Call.ContractAddress) + "_" + parent.Call.FunctionName + test.TestReturnDataSuffix,
+		expectedCallFinishData := &testcommon.CallFinishDataItem{
+			OriginalCallerAddr:  testcommon.UserAddress,
+			ContractAndFunction: string(parent.Call.ContractAddress) + "_" + parent.Call.FunctionName + testcommon.TestReturnDataSuffix,
 			GasProvided:         parent.GasLimit,
 			GasRemaining:        parent.GasRemaining,
 			FailError:           parent.ErrFail,
@@ -1045,13 +1044,13 @@ func computeExpectedValues(gasGraph *test.TestCallGraph) []*test.CallFinishDataI
 	return expectedCallsFinishData
 }
 
-func computeExpectedTotalGasValues(graph *test.TestCallGraph) (uint64, uint64) {
+func computeExpectedTotalGasValues(graph *testcommon.TestCallGraph) (uint64, uint64) {
 	visits := make(map[uint]bool)
 	totalGasUsed := uint64(0)
 	totalGasRemaining := uint64(0)
 
-	graph.DfsFromNodeUntilFailures(graph.StartNode.Parent, graph.StartNode, nil, make([]*test.TestCallNode, 0),
-		func(path []*test.TestCallNode, parent *test.TestCallNode, node *test.TestCallNode, incomingEdge *test.TestCallEdge) *test.TestCallNode {
+	graph.DfsFromNodeUntilFailures(graph.StartNode.Parent, graph.StartNode, nil, make([]*testcommon.TestCallNode, 0),
+		func(path []*testcommon.TestCallNode, parent *testcommon.TestCallNode, node *testcommon.TestCallNode, incomingEdge *testcommon.TestCallEdge) *testcommon.TestCallNode {
 			if node.IsLeaf() {
 				// fmt.Printf("node %s used %d\n", node.VisualLabel, node.GasUsed)
 				totalGasUsed += node.GasUsed
@@ -1078,7 +1077,7 @@ func computeExpectedTotalGasValues(graph *test.TestCallGraph) (uint64, uint64) {
 	return totalGasUsed, totalGasRemaining
 }
 
-func extractOuptutTransferCalls(vmOutput *vmcommon.VMOutput, crossShardEdges []*test.TestCallEdge, crossShardCallsQueue *test.CrossShardCallsQueue, callbackCallerID []byte) {
+func extractOuptutTransferCalls(vmOutput *vmcommon.VMOutput, crossShardEdges []*testcommon.TestCallEdge, crossShardCallsQueue *testcommon.CrossShardCallsQueue, callbackCallerID []byte) {
 	for _, crossShardEdge := range crossShardEdges {
 		edgeToAddress := string(crossShardEdge.To.Call.ContractAddress)
 		if crossShardEdge.Type == testcommon.CallbackCrossShard {
@@ -1130,9 +1129,10 @@ func extractOuptutTransferCalls(vmOutput *vmcommon.VMOutput, crossShardEdges []*
 						"gas limit", outputTransfer.GasLimit,
 						"callType", callType,
 						"data", contexts.DebugCallIDAsString(outputTransfer.Data))
-					if callType == vm.AsynchronousCall {
+					switch callType {
+					case vm.AsynchronousCall:
 						encodedArgs = outputTransfer.Data
-					} else if callType == vm.AsynchronousCallBack {
+					case vm.AsynchronousCallBack:
 						callData := txDataBuilder.NewBuilder()
 						callData.Func(function)
 						for _, arg := range parsedArgs {
@@ -1160,7 +1160,7 @@ func extractAndPersistStores(tb testing.TB, world *worldmock.MockWorld, vmOutput
 	assert.Nil(tb, err)
 }
 
-func checkCallFinishDataForGraphTesting(tb testing.TB, expectedCallsFinishData []*test.CallFinishDataItem, callsFinishData []*test.CallFinishDataItem) {
+func checkCallFinishDataForGraphTesting(tb testing.TB, expectedCallsFinishData []*testcommon.CallFinishDataItem, callsFinishData []*testcommon.CallFinishDataItem) {
 	require.Equal(tb, len(expectedCallsFinishData), len(callsFinishData), "CallFinishData length")
 	for idx := range expectedCallsFinishData {
 		expectedCallFinishData := expectedCallsFinishData[idx]

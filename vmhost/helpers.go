@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/multiversx/mx-chain-vm-go/math"
+	vmMath "github.com/multiversx/mx-chain-vm-go/math"
 )
 
 // Zero is the big integer 0
@@ -33,7 +33,7 @@ func GuardedGetBytesSlice(data []byte, offset int32, length int32) ([]byte, erro
 	dataLength := uint32(len(data))
 	isOffsetTooSmall := offset < 0
 	isOffsetTooLarge := uint32(offset) > dataLength
-	requestedEnd := math.AddInt32(offset, length)
+	requestedEnd := vmMath.AddInt32(offset, length)
 	isRequestedEndTooLarge := uint32(requestedEnd) > dataLength
 	isLengthNegative := length < 0
 
@@ -57,7 +57,7 @@ func PadBytesLeft(data []byte, size int) []byte {
 	if len(data) == 0 {
 		return []byte{}
 	}
-	padSize := math.SubInt(size, len(data))
+	padSize := vmMath.SubInt(size, len(data))
 	if padSize <= 0 {
 		return data
 	}

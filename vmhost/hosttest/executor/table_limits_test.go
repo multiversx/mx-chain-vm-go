@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 )
 
@@ -31,7 +31,7 @@ const noTableWat = `(module
 )
 `
 
-func deployWatContract(t *testing.T, wat string, assertResults func(*contextmock.BlockchainHookStub, *testcommon.VMOutputVerifier)) {
+func deployWatContract(t *testing.T, wat string, assertResults func(*mock.BlockchainHookStub, *testcommon.VMOutputVerifier)) {
 	code := testcommon.WatToWasm(wat)
 
 	testcommon.BuildInstanceCreatorTest(t).
@@ -44,19 +44,19 @@ func deployWatContract(t *testing.T, wat string, assertResults func(*contextmock
 }
 
 func TestTableLimits_MaxAllowed(t *testing.T) {
-	deployWatContract(t, fmt.Sprintf(tableLimitWatTemplate, 1, maxAllowedTableElements), func(_ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+	deployWatContract(t, fmt.Sprintf(tableLimitWatTemplate, 1, maxAllowedTableElements), func(_ *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 		verify.Ok()
 	})
 }
 
 func TestTableLimits_MaxAllowedPlusOne(t *testing.T) {
-	deployWatContract(t, fmt.Sprintf(tableLimitWatTemplate, 1, maxAllowedTableElements+1), func(_ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+	deployWatContract(t, fmt.Sprintf(tableLimitWatTemplate, 1, maxAllowedTableElements+1), func(_ *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 		verify.ContractInvalid()
 	})
 }
 
 func TestTableLimits_NoTable(t *testing.T) {
-	deployWatContract(t, noTableWat, func(_ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+	deployWatContract(t, noTableWat, func(_ *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 		verify.Ok()
 	})
 }

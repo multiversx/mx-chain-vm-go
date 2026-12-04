@@ -7,7 +7,7 @@ import (
 	logger "github.com/multiversx/mx-chain-logger-go"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	"github.com/multiversx/mx-chain-vm-go/config"
-	"github.com/multiversx/mx-chain-vm-go/math"
+	vmMath "github.com/multiversx/mx-chain-vm-go/math"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 )
 
@@ -190,7 +190,7 @@ func (context *meteringContext) UpdateGasStateOnFailure(_ *vmcommon.VMOutput) {
 	output := context.host.Output()
 
 	account, _ := output.GetOutputAccount(runtime.GetContextAddress())
-	account.GasUsed = math.AddUint64(account.GasUsed, context.GetGasProvided())
+	account.GasUsed = vmMath.AddUint64(account.GasUsed, context.GetGasProvided())
 	logMetering.Trace("UpdateGasStateOnFailure", "gas used", account.GasUsed)
 	logMetering.Trace("UpdateGasStateOnFailure", "instance gas left", context.GasLeft())
 }
@@ -222,8 +222,8 @@ func (context *meteringContext) updateSCGasUsed() error {
 		return nil
 	}
 
-	gasUsed := math.SubUint64(gasSpent, gasTransferredByCurrentAccount)
-	gasUsed = math.SubUint64(gasUsed, gasUsedByOthers)
+	gasUsed := vmMath.SubUint64(gasSpent, gasTransferredByCurrentAccount)
+	gasUsed = vmMath.SubUint64(gasUsed, gasUsedByOthers)
 
 	context.gasUsedByAccounts[string(currentAccountAddress)] = gasUsed
 	return nil
@@ -238,14 +238,14 @@ func (context *meteringContext) TrackGasUsedByOutOfVMFunction(
 	postBuiltinInput *vmcommon.ContractCallInput,
 ) {
 
-	gasUsed := math.SubUint64(builtinInput.GasProvided, builtinOutput.GasRemaining)
+	gasUsed := vmMath.SubUint64(builtinInput.GasProvided, builtinOutput.GasRemaining)
 
 	// If the builtin function indicated that there's a follow-up SC execution
 	// after itself, then it has reserved gas for the SC in postBuiltinInput.
 	// This gas must not be tracked as if it was used by the builtin function
 	// (i.e. used on the instance of the caller).
 	if postBuiltinInput != nil {
-		gasUsed = math.SubUint64(gasUsed, postBuiltinInput.GasProvided)
+		gasUsed = vmMath.SubUint64(gasUsed, postBuiltinInput.GasProvided)
 	}
 
 	context.useGas(gasUsed)
@@ -255,7 +255,7 @@ func (context *meteringContext) TrackGasUsedByOutOfVMFunction(
 func (context *meteringContext) checkGas(vmOutput *vmcommon.VMOutput) error {
 	logMetering.Trace("check gas")
 	gasUsed := context.getCurrentTotalUsedGas()
-	totalGas := math.AddUint64(gasUsed, vmOutput.GasRemaining)
+	totalGas := vmMath.AddUint64(gasUsed, vmOutput.GasRemaining)
 	gasProvided := context.GetGasProvided()
 
 	context.PrintState()
@@ -273,8 +273,8 @@ func (context *meteringContext) getCurrentTotalUsedGas() uint64 {
 	gasUsed := uint64(0)
 	for _, outputAccount := range outputAccounts {
 		gasTransferred := context.getGasTransferredByAccount(outputAccount)
-		gasUsed = math.AddUint64(gasUsed, outputAccount.GasUsed)
-		gasUsed = math.AddUint64(gasUsed, gasTransferred)
+		gasUsed = vmMath.AddUint64(gasUsed, outputAccount.GasUsed)
+		gasUsed = vmMath.AddUint64(gasUsed, gasTransferred)
 	}
 
 	return gasUsed
@@ -297,8 +297,8 @@ func (context *meteringContext) getGasUsedByAllOtherAccounts(outputAccounts map[
 			continue
 		}
 
-		gasUsedAndTransferred = math.AddUint64(gasUsedAndTransferred, gasUsed)
-		gasUsedAndTransferred = math.AddUint64(gasUsedAndTransferred, gasTransferred)
+		gasUsedAndTransferred = vmMath.AddUint64(gasUsedAndTransferred, gasUsed)
+		gasUsedAndTransferred = vmMath.AddUint64(gasUsedAndTransferred, gasTransferred)
 	}
 
 	return gasUsedAndTransferred
@@ -311,8 +311,8 @@ func (context *meteringContext) getGasTransferredByAccount(account *vmcommon.Out
 
 	gasUsed := uint64(0)
 	for _, outputTransfer := range account.OutputTransfers {
-		gasUsed = math.AddUint64(gasUsed, outputTransfer.GasLimit)
-		gasUsed = math.AddUint64(gasUsed, outputTransfer.GasLocked)
+		gasUsed = vmMath.AddUint64(gasUsed, outputTransfer.GasLimit)
+		gasUsed = vmMath.AddUint64(gasUsed, outputTransfer.GasLocked)
 	}
 
 	return gasUsed
@@ -345,7 +345,7 @@ func (context *meteringContext) unlockGasIfAsyncCallback(input *vmcommon.VMInput
 		return
 	}
 
-	gasProvided := math.AddUint64(input.GasProvided, input.GasLocked)
+	gasProvided := vmMath.AddUint64(input.GasProvided, input.GasLocked)
 
 	context.gasForExecution = gasProvided
 	input.GasProvided = gasProvided
@@ -369,7 +369,7 @@ func (context *meteringContext) SetGasSchedule(gasMap config.GasScheduleMap) {
 
 // useGas consumes the specified amount of gas on the currently running Wasmer instance.
 func (context *meteringContext) useGas(gas uint64) {
-	gasUsed := math.AddUint64(context.host.Runtime().GetPointsUsed(), gas)
+	gasUsed := vmMath.AddUint64(context.host.Runtime().GetPointsUsed(), gas)
 	context.host.Runtime().SetPointsUsed(gasUsed)
 }
 
@@ -386,7 +386,7 @@ func (context *meteringContext) RestoreGas(gas uint64) {
 	}
 	gasUsed := context.host.Runtime().GetPointsUsed()
 	if gas <= gasUsed {
-		gasUsed = math.SubUint64(gasUsed, gas)
+		gasUsed = vmMath.SubUint64(gasUsed, gas)
 		context.host.Runtime().SetPointsUsed(gasUsed)
 	}
 	logMetering.Trace("restored gas", "gas", gas)
@@ -404,7 +404,7 @@ func (context *meteringContext) EnableRestoreGas() {
 
 // FreeGas refunds the specified amount of gas to the caller.
 func (context *meteringContext) FreeGas(gas uint64) {
-	refund := math.AddUint64(context.host.Output().GetRefund(), gas)
+	refund := vmMath.AddUint64(context.host.Output().GetRefund(), gas)
 	context.host.Output().SetRefund(refund)
 }
 
@@ -426,14 +426,14 @@ func (context *meteringContext) GasSpentByContract() uint64 {
 	runtime := context.host.Runtime()
 	executionGasUsed := runtime.GetPointsUsed()
 
-	gasSpent := math.AddUint64(context.initialCost, executionGasUsed)
+	gasSpent := vmMath.AddUint64(context.initialCost, executionGasUsed)
 	return gasSpent
 }
 
 // GasUsedForExecution returns the actual gas used for execution for the contract which needs to be restored
 func (context *meteringContext) GasUsedForExecution() uint64 {
 	gasUsed := context.GasSpentByContract()
-	gasUsed = math.SubUint64(gasUsed, context.initialCost)
+	gasUsed = vmMath.SubUint64(gasUsed, context.initialCost)
 	return gasUsed
 }
 
@@ -512,11 +512,11 @@ func (context *meteringContext) ComputeExtraGasLockedForAsync() uint64 {
 	costPerByte := baseGasSchedule.AoTPreparePerByte
 
 	// Exact amount of gas required to compile this SC again, to execute the callback
-	compilationGasLock := math.MulUint64(codeSize, costPerByte)
+	compilationGasLock := vmMath.MulUint64(codeSize, costPerByte)
 
 	// Minimum amount required to execute the callback
-	executionGasLock := math.AddUint64(apiGasSchedule.AsyncCallStep, apiGasSchedule.AsyncCallbackGasLock)
-	gasLockedForAsync := math.AddUint64(compilationGasLock, executionGasLock)
+	executionGasLock := vmMath.AddUint64(apiGasSchedule.AsyncCallStep, apiGasSchedule.AsyncCallbackGasLock)
+	gasLockedForAsync := vmMath.AddUint64(compilationGasLock, executionGasLock)
 
 	return gasLockedForAsync
 }
@@ -557,7 +557,7 @@ func (context *meteringContext) DeductInitialGasForDirectDeployment(input vmhost
 func (context *meteringContext) DeductInitialGasForIndirectDeployment(input vmhost.CodeDeployInput) error {
 	if context.host.Runtime().FixCorrectSmallIntAndGasLimits() {
 		codeLength := uint64(len(input.ContractCode))
-		compileCost := math.MulUint64(codeLength, context.gasSchedule.BaseOperationCost.CompilePerByte)
+		compileCost := vmMath.MulUint64(codeLength, context.gasSchedule.BaseOperationCost.CompilePerByte)
 		return context.UseGasBounded(compileCost)
 	}
 
@@ -575,8 +575,8 @@ func (context *meteringContext) deductInitialGas(
 ) error {
 	input := context.host.Runtime().GetVMInput()
 	codeLength := uint64(len(code))
-	codeCost := math.MulUint64(codeLength, costPerByte)
-	initialCost := math.AddUint64(baseCost, codeCost)
+	codeCost := vmMath.MulUint64(codeLength, costPerByte)
+	initialCost := vmMath.AddUint64(baseCost, codeCost)
 
 	if initialCost > input.GasProvided {
 		return vmhost.ErrNotEnoughGas
@@ -630,8 +630,8 @@ func (context *meteringContext) PrintState() {
 	gasTransferred := context.getGasTransferredByAccount(scAccount)
 	gasUsedByOthers := context.getGasUsedByAllOtherAccounts(outputAccounts)
 	gasUsed := gasSpent
-	gasUsed = math.SubUint64(gasUsed, gasTransferred)
-	gasUsed = math.SubUint64(gasUsed, gasUsedByOthers)
+	gasUsed = vmMath.SubUint64(gasUsed, gasTransferred)
+	gasUsed = vmMath.SubUint64(gasUsed, gasUsedByOthers)
 	logMetering.Trace("metering state", "┌----------            sc", string(sc))
 	logMetering.Trace("              ", "|                function", functionName)
 	logMetering.Trace("              ", "|        initial provided", context.initialGasProvided)

@@ -17,7 +17,7 @@ import (
 	"github.com/multiversx/mx-chain-vm-go/config"
 	"github.com/multiversx/mx-chain-vm-go/crypto/factory"
 	"github.com/multiversx/mx-chain-vm-go/executor"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon/testexecutor"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
@@ -30,12 +30,12 @@ const counterWasmCode = "./../../test/contracts/counter/output/counter.wasm"
 
 var vmType = []byte("type")
 
-func InitializeVMAndWasmer() *contextmock.VMHostMock {
+func InitializeVMAndWasmer() *mock.VMHostMock {
 	gasSchedule := config.MakeGasMapForTests()
 
-	host := &contextmock.VMHostMock{}
+	host := &mock.VMHostMock{}
 
-	mockMetering := &contextmock.MeteringContextMock{}
+	mockMetering := &mock.MeteringContextMock{}
 	mockMetering.SetGasSchedule(gasSchedule)
 	host.MeteringContext = mockMetering
 	host.BlockchainContext, _ = NewBlockchainContext(host, worldmock.NewMockWorld())
@@ -214,7 +214,7 @@ func TestRuntimeContext_IsFunctionImported(t *testing.T) {
 }
 
 func TestRuntimeContext_StateSettersAndGetters(t *testing.T) {
-	host := &contextmock.VMHostMock{}
+	host := &mock.VMHostMock{}
 
 	runtimeCtx := makeDefaultRuntimeContext(t, host)
 	defer runtimeCtx.ClearWarmInstanceCache()
@@ -302,7 +302,7 @@ func TestRuntimeContext_PushPopInstance(t *testing.T) {
 }
 
 func TestRuntimeContext_PushPopState(t *testing.T) {
-	host := &contextmock.VMHostMock{}
+	host := &mock.VMHostMock{}
 	runtimeCtx := makeDefaultRuntimeContext(t, host)
 	defer runtimeCtx.ClearWarmInstanceCache()
 
@@ -367,7 +367,7 @@ func TestRuntimeContext_CountContractInstancesOnStack(t *testing.T) {
 	beta := []byte("beta")
 	gamma := []byte("gamma")
 
-	host := &contextmock.VMHostMock{}
+	host := &mock.VMHostMock{}
 
 	testVMType := []byte("type")
 	execFactory := testexecutor.NewDefaultTestExecutorFactory(t)
@@ -508,7 +508,7 @@ func TestRuntimeContext_Breakpoints(t *testing.T) {
 	runtimeCtx := makeDefaultRuntimeContext(t, host)
 	defer runtimeCtx.ClearWarmInstanceCache()
 
-	mockOutput := &contextmock.OutputContextMock{
+	mockOutput := &mock.OutputContextMock{
 		OutputAccountMock: NewVMOutputAccount([]byte("address")),
 	}
 	mockOutput.OutputAccountMock.Code = []byte("code")

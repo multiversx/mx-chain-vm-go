@@ -11,7 +11,7 @@ import (
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	"github.com/multiversx/mx-chain-vm-go/config"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/stretchr/testify/require"
 )
@@ -24,7 +24,7 @@ func TestNewStorageContext(t *testing.T) {
 	t.Run("empty protected key prefix should error", func(t *testing.T) {
 		t.Parallel()
 
-		host := &contextmock.VMHostMock{}
+		host := &mock.VMHostMock{}
 		mockBlockchain := worldmock.NewMockWorld()
 
 		storageCtx, err := NewStorageContext(host, mockBlockchain, make([]byte, 0))
@@ -43,7 +43,7 @@ func TestNewStorageContext(t *testing.T) {
 	t.Run("nil blockchain hook should error", func(t *testing.T) {
 		t.Parallel()
 
-		host := &contextmock.VMHostMock{}
+		host := &mock.VMHostMock{}
 
 		storageCtx, err := NewStorageContext(host, nil, reservedTestPrefix)
 		require.Equal(t, vmhost.ErrNilBlockChainHook, err)
@@ -53,7 +53,7 @@ func TestNewStorageContext(t *testing.T) {
 		t.Parallel()
 
 		enableEpochsHandler := &worldmock.EnableEpochsHandlerStub{}
-		host := &contextmock.VMHostMock{
+		host := &mock.VMHostMock{
 			EnableEpochsHandlerField: enableEpochsHandler,
 		}
 		mockBlockchain := worldmock.NewMockWorld()
@@ -69,7 +69,7 @@ func TestStorageContext_SetAddress(t *testing.T) {
 
 	addressA := []byte("accountA")
 	addressB := []byte("accountB")
-	stubOutput := &contextmock.OutputContextStub{}
+	stubOutput := &mock.OutputContextStub{}
 	accountA := &vmcommon.OutputAccount{
 		Address:        addressA,
 		Nonce:          0,
@@ -94,20 +94,20 @@ func TestStorageContext_SetAddress(t *testing.T) {
 		return nil, false
 	}
 
-	mockRuntime := &contextmock.RuntimeContextMock{}
-	mockMetering := &contextmock.MeteringContextMock{}
+	mockRuntime := &mock.RuntimeContextMock{}
+	mockMetering := &mock.MeteringContextMock{}
 	mockMetering.SetGasSchedule(config.MakeGasMapForTests())
 	mockMetering.BlockGasLimitMock = uint64(15000)
 	mockMetering.GasLeftMock = 20000
 	enableEpochsHandler := &worldmock.EnableEpochsHandlerStub{}
 
-	host := &contextmock.VMHostMock{
+	host := &mock.VMHostMock{
 		OutputContext:            stubOutput,
 		MeteringContext:          mockMetering,
 		RuntimeContext:           mockRuntime,
 		EnableEpochsHandlerField: enableEpochsHandler,
 	}
-	bcHook := &contextmock.BlockchainHookStub{}
+	bcHook := &mock.BlockchainHookStub{}
 
 	storageCtx, _ := NewStorageContext(host, bcHook, reservedTestPrefix)
 
@@ -147,7 +147,7 @@ func TestStorageContext_SetAddress(t *testing.T) {
 func TestStorageContext_GetStorageUpdates(t *testing.T) {
 	t.Parallel()
 
-	mockOutput := &contextmock.OutputContextMock{}
+	mockOutput := &mock.OutputContextMock{}
 	account := mockOutput.NewVMOutputAccount([]byte("account"))
 	mockOutput.OutputAccountMock = account
 	mockOutput.OutputAccountIsNew = false
@@ -159,7 +159,7 @@ func TestStorageContext_GetStorageUpdates(t *testing.T) {
 
 	enableEpochsHandler := &worldmock.EnableEpochsHandlerStub{}
 
-	host := &contextmock.VMHostMock{
+	host := &mock.VMHostMock{
 		OutputContext:            mockOutput,
 		EnableEpochsHandlerField: enableEpochsHandler,
 	}
@@ -177,25 +177,25 @@ func TestStorageContext_SetStorage(t *testing.T) {
 	t.Parallel()
 
 	address := []byte("account")
-	mockOutput := &contextmock.OutputContextMock{}
+	mockOutput := &mock.OutputContextMock{}
 	account := mockOutput.NewVMOutputAccount(address)
 	mockOutput.OutputAccountMock = account
 	mockOutput.OutputAccountIsNew = false
 
-	mockRuntime := &contextmock.RuntimeContextMock{}
-	mockMetering := &contextmock.MeteringContextMock{}
+	mockRuntime := &mock.RuntimeContextMock{}
+	mockMetering := &mock.MeteringContextMock{}
 	mockMetering.SetGasSchedule(config.MakeGasMapForTests())
 	mockMetering.BlockGasLimitMock = uint64(15000)
 	mockMetering.GasLeftMock = 20000
 
 	enableEpochsHandler := &worldmock.EnableEpochsHandlerStub{}
-	host := &contextmock.VMHostMock{
+	host := &mock.VMHostMock{
 		OutputContext:            mockOutput,
 		MeteringContext:          mockMetering,
 		RuntimeContext:           mockRuntime,
 		EnableEpochsHandlerField: enableEpochsHandler,
 	}
-	bcHook := &contextmock.BlockchainHookStub{}
+	bcHook := &mock.BlockchainHookStub{}
 	storageCtx, _ := NewStorageContext(host, bcHook, reservedTestPrefix)
 	storageCtx.SetAddress(address)
 
@@ -317,7 +317,7 @@ func TestStorageContext_SetStorage(t *testing.T) {
 
 func TestStorageContext_SetStorage_GasUsage(t *testing.T) {
 	address := []byte("account")
-	mockOutput := &contextmock.OutputContextMock{}
+	mockOutput := &mock.OutputContextMock{}
 	account := mockOutput.NewVMOutputAccount(address)
 	mockOutput.OutputAccountMock = account
 	mockOutput.OutputAccountIsNew = false
@@ -331,19 +331,19 @@ func TestStorageContext_SetStorage_GasUsage(t *testing.T) {
 	gasMap["BaseOperationCost"]["PersistPerByte"] = uint64(persistCost)
 	gasMap["BaseOperationCost"]["ReleasePerByte"] = uint64(releaseCost)
 
-	mockRuntime := &contextmock.RuntimeContextMock{}
-	mockMetering := &contextmock.MeteringContextMock{}
+	mockRuntime := &mock.RuntimeContextMock{}
+	mockMetering := &mock.MeteringContextMock{}
 	mockMetering.SetGasSchedule(gasMap)
 	mockMetering.BlockGasLimitMock = uint64(15000)
 
 	enableEpochsHandler := &worldmock.EnableEpochsHandlerStub{}
-	host := &contextmock.VMHostMock{
+	host := &mock.VMHostMock{
 		OutputContext:            mockOutput,
 		MeteringContext:          mockMetering,
 		RuntimeContext:           mockRuntime,
 		EnableEpochsHandlerField: enableEpochsHandler,
 	}
-	bcHook := &contextmock.BlockchainHookStub{}
+	bcHook := &mock.BlockchainHookStub{}
 
 	storageCtx, _ := NewStorageContext(host, bcHook, reservedTestPrefix)
 	storageCtx.SetAddress(address)
@@ -391,25 +391,25 @@ func TestStorageContext_SetStorage_GasUsage(t *testing.T) {
 
 func TestStorageContext_StorageProtection(t *testing.T) {
 	address := []byte("account")
-	mockOutput := &contextmock.OutputContextMock{}
+	mockOutput := &mock.OutputContextMock{}
 	account := mockOutput.NewVMOutputAccount(address)
 	mockOutput.OutputAccountMock = account
 	mockOutput.OutputAccountIsNew = false
 
-	mockRuntime := &contextmock.RuntimeContextMock{}
-	mockMetering := &contextmock.MeteringContextMock{}
+	mockRuntime := &mock.RuntimeContextMock{}
+	mockMetering := &mock.MeteringContextMock{}
 	mockMetering.SetGasSchedule(config.MakeGasMapForTests())
 	mockMetering.BlockGasLimitMock = uint64(15000)
 	mockMetering.GasLeftMock = 20000
 
 	enableEpochsHandler := &worldmock.EnableEpochsHandlerStub{}
-	host := &contextmock.VMHostMock{
+	host := &mock.VMHostMock{
 		OutputContext:            mockOutput,
 		MeteringContext:          mockMetering,
 		RuntimeContext:           mockRuntime,
 		EnableEpochsHandlerField: enableEpochsHandler,
 	}
-	bcHook := &contextmock.BlockchainHookStub{}
+	bcHook := &mock.BlockchainHookStub{}
 
 	storageCtx, _ := NewStorageContext(host, bcHook, reservedTestPrefix)
 	storageCtx.SetAddress(address)
@@ -460,18 +460,18 @@ func TestStorageContext_GetStorageFromAddress(t *testing.T) {
 		},
 	}
 
-	mockOutput := &contextmock.OutputContextMock{}
+	mockOutput := &mock.OutputContextMock{}
 	account := mockOutput.NewVMOutputAccount(scAddress)
 	mockOutput.OutputAccountMock = account
 	mockOutput.OutputAccountIsNew = false
 
-	mockRuntime := &contextmock.RuntimeContextMock{}
-	mockMetering := &contextmock.MeteringContextMock{}
+	mockRuntime := &mock.RuntimeContextMock{}
+	mockMetering := &mock.MeteringContextMock{}
 	mockMetering.SetGasSchedule(config.MakeGasMapForTests())
 	mockMetering.BlockGasLimitMock = uint64(15000)
 	mockMetering.GasLeftMock = uint64(15000)
 
-	host := &contextmock.VMHostMock{
+	host := &mock.VMHostMock{
 		OutputContext:            mockOutput,
 		MeteringContext:          mockMetering,
 		RuntimeContext:           mockRuntime,
@@ -551,8 +551,8 @@ func makeBcHookStub(
 	readable []byte,
 	internalData []byte,
 	getStorageErr error,
-) *contextmock.BlockchainHookStub {
-	return &contextmock.BlockchainHookStub{
+) *mock.BlockchainHookStub {
+	return &mock.BlockchainHookStub{
 		GetUserAccountCalled: func(address []byte) (vmcommon.UserAccountHandler, error) {
 			if bytes.Equal(readable, address) {
 				return &worldmock.Account{CodeMetadata: []byte{4, 0}}, nil
@@ -577,11 +577,11 @@ func TestStorageContext_PopSetActiveStateIfStackIsEmptyShouldNotPanic(t *testing
 	t.Parallel()
 	enableEpochsHandler := &worldmock.EnableEpochsHandlerStub{}
 
-	host := &contextmock.VMHostMock{
+	host := &mock.VMHostMock{
 		EnableEpochsHandlerField: enableEpochsHandler,
 	}
 
-	storageCtx, _ := NewStorageContext(host, &contextmock.BlockchainHookStub{}, reservedTestPrefix)
+	storageCtx, _ := NewStorageContext(host, &mock.BlockchainHookStub{}, reservedTestPrefix)
 	storageCtx.PopSetActiveState()
 
 	require.Equal(t, 0, len(storageCtx.stateStack))
@@ -591,11 +591,11 @@ func TestStorageContext_PopDiscardIfStackIsEmptyShouldNotPanic(t *testing.T) {
 	t.Parallel()
 	enableEpochsHandler := &worldmock.EnableEpochsHandlerStub{}
 
-	host := &contextmock.VMHostMock{
+	host := &mock.VMHostMock{
 		EnableEpochsHandlerField: enableEpochsHandler,
 	}
 
-	storageCtx, _ := NewStorageContext(host, &contextmock.BlockchainHookStub{}, reservedTestPrefix)
+	storageCtx, _ := NewStorageContext(host, &mock.BlockchainHookStub{}, reservedTestPrefix)
 	storageCtx.PopDiscard()
 
 	require.Equal(t, 0, len(storageCtx.stateStack))
@@ -608,7 +608,7 @@ func TestStorageContext_GetStorageLoadCost(t *testing.T) {
 		t.Parallel()
 
 		enableEpochsHandler := &worldmock.EnableEpochsHandlerStub{}
-		mockMetering := &contextmock.MeteringContextMock{
+		mockMetering := &mock.MeteringContextMock{
 			GasCost: &config.GasCost{
 				DynamicStorageLoad: config.DynamicStorageLoadCostCoefficients{
 					Quadratic: 2,
@@ -618,12 +618,12 @@ func TestStorageContext_GetStorageLoadCost(t *testing.T) {
 			},
 		}
 
-		host := &contextmock.VMHostMock{
+		host := &mock.VMHostMock{
 			EnableEpochsHandlerField: enableEpochsHandler,
 			MeteringContext:          mockMetering,
 		}
 
-		storageContext, _ := NewStorageContext(host, &contextmock.BlockchainHookStub{}, reservedTestPrefix)
+		storageContext, _ := NewStorageContext(host, &mock.BlockchainHookStub{}, reservedTestPrefix)
 		trieDepth := int64(0)
 		staticCost := uint64(40000)
 
@@ -636,7 +636,7 @@ func TestStorageContext_GetStorageLoadCost(t *testing.T) {
 		t.Parallel()
 
 		enableEpochsHandler := &worldmock.EnableEpochsHandlerStub{}
-		mockMetering := &contextmock.MeteringContextMock{
+		mockMetering := &mock.MeteringContextMock{
 			GasCost: &config.GasCost{
 				DynamicStorageLoad: config.DynamicStorageLoadCostCoefficients{
 					Quadratic: 2,
@@ -646,12 +646,12 @@ func TestStorageContext_GetStorageLoadCost(t *testing.T) {
 			},
 		}
 
-		host := &contextmock.VMHostMock{
+		host := &mock.VMHostMock{
 			EnableEpochsHandlerField: enableEpochsHandler,
 			MeteringContext:          mockMetering,
 		}
 
-		storageContext, _ := NewStorageContext(host, &contextmock.BlockchainHookStub{}, reservedTestPrefix)
+		storageContext, _ := NewStorageContext(host, &mock.BlockchainHookStub{}, reservedTestPrefix)
 		trieDepth := int64(5)
 		staticCost := uint64(40000)
 
@@ -664,7 +664,7 @@ func TestStorageContext_GetStorageLoadCost(t *testing.T) {
 		t.Parallel()
 
 		enableEpochsHandler := &worldmock.EnableEpochsHandlerStub{}
-		mockMetering := &contextmock.MeteringContextMock{
+		mockMetering := &mock.MeteringContextMock{
 			GasCost: &config.GasCost{
 				DynamicStorageLoad: config.DynamicStorageLoadCostCoefficients{
 					Quadratic: 688,
@@ -674,12 +674,12 @@ func TestStorageContext_GetStorageLoadCost(t *testing.T) {
 			},
 		}
 
-		host := &contextmock.VMHostMock{
+		host := &mock.VMHostMock{
 			EnableEpochsHandlerField: enableEpochsHandler,
 			MeteringContext:          mockMetering,
 		}
 
-		storageContext, _ := NewStorageContext(host, &contextmock.BlockchainHookStub{}, reservedTestPrefix)
+		storageContext, _ := NewStorageContext(host, &mock.BlockchainHookStub{}, reservedTestPrefix)
 		trieDepth := int64(5)
 		staticCost := uint64(40000)
 
@@ -692,7 +692,7 @@ func TestStorageContext_GetStorageLoadCost(t *testing.T) {
 		t.Parallel()
 
 		enableEpochsHandler := &worldmock.EnableEpochsHandlerStub{}
-		mockMetering := &contextmock.MeteringContextMock{
+		mockMetering := &mock.MeteringContextMock{
 			GasCost: &config.GasCost{
 				DynamicStorageLoad: config.DynamicStorageLoadCostCoefficients{
 					Quadratic:  2,
@@ -703,12 +703,12 @@ func TestStorageContext_GetStorageLoadCost(t *testing.T) {
 			},
 		}
 
-		host := &contextmock.VMHostMock{
+		host := &mock.VMHostMock{
 			EnableEpochsHandlerField: enableEpochsHandler,
 			MeteringContext:          mockMetering,
 		}
 
-		storageContext, _ := NewStorageContext(host, &contextmock.BlockchainHookStub{}, reservedTestPrefix)
+		storageContext, _ := NewStorageContext(host, &mock.BlockchainHookStub{}, reservedTestPrefix)
 		trieDepth := int64(5)
 		staticCost := uint64(40000)
 
@@ -721,9 +721,9 @@ func TestStorageContext_GetStorageLoadCost(t *testing.T) {
 func TestStorageContext_GetVmProtectedPrefix_NoBackingArrayAliasing(t *testing.T) {
 	t.Parallel()
 
-	host := &contextmock.VMHostMock{}
+	host := &mock.VMHostMock{}
 	prefix := []byte("PRE_")
-	storageContext, err := NewStorageContext(host, &contextmock.BlockchainHookStub{}, prefix)
+	storageContext, err := NewStorageContext(host, &mock.BlockchainHookStub{}, prefix)
 	require.Nil(t, err)
 
 	p1 := storageContext.GetVmProtectedPrefix("A")

@@ -7,7 +7,7 @@ import (
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	"github.com/multiversx/mx-chain-vm-go/executor"
 	executorwrapper "github.com/multiversx/mx-chain-vm-go/executor/wrapper"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/stretchr/testify/require"
 )
@@ -17,8 +17,8 @@ type InstanceCreatorTestTemplate struct {
 	tb                      testing.TB
 	address                 []byte
 	input                   *vmcommon.ContractCreateInput
-	setup                   func(vmhost.VMHost, *contextmock.BlockchainHookStub)
-	assertResults           func(*contextmock.BlockchainHookStub, *VMOutputVerifier)
+	setup                   func(vmhost.VMHost, *mock.BlockchainHookStub)
+	assertResults           func(*mock.BlockchainHookStub, *VMOutputVerifier)
 	host                    vmhost.VMHost
 	hostBuilder             *TestHostBuilder
 	stubAccountInitialNonce uint64
@@ -28,7 +28,7 @@ type InstanceCreatorTestTemplate struct {
 func BuildInstanceCreatorTest(tb testing.TB) *InstanceCreatorTestTemplate {
 	return &InstanceCreatorTestTemplate{
 		tb:                      tb,
-		setup:                   func(vmhost.VMHost, *contextmock.BlockchainHookStub) {},
+		setup:                   func(vmhost.VMHost, *mock.BlockchainHookStub) {},
 		hostBuilder:             NewTestHostBuilder(tb),
 		stubAccountInitialNonce: 24,
 	}
@@ -71,19 +71,19 @@ func (template *InstanceCreatorTestTemplate) WithAddress(address []byte) *Instan
 }
 
 // WithSetup provides the setup function for a TestCreateTemplateConfig
-func (template *InstanceCreatorTestTemplate) WithSetup(setup func(vmhost.VMHost, *contextmock.BlockchainHookStub)) *InstanceCreatorTestTemplate {
+func (template *InstanceCreatorTestTemplate) WithSetup(setup func(vmhost.VMHost, *mock.BlockchainHookStub)) *InstanceCreatorTestTemplate {
 	template.setup = setup
 	return template
 }
 
 // AndAssertResults provides the function that will aserts the results
-func (template *InstanceCreatorTestTemplate) AndAssertResults(assertResults func(*contextmock.BlockchainHookStub, *VMOutputVerifier)) {
+func (template *InstanceCreatorTestTemplate) AndAssertResults(assertResults func(*mock.BlockchainHookStub, *VMOutputVerifier)) {
 	template.assertResults = assertResults
 	template.runTestWithVerification(true)
 }
 
 // AndAssertResultsWithoutReset provides the function that will aserts the results
-func (template *InstanceCreatorTestTemplate) AndAssertResultsWithoutReset(assertResults func(*contextmock.BlockchainHookStub, *VMOutputVerifier)) {
+func (template *InstanceCreatorTestTemplate) AndAssertResultsWithoutReset(assertResults func(*mock.BlockchainHookStub, *VMOutputVerifier)) {
 	template.assertResults = assertResults
 	template.runTestWithVerification(false)
 }
@@ -95,8 +95,8 @@ func (template *InstanceCreatorTestTemplate) runTestWithVerification(reset bool)
 }
 
 // RunTest executes the built test directly, without any assertions.
-func (template *InstanceCreatorTestTemplate) RunTest(reset bool) (*contextmock.BlockchainHookStub, *vmcommon.VMOutput, error) {
-	var blhookStub *contextmock.BlockchainHookStub
+func (template *InstanceCreatorTestTemplate) RunTest(reset bool) (*mock.BlockchainHookStub, *vmcommon.VMOutput, error) {
+	var blhookStub *mock.BlockchainHookStub
 	if template.host == nil {
 		blhookStub = template.createBlockchainStub()
 		template.hostBuilder.WithBlockchainHook(blhookStub)
@@ -119,10 +119,10 @@ func (template *InstanceCreatorTestTemplate) RunTest(reset bool) (*contextmock.B
 	return blhookStub, vmOutput, err
 }
 
-func (template *InstanceCreatorTestTemplate) createBlockchainStub() *contextmock.BlockchainHookStub {
-	stubBlockchainHook := &contextmock.BlockchainHookStub{}
+func (template *InstanceCreatorTestTemplate) createBlockchainStub() *mock.BlockchainHookStub {
+	stubBlockchainHook := &mock.BlockchainHookStub{}
 	stubBlockchainHook.GetUserAccountCalled = func(address []byte) (vmcommon.UserAccountHandler, error) {
-		return &contextmock.StubAccount{
+		return &mock.StubAccount{
 			Nonce: 24,
 		}, nil
 	}

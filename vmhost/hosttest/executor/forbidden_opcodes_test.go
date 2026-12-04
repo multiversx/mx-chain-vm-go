@@ -6,7 +6,7 @@ import (
 
 	"github.com/multiversx/mx-chain-core-go/core"
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 )
@@ -110,7 +110,7 @@ func TestForbiddenOps_BulkSIMDAndTailCalls(t *testing.T) {
 				WithFunction("main").
 				Build())
 
-		assertResults := func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		assertResults := func(_ vmhost.VMHost, _ *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ContractInvalid()
 		}
 
@@ -131,7 +131,7 @@ func TestTableWithoutMaximum(t *testing.T) {
 				WithGasProvided(100000).
 				WithFunction("main").
 				Build()).
-			AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+			AndAssertResults(func(_ vmhost.VMHost, _ *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 				if table == `(table $tab 1 funcref)` {
 					verify.ContractInvalid()
 				} else {
@@ -150,7 +150,7 @@ func TestForbiddenOps_FloatingPoints(t *testing.T) {
 			WithContractCode(testcommon.GetTestSCCode("num-with-fp", "../../../")).
 			Build()).
 		WithAddress(newAddress).
-		AndAssertResults(func(_ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(_ *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ContractInvalid()
 		})
 }
@@ -166,7 +166,7 @@ func TestBarnardOpcodesActivation(t *testing.T) {
 				return flag != vmhost.BarnardOpcodesFlag
 			},
 		}).
-		AndAssertResults(func(stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.
 				ContractInvalid()
 		})

@@ -15,7 +15,6 @@ import (
 	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/mock/contracts"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 
@@ -57,9 +56,9 @@ func testManagedIsESDTFrozen(t *testing.T, isFrozen bool) {
 		expectedFrozen = 1
 	}
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -67,8 +66,8 @@ func testManagedIsESDTFrozen(t *testing.T, isFrozen bool) {
 						host := parentInstance.Host
 
 						managedTypes := host.ManagedTypes()
-						addressHandle = managedTypes.NewManagedBufferFromBytes(test.ParentAddress)
-						tokenIDHandle = managedTypes.NewManagedBufferFromBytes(test.ESDTTestTokenName)
+						addressHandle = managedTypes.NewManagedBufferFromBytes(testcommon.ParentAddress)
+						tokenIDHandle = managedTypes.NewManagedBufferFromBytes(testcommon.ESDTTestTokenName)
 
 						retValue := vmhooks.ManagedIsESDTFrozenWithHost(
 							host,
@@ -81,16 +80,16 @@ func testManagedIsESDTFrozen(t *testing.T, isFrozen bool) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
 		WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
 			createMockBuiltinFunctions(t, host, world)
 			err := world.BuiltinFuncs.SetTokenData(
-				test.ParentAddress,
-				test.ESDTTestTokenName,
+				testcommon.ParentAddress,
+				testcommon.ESDTTestTokenName,
 				0,
 				&esdt.ESDigitalToken{
 					Value:      big.NewInt(100),
@@ -99,7 +98,7 @@ func testManagedIsESDTFrozen(t *testing.T, isFrozen bool) {
 				})
 			require.Nil(t, err)
 		}).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok().
 				ReturnData(big.NewInt(expectedFrozen).Bytes())
@@ -125,9 +124,9 @@ func testManagedIsESDTFrozenIsPaused(t *testing.T, isPaused bool) {
 		expectedPaused = 1
 	}
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -135,7 +134,7 @@ func testManagedIsESDTFrozenIsPaused(t *testing.T, isPaused bool) {
 						host := parentInstance.Host
 
 						managedTypes := host.ManagedTypes()
-						tokenIDHandle = managedTypes.NewManagedBufferFromBytes(test.ESDTTestTokenName)
+						tokenIDHandle = managedTypes.NewManagedBufferFromBytes(testcommon.ESDTTestTokenName)
 
 						retValue := vmhooks.ManagedIsESDTPausedWithHost(
 							host,
@@ -146,15 +145,15 @@ func testManagedIsESDTFrozenIsPaused(t *testing.T, isPaused bool) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
 		WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
 			world.IsPausedValue = isPaused
 		}).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok().
 				ReturnData(big.NewInt(expectedPaused).Bytes())
@@ -180,9 +179,9 @@ func testManagedIsESDTFrozenIsLimitedTransfer(t *testing.T, isLimitedTransfer bo
 		expectedLimitedTransfer = 1
 	}
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -190,7 +189,7 @@ func testManagedIsESDTFrozenIsLimitedTransfer(t *testing.T, isLimitedTransfer bo
 						host := parentInstance.Host
 
 						managedTypes := host.ManagedTypes()
-						tokenIDHandle = managedTypes.NewManagedBufferFromBytes(test.ESDTTestTokenName)
+						tokenIDHandle = managedTypes.NewManagedBufferFromBytes(testcommon.ESDTTestTokenName)
 
 						retValue := vmhooks.ManagedIsESDTLimitedTransferWithHost(
 							host,
@@ -201,15 +200,15 @@ func testManagedIsESDTFrozenIsLimitedTransfer(t *testing.T, isLimitedTransfer bo
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
 		WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
 			world.IsLimitedTransferValue = isLimitedTransfer
 		}).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok().
 				ReturnData(big.NewInt(expectedLimitedTransfer).Bytes())
@@ -223,9 +222,9 @@ func Test_ManagedBufferToHex(t *testing.T) {
 	asBytes := []byte{1, 2, 3}
 	asString := "010203"
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -251,12 +250,12 @@ func Test_ManagedBufferToHex(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -269,9 +268,9 @@ func Test_BigIntToString(t *testing.T) {
 	asBigInt := big.NewInt(1234567890)
 	asString := "1234567890"
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -297,12 +296,12 @@ func Test_BigIntToString(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -333,20 +332,20 @@ func Test_BigIntToInt64(t *testing.T) {
 
 	bigIntArg := []byte{0x7F, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(bigIntToInt64MockContract),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithArguments(bigIntArg).
-			WithRecipientAddr(test.ParentAddress).
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.Ok()
 			assert.Equal(t, verify.VmOutput.ReturnData, [][]byte{bigIntArg})
 		})
@@ -358,20 +357,20 @@ func Test_BigIntToInt64_NotRepresentable(t *testing.T) {
 
 	bigIntArg := []byte{0x01, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(bigIntToInt64MockContract),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithArguments(bigIntArg).
-			WithRecipientAddr(test.ParentAddress).
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.ExecutionFailed()
 			assert.Equal(t, verify.VmOutput.ReturnMessage, vmhost.ErrBigIntCannotBeRepresentedAsInt64.Error())
 		})
@@ -384,9 +383,9 @@ func Test_ManagedRipemd160(t *testing.T) {
 	asBytes := []byte{1, 2, 3}
 	asRipemd160, _ := hashing.NewHasher().Ripemd160(asBytes)
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -412,12 +411,12 @@ func Test_ManagedRipemd160(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -460,9 +459,9 @@ func blsSplitString(t testing.TB, str string) ([]byte, []byte, []byte) {
 func Test_ManagedVerifyBLS(t *testing.T) {
 	testConfig := baseTestConfig
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -491,12 +490,12 @@ func Test_ManagedVerifyBLS(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -512,9 +511,9 @@ func Test_ManagedVerifyEd25519(t *testing.T) {
 	message := []byte("test message!")
 	sig := ed25519.Sign(privateKey, message)
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -541,12 +540,12 @@ func Test_ManagedVerifyEd25519(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -564,9 +563,9 @@ func Test_VerifySecp256k1(t *testing.T) {
 	verifier, _ := secp256.NewSecp256()
 	sig := verifier.EncodeSecp256k1DERSignature(r, s)
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -593,12 +592,12 @@ func Test_VerifySecp256k1(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -616,9 +615,9 @@ func Test_VerifyCustomSecp256k1(t *testing.T) {
 	verifier, _ := secp256.NewSecp256()
 	sig := verifier.EncodeSecp256k1DERSignature(r, s)
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -647,12 +646,12 @@ func Test_VerifyCustomSecp256k1(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -666,9 +665,9 @@ func Test_VerifySecp256r1(t *testing.T) {
 	msg, _ := hex.DecodeString("f6bb0453930e24e0c19c25d9d732c45cfad0036cbf3057189a34df83141ec0d1f2de8d71eeb10e758d08f4a0c276d881bcd97f577d042fce0d98167d85697d51121fa7605a559f68b202cbdb7ba2419ab3f8ea9f0163a11831308e129a73c1a766fd36f5")
 	sig, _ := hex.DecodeString("e2c865aafdf4cd18a4c63279c078e3ebc7b948972cab329f036ba7fc1631c6a7683f8d1008395ec053c43d685b8fbe159da9e489270c66236c5682514281989a")
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -697,12 +696,12 @@ func Test_VerifySecp256r1(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -718,9 +717,9 @@ func Test_ManagedEncodeSecp256k1DerSignature(t *testing.T) {
 	verifier, _ := secp256.NewSecp256()
 	sig := verifier.EncodeSecp256k1DERSignature(r, s)
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -748,12 +747,12 @@ func Test_ManagedEncodeSecp256k1DerSignature(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -763,9 +762,9 @@ func Test_ManagedEncodeSecp256k1DerSignature(t *testing.T) {
 func Test_ManagedVerifyBLSSignatureShare(t *testing.T) {
 	testConfig := baseTestConfig
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -794,12 +793,12 @@ func Test_ManagedVerifyBLSSignatureShare(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -809,9 +808,9 @@ func Test_ManagedVerifyBLSSignatureShare(t *testing.T) {
 func Test_ManagedVerifyBLSMultiSig(t *testing.T) {
 	testConfig := baseTestConfig
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -843,12 +842,12 @@ func Test_ManagedVerifyBLSMultiSig(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided + 1000).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -860,9 +859,9 @@ func Test_ManagedScalarBaseMultEC(t *testing.T) {
 
 	dataBytes, _ := hex.DecodeString("11839296a789a3bc0045c8a5fb42c7d1bd998f54449579b446817afbd17273e662c97ee72995ef42640c550b9013fad0761353c7086a272c24088be94769fd16650")
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -893,12 +892,12 @@ func Test_ManagedScalarBaseMultEC(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -912,9 +911,9 @@ func Test_ManagedScalarMultEC(t *testing.T) {
 	pointYBytes, _ := hex.DecodeString("016967055bf964609b6fd853e0aa9b90d6e1e942066278a18e8604f9fcef5b64370412f20836767829ee7e0d3fc8e2e204e2a8ec4f9257a552d66647b2d1b9856223")
 	dataBytes, _ := hex.DecodeString("f93e4ae433cc12cf2a43fc0ef26400c0e125508224cdb649380f25479148a4ad")
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -949,12 +948,12 @@ func Test_ManagedScalarMultEC(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -968,9 +967,9 @@ func Test_ManagedMarshalEC(t *testing.T) {
 	pointYBytes, _ := hex.DecodeString("016967055bf964609b6fd853e0aa9b90d6e1e942066278a18e8604f9fcef5b64370412f20836767829ee7e0d3fc8e2e204e2a8ec4f9257a552d66647b2d1b9856223")
 	marshalled, _ := hex.DecodeString("04010ba38127b62997b313aa2990a13fce55c46fc3ae751a7a7b91c41341719b57f13b9185edd96a0211acf922adb13aa9d7c64925664a9419ae6f5bc9cc4d25f91f50016967055bf964609b6fd853e0aa9b90d6e1e942066278a18e8604f9fcef5b64370412f20836767829ee7e0d3fc8e2e204e2a8ec4f9257a552d66647b2d1b9856223")
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -1003,12 +1002,12 @@ func Test_ManagedMarshalEC(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -1022,9 +1021,9 @@ func Test_ManagedUnmarshalEC(t *testing.T) {
 	pointYBytes, _ := hex.DecodeString("016967055bf964609b6fd853e0aa9b90d6e1e942066278a18e8604f9fcef5b64370412f20836767829ee7e0d3fc8e2e204e2a8ec4f9257a552d66647b2d1b9856223")
 	dataBytes, _ := hex.DecodeString("04010ba38127b62997b313aa2990a13fce55c46fc3ae751a7a7b91c41341719b57f13b9185edd96a0211acf922adb13aa9d7c64925664a9419ae6f5bc9cc4d25f91f50016967055bf964609b6fd853e0aa9b90d6e1e942066278a18e8604f9fcef5b64370412f20836767829ee7e0d3fc8e2e204e2a8ec4f9257a552d66647b2d1b9856223")
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -1060,12 +1059,12 @@ func Test_ManagedUnmarshalEC(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -1079,9 +1078,9 @@ func Test_ManagedMarshalCompressedEC(t *testing.T) {
 	pointYBytes, _ := hex.DecodeString("016967055bf964609b6fd853e0aa9b90d6e1e942066278a18e8604f9fcef5b64370412f20836767829ee7e0d3fc8e2e204e2a8ec4f9257a552d66647b2d1b9856223")
 	marshalled, _ := hex.DecodeString("03010ba38127b62997b313aa2990a13fce55c46fc3ae751a7a7b91c41341719b57f13b9185edd96a0211acf922adb13aa9d7c64925664a9419ae6f5bc9cc4d25f91f50")
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -1114,12 +1113,12 @@ func Test_ManagedMarshalCompressedEC(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -1133,9 +1132,9 @@ func Test_ManagedUnmarshalCompressedEC(t *testing.T) {
 	pointYBytes, _ := hex.DecodeString("016967055bf964609b6fd853e0aa9b90d6e1e942066278a18e8604f9fcef5b64370412f20836767829ee7e0d3fc8e2e204e2a8ec4f9257a552d66647b2d1b9856223")
 	dataBytes, _ := hex.DecodeString("03010ba38127b62997b313aa2990a13fce55c46fc3ae751a7a7b91c41341719b57f13b9185edd96a0211acf922adb13aa9d7c64925664a9419ae6f5bc9cc4d25f91f50")
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -1171,12 +1170,12 @@ func Test_ManagedUnmarshalCompressedEC(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -1190,9 +1189,9 @@ func Test_ManagedGenerateKeyEC(t *testing.T) {
 	pointYBytes, _ := hex.DecodeString("016967055bf964609b6fd853e0aa9b90d6e1e942066278a18e8604f9fcef5b64370412f20836767829ee7e0d3fc8e2e204e2a8ec4f9257a552d66647b2d1b9856223")
 	expectedResultBytes, _ := hex.DecodeString("00ddb81d205713945e203848e2f5c312067649f9a40727ca26b672b164cd1f9108f564958b20312146bb9750b74757d97cfbbba2aedebaba3a68fe3f2d669a992fab")
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -1225,12 +1224,12 @@ func Test_ManagedGenerateKeyEC(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -1240,9 +1239,9 @@ func Test_ManagedGenerateKeyEC(t *testing.T) {
 func Test_ManagedCreateEC(t *testing.T) {
 	testConfig := baseTestConfig
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -1273,12 +1272,12 @@ func Test_ManagedCreateEC(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -1305,13 +1304,13 @@ func checkCreateECSuccess(host vmhost.VMHost, name string, ecParams *elliptic.Cu
 func Test_ManagedDeleteContract(t *testing.T) {
 	testConfig := baseTestConfig
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithCodeMetadata([]byte{vmcommon.MetadataUpgradeable, 0}).
-				WithOwnerAddress(test.ParentAddress).
+				WithOwnerAddress(testcommon.ParentAddress).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
 					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
 						host := parentInstance.Host
@@ -1320,7 +1319,7 @@ func Test_ManagedDeleteContract(t *testing.T) {
 						argumentsHandle := managedTypes.NewManagedBuffer()
 						_ = managedTypes.WriteManagedVecOfManagedBuffers([][]byte{{1, 2}, {3, 4}}, argumentsHandle)
 
-						destHandle := managedTypes.NewManagedBufferFromBytes(test.ParentAddress)
+						destHandle := managedTypes.NewManagedBufferFromBytes(testcommon.ParentAddress)
 
 						vmhooks.ManagedDeleteContractWithHost(
 							host,
@@ -1332,8 +1331,8 @@ func Test_ManagedDeleteContract(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
@@ -1341,10 +1340,10 @@ func Test_ManagedDeleteContract(t *testing.T) {
 			setZeroCodeCosts(host)
 			setAsyncCosts(host, testConfig.GasLockCost)
 		}).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok().
-				DeletedAccounts(test.ParentAddress)
+				DeletedAccounts(testcommon.ParentAddress)
 		})
 	assert.Nil(t, err)
 }
@@ -1352,18 +1351,18 @@ func Test_ManagedDeleteContract(t *testing.T) {
 func Test_ManagedDeleteContract_CrossShard(t *testing.T) {
 	testConfig := makeTestConfig()
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContractOnShard(test.ChildAddress, 1).
+			testcommon.CreateMockContractOnShard(testcommon.ChildAddress, 1).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
 				WithCodeMetadata([]byte{vmcommon.MetadataUpgradeable, 0}).
-				WithOwnerAddress(test.ParentAddress).
+				WithOwnerAddress(testcommon.ParentAddress).
 				WithMethods(contracts.WasteGasChildMock),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithCallerAddr(test.ParentAddress).
-			WithRecipientAddr(test.ChildAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithCallerAddr(testcommon.ParentAddress).
+			WithRecipientAddr(testcommon.ChildAddress).
 			WithCallValue(testConfig.TransferFromParentToChild).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction(vmhost.DeleteFunctionName).
@@ -1384,9 +1383,9 @@ func Test_ManagedDeleteContract_CrossShard(t *testing.T) {
 			setZeroCodeCosts(host)
 			setAsyncCosts(host, testConfig.GasLockCost)
 		}).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
-				DeletedAccounts(test.ChildAddress)
+				DeletedAccounts(testcommon.ChildAddress)
 		})
 	assert.Nil(t, err)
 }
@@ -1394,13 +1393,13 @@ func Test_ManagedDeleteContract_CrossShard(t *testing.T) {
 func Test_ManagedCallCheck(t *testing.T) {
 	testConfig := baseTestConfig
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithCodeMetadata([]byte{vmcommon.MetadataUpgradeable, 0}).
-				WithOwnerAddress(test.ParentAddress).
+				WithOwnerAddress(testcommon.ParentAddress).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
 					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
 						testHooks := vmhooks.NewVMHooksImpl(parentInstance.Host)
@@ -1409,8 +1408,8 @@ func Test_ManagedCallCheck(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
@@ -1418,7 +1417,7 @@ func Test_ManagedCallCheck(t *testing.T) {
 			setZeroCodeCosts(host)
 			setAsyncCosts(host, testConfig.GasLockCost)
 		}).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.ExecutionFailed()
 		})
 	assert.Nil(t, err)
@@ -1433,9 +1432,9 @@ func TestBaseOpsAPI_NFTNonceOverflow(t *testing.T) {
 	OverflowedMaxInt := uint64(MaxInt) + 1
 
 	tokenValue := int64(100)
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -1443,8 +1442,8 @@ func TestBaseOpsAPI_NFTNonceOverflow(t *testing.T) {
 						host := parentInstance.Host
 						managed := host.ManagedTypes()
 
-						addressHandle := managed.NewManagedBufferFromBytes(test.ParentAddress)
-						tokenIDHandle := managed.NewManagedBufferFromBytes(test.ESDTTestTokenName)
+						addressHandle := managed.NewManagedBufferFromBytes(testcommon.ParentAddress)
+						tokenIDHandle := managed.NewManagedBufferFromBytes(testcommon.ESDTTestTokenName)
 
 						nonce := int64(OverflowedMaxInt)
 
@@ -1474,8 +1473,8 @@ func TestBaseOpsAPI_NFTNonceOverflow(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
@@ -1483,8 +1482,8 @@ func TestBaseOpsAPI_NFTNonceOverflow(t *testing.T) {
 			createMockBuiltinFunctions(t, host, world)
 			setZeroCodeCosts(host)
 			err := world.BuiltinFuncs.SetTokenData(
-				test.ParentAddress,
-				test.ESDTTestTokenName,
+				testcommon.ParentAddress,
+				testcommon.ESDTTestTokenName,
 				OverflowedMaxInt,
 				&esdt.ESDigitalToken{
 					Value:      big.NewInt(tokenValue),
@@ -1493,7 +1492,7 @@ func TestBaseOpsAPI_NFTNonceOverflow(t *testing.T) {
 				})
 			assert.Nil(t, err)
 		}).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok().
 				ReturnData(big.NewInt(tokenValue).Bytes())
@@ -1507,9 +1506,9 @@ func TestBaseOpsAPI_GetESDTTokenType(t *testing.T) {
 	tokenValue := int64(100)
 	nonce := uint64(0)
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -1517,8 +1516,8 @@ func TestBaseOpsAPI_GetESDTTokenType(t *testing.T) {
 						host := parentInstance.Host
 						managed := host.ManagedTypes()
 
-						addressHandle := managed.NewManagedBufferFromBytes(test.ParentAddress)
-						tokenIDHandle := managed.NewManagedBufferFromBytes(test.ESDTTestTokenName)
+						addressHandle := managed.NewManagedBufferFromBytes(testcommon.ParentAddress)
+						tokenIDHandle := managed.NewManagedBufferFromBytes(testcommon.ESDTTestTokenName)
 
 						typeHandle := managed.NewBigIntFromInt64(0)
 
@@ -1540,8 +1539,8 @@ func TestBaseOpsAPI_GetESDTTokenType(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
@@ -1549,8 +1548,8 @@ func TestBaseOpsAPI_GetESDTTokenType(t *testing.T) {
 			createMockBuiltinFunctions(t, host, world)
 			setZeroCodeCosts(host)
 			err := world.BuiltinFuncs.SetTokenData(
-				test.ParentAddress,
-				test.ESDTTestTokenName,
+				testcommon.ParentAddress,
+				testcommon.ESDTTestTokenName,
 				nonce,
 				&esdt.ESDigitalToken{
 					Value:      big.NewInt(tokenValue),
@@ -1559,7 +1558,7 @@ func TestBaseOpsAPI_GetESDTTokenType(t *testing.T) {
 				})
 			assert.Nil(t, err)
 		}).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -1571,9 +1570,9 @@ func Test_ManagedGetCodeMetadata(t *testing.T) {
 
 	metadata := []byte{0, vmcommon.MetadataPayable}
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithCodeMetadata(metadata).
@@ -1582,7 +1581,7 @@ func Test_ManagedGetCodeMetadata(t *testing.T) {
 						host := parentInstance.Host
 
 						managedTypes := host.ManagedTypes()
-						addressHandle := managedTypes.NewManagedBufferFromBytes(test.ParentAddress)
+						addressHandle := managedTypes.NewManagedBufferFromBytes(testcommon.ParentAddress)
 						destHandle := managedTypes.NewManagedBuffer()
 
 						vmhooks.ManagedGetCodeMetadataWithHost(
@@ -1600,12 +1599,12 @@ func Test_ManagedGetCodeMetadata(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -1617,9 +1616,9 @@ func Test_ManagedGetCodeHash(t *testing.T) {
 
 	codeHash := []byte("hash")
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithCodeHash(codeHash).
@@ -1627,7 +1626,7 @@ func Test_ManagedGetCodeHash(t *testing.T) {
 					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
 						host := parentInstance.Host
 
-						output, err := vmhooks.ManagedGetCodeHashTyped(host, test.ParentAddress)
+						output, err := vmhooks.ManagedGetCodeHashTyped(host, testcommon.ParentAddress)
 						require.Nil(t, err, "failed to call GetCodeHash")
 
 						require.Equal(t, output, codeHash, "code hash value is incorrect")
@@ -1636,12 +1635,12 @@ func Test_ManagedGetCodeHash(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -1651,9 +1650,9 @@ func Test_ManagedGetCodeHash(t *testing.T) {
 func Test_ManagedIsBuiltinFunction(t *testing.T) {
 	testConfig := baseTestConfig
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -1685,15 +1684,15 @@ func Test_ManagedIsBuiltinFunction(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
 		WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
 			createMockBuiltinFunctions(t, host, world)
 		}).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -1706,18 +1705,18 @@ func Test_Direct_ManagedGetBackTransfers(t *testing.T) {
 	initialESDTTokenBalance := uint64(100)
 	testConfig.ESDTTokensToTransfer = 5
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
 					parentInstance.AddMockMethod("callChild", func() *mock.InstanceMock {
 						host := parentInstance.Host
-						input := test.DefaultTestContractCallInput()
+						input := testcommon.DefaultTestContractCallInput()
 						input.GasProvided = testConfig.GasProvidedToChild
-						input.CallerAddr = test.ParentAddress
-						input.RecipientAddr = test.ChildAddress
+						input.CallerAddr = testcommon.ParentAddress
+						input.RecipientAddr = testcommon.ChildAddress
 						input.Function = "childFunction"
 						returnValue := contracts.ExecuteOnDestContextInMockContracts(host, input)
 						if returnValue != 0 {
@@ -1726,13 +1725,13 @@ func Test_Direct_ManagedGetBackTransfers(t *testing.T) {
 						managedTypes := host.ManagedTypes()
 						esdtTransfers, egld := managedTypes.GetBackTransfers()
 						assert.Equal(t, 1, len(esdtTransfers))
-						assert.Equal(t, test.ESDTTestTokenName, esdtTransfers[0].ESDTTokenName)
+						assert.Equal(t, testcommon.ESDTTestTokenName, esdtTransfers[0].ESDTTokenName)
 						assert.Equal(t, big.NewInt(0).SetUint64(testConfig.ESDTTokensToTransfer), esdtTransfers[0].ESDTValue)
 						assert.Equal(t, egld, egldTransfer)
 						return parentInstance
 					})
 				}),
-			test.CreateMockContract(test.ChildAddress).
+			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -1741,28 +1740,28 @@ func Test_Direct_ManagedGetBackTransfers(t *testing.T) {
 
 						valueBytes := egldTransfer.Bytes()
 						err := host.Output().Transfer(
-							test.ParentAddress,
-							test.ChildAddress, 0, 0, big.NewInt(0).SetBytes(valueBytes), nil, []byte{}, vm.DirectCall)
+							testcommon.ParentAddress,
+							testcommon.ChildAddress, 0, 0, big.NewInt(0).SetBytes(valueBytes), nil, []byte{}, vm.DirectCall)
 						if err != nil {
 							host.Runtime().FailExecution(err)
 						}
 
 						transfer := &vmcommon.ESDTTransfer{
 							ESDTValue:      big.NewInt(int64(testConfig.ESDTTokensToTransfer)),
-							ESDTTokenName:  test.ESDTTestTokenName,
+							ESDTTokenName:  testcommon.ESDTTestTokenName,
 							ESDTTokenType:  0,
 							ESDTTokenNonce: 0,
 						}
 
 						ret := vmhooks.TransferESDTNFTExecuteWithTypedArgs(
 							host,
-							test.ParentAddress,
+							testcommon.ParentAddress,
 							[]*vmcommon.ESDTTransfer{transfer},
 							int64(testConfig.GasProvidedToChild),
 							nil,
 							nil)
 						if ret != 0 {
-							host.Runtime().FailExecution(fmt.Errorf("Transfer ESDT failed"))
+							host.Runtime().FailExecution(fmt.Errorf("transfer ESDT failed"))
 						}
 
 						return parentInstance
@@ -1770,17 +1769,17 @@ func Test_Direct_ManagedGetBackTransfers(t *testing.T) {
 				}),
 		).
 		WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
-			childAccount := world.AcctMap.GetAccount(test.ChildAddress)
-			_ = childAccount.SetTokenBalanceUint64(test.ESDTTestTokenName, 0, initialESDTTokenBalance)
+			childAccount := world.AcctMap.GetAccount(testcommon.ChildAddress)
+			_ = childAccount.SetTokenBalanceUint64(testcommon.ESDTTestTokenName, 0, initialESDTTokenBalance)
 			createMockBuiltinFunctions(t, host, world)
 			setZeroCodeCosts(host)
 		}).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("callChild").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -1795,9 +1794,9 @@ func Test_MultipleCalls_ManagedGetBackTransfers(t *testing.T) {
 	testConfig.ESDTTokensToTransfer = 5
 	callsNumber := 2
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -1805,10 +1804,10 @@ func Test_MultipleCalls_ManagedGetBackTransfers(t *testing.T) {
 						host := parentInstance.Host
 
 						for i := 0; i < callsNumber; i++ {
-							input := test.DefaultTestContractCallInput()
+							input := testcommon.DefaultTestContractCallInput()
 							input.GasProvided = testConfig.GasProvidedToChild
-							input.CallerAddr = test.ParentAddress
-							input.RecipientAddr = test.ChildAddress
+							input.CallerAddr = testcommon.ParentAddress
+							input.RecipientAddr = testcommon.ChildAddress
 							input.Function = "childFunction"
 							returnValue := contracts.ExecuteOnDestContextInMockContracts(host, input)
 							assert.Equal(t, int32(0), returnValue)
@@ -1818,14 +1817,14 @@ func Test_MultipleCalls_ManagedGetBackTransfers(t *testing.T) {
 						esdtTransfers, egld := managedTypes.GetBackTransfers()
 						assert.Equal(t, callsNumber, len(esdtTransfers))
 						for i := 0; i < callsNumber; i++ {
-							assert.Equal(t, test.ESDTTestTokenName, esdtTransfers[i].ESDTTokenName)
+							assert.Equal(t, testcommon.ESDTTestTokenName, esdtTransfers[i].ESDTTokenName)
 							assert.Equal(t, big.NewInt(0).SetUint64(testConfig.ESDTTokensToTransfer), esdtTransfers[i].ESDTValue)
 						}
 						assert.Equal(t, big.NewInt(egldTransfer.Int64()*int64(callsNumber)), egld)
 						return parentInstance
 					})
 				}),
-			test.CreateMockContract(test.ChildAddress).
+			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -1834,20 +1833,20 @@ func Test_MultipleCalls_ManagedGetBackTransfers(t *testing.T) {
 
 						valueBytes := egldTransfer.Bytes()
 						err := host.Output().Transfer(
-							test.ParentAddress,
-							test.ChildAddress, 0, 0, big.NewInt(0).SetBytes(valueBytes), nil, []byte{}, vm.DirectCall)
+							testcommon.ParentAddress,
+							testcommon.ChildAddress, 0, 0, big.NewInt(0).SetBytes(valueBytes), nil, []byte{}, vm.DirectCall)
 						assert.Nil(t, err)
 
 						transfer := &vmcommon.ESDTTransfer{
 							ESDTValue:      big.NewInt(int64(testConfig.ESDTTokensToTransfer)),
-							ESDTTokenName:  test.ESDTTestTokenName,
+							ESDTTokenName:  testcommon.ESDTTestTokenName,
 							ESDTTokenType:  0,
 							ESDTTokenNonce: 0,
 						}
 
 						ret := vmhooks.TransferESDTNFTExecuteWithTypedArgs(
 							host,
-							test.ParentAddress,
+							testcommon.ParentAddress,
 							[]*vmcommon.ESDTTransfer{transfer},
 							int64(testConfig.GasProvidedToChild),
 							nil,
@@ -1859,18 +1858,18 @@ func Test_MultipleCalls_ManagedGetBackTransfers(t *testing.T) {
 				}),
 		).
 		WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
-			childAccount := world.AcctMap.GetAccount(test.ChildAddress)
+			childAccount := world.AcctMap.GetAccount(testcommon.ChildAddress)
 			childAccount.SetBalance(egldBalance.Int64())
-			_ = childAccount.SetTokenBalanceUint64(test.ESDTTestTokenName, 0, initialESDTTokenBalance)
+			_ = childAccount.SetTokenBalanceUint64(testcommon.ESDTTestTokenName, 0, initialESDTTokenBalance)
 			createMockBuiltinFunctions(t, host, world)
 			setZeroCodeCosts(host)
 		}).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("callChild").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -1885,9 +1884,9 @@ func Test_MultipleCalls_MultipleReads_ManagedGetBackTransfers(t *testing.T) {
 	testConfig.ESDTTokensToTransfer = 5
 	callsNumber := 2
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -1895,10 +1894,10 @@ func Test_MultipleCalls_MultipleReads_ManagedGetBackTransfers(t *testing.T) {
 						host := parentInstance.Host
 
 						for i := 0; i < callsNumber; i++ {
-							input := test.DefaultTestContractCallInput()
+							input := testcommon.DefaultTestContractCallInput()
 							input.GasProvided = testConfig.GasProvidedToChild
-							input.CallerAddr = test.ParentAddress
-							input.RecipientAddr = test.ChildAddress
+							input.CallerAddr = testcommon.ParentAddress
+							input.RecipientAddr = testcommon.ChildAddress
 							input.Function = "childFunction"
 							returnValue := contracts.ExecuteOnDestContextInMockContracts(host, input)
 							assert.Equal(t, int32(0), returnValue)
@@ -1906,7 +1905,7 @@ func Test_MultipleCalls_MultipleReads_ManagedGetBackTransfers(t *testing.T) {
 							managedTypes := host.ManagedTypes()
 							esdtTransfers, egld := managedTypes.GetBackTransfers()
 							assert.Equal(t, 1, len(esdtTransfers))
-							assert.Equal(t, test.ESDTTestTokenName, esdtTransfers[0].ESDTTokenName)
+							assert.Equal(t, testcommon.ESDTTestTokenName, esdtTransfers[0].ESDTTokenName)
 							assert.Equal(t, big.NewInt(0).SetUint64(testConfig.ESDTTokensToTransfer), esdtTransfers[0].ESDTValue)
 							assert.Equal(t, egldTransfer, egld)
 						}
@@ -1914,7 +1913,7 @@ func Test_MultipleCalls_MultipleReads_ManagedGetBackTransfers(t *testing.T) {
 						return parentInstance
 					})
 				}),
-			test.CreateMockContract(test.ChildAddress).
+			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -1923,20 +1922,20 @@ func Test_MultipleCalls_MultipleReads_ManagedGetBackTransfers(t *testing.T) {
 
 						valueBytes := egldTransfer.Bytes()
 						err := host.Output().Transfer(
-							test.ParentAddress,
-							test.ChildAddress, 0, 0, big.NewInt(0).SetBytes(valueBytes), nil, []byte{}, vm.DirectCall)
+							testcommon.ParentAddress,
+							testcommon.ChildAddress, 0, 0, big.NewInt(0).SetBytes(valueBytes), nil, []byte{}, vm.DirectCall)
 						assert.Nil(t, err)
 
 						transfer := &vmcommon.ESDTTransfer{
 							ESDTValue:      big.NewInt(int64(testConfig.ESDTTokensToTransfer)),
-							ESDTTokenName:  test.ESDTTestTokenName,
+							ESDTTokenName:  testcommon.ESDTTestTokenName,
 							ESDTTokenType:  0,
 							ESDTTokenNonce: 0,
 						}
 
 						ret := vmhooks.TransferESDTNFTExecuteWithTypedArgs(
 							host,
-							test.ParentAddress,
+							testcommon.ParentAddress,
 							[]*vmcommon.ESDTTransfer{transfer},
 							int64(testConfig.GasProvidedToChild),
 							nil,
@@ -1948,18 +1947,18 @@ func Test_MultipleCalls_MultipleReads_ManagedGetBackTransfers(t *testing.T) {
 				}),
 		).
 		WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
-			childAccount := world.AcctMap.GetAccount(test.ChildAddress)
+			childAccount := world.AcctMap.GetAccount(testcommon.ChildAddress)
 			childAccount.SetBalance(egldBalance.Int64())
-			_ = childAccount.SetTokenBalanceUint64(test.ESDTTestTokenName, 0, initialESDTTokenBalance)
+			_ = childAccount.SetTokenBalanceUint64(testcommon.ESDTTestTokenName, 0, initialESDTTokenBalance)
 			createMockBuiltinFunctions(t, host, world)
 			setZeroCodeCosts(host)
 		}).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("callChild").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -1975,43 +1974,43 @@ func Test_Async_ManagedGetBackTransfers(t *testing.T) {
 	testConfig.SuccessCallback = "myCallback"
 	testConfig.ErrorCallback = "myCallback"
 	testConfig.TransferFromChildToParent = 2
-	testConfig.ParentAddress = test.ParentAddress
-	testConfig.ChildAddress = test.ChildAddress
-	testConfig.NephewAddress = test.NephewAddress
+	testConfig.ParentAddress = testcommon.ParentAddress
+	testConfig.ChildAddress = testcommon.ChildAddress
+	testConfig.NephewAddress = testcommon.NephewAddress
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithCodeMetadata([]byte{0, 0}).
 				WithMethods(contracts.BackTransfer_ParentCallsChild),
-			test.CreateMockContract(test.ChildAddress).
+			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
 				WithMethods(
 					contracts.BackTransfer_ChildMakesAsync,
 					contracts.BackTransfer_ChildCallback,
 				),
-			test.CreateMockContract(test.NephewAddress).
+			testcommon.CreateMockContract(testcommon.NephewAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
 				WithMethods(contracts.WasteGasChildMock),
 		).
 		WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
-			childAccount := world.AcctMap.GetAccount(test.ChildAddress)
-			_ = childAccount.SetTokenBalanceUint64(test.ESDTTestTokenName, 0, initialESDTTokenBalance)
+			childAccount := world.AcctMap.GetAccount(testcommon.ChildAddress)
+			_ = childAccount.SetTokenBalanceUint64(testcommon.ESDTTestTokenName, 0, initialESDTTokenBalance)
 			createMockBuiltinFunctions(t, host, world)
 			setZeroCodeCosts(host)
 			host.Metering().GasSchedule().BaseOpsAPICost.AsyncCallbackGasLock = 0
 		}).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("callChild").
 			WithArguments([]byte{1}).
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -2020,7 +2019,7 @@ func Test_Async_ManagedGetBackTransfers(t *testing.T) {
 
 func assertTestESDTTokenBalance(t *testing.T, world *worldmock.MockWorld, address []byte, balance int64) {
 	account := world.AcctMap.GetAccount(address)
-	accountESDTBalance, err := account.GetTokenBalance(test.ESDTTestTokenName, 0)
+	accountESDTBalance, err := account.GetTokenBalance(testcommon.ESDTTestTokenName, 0)
 	assert.Nil(t, err)
 	assert.Equal(t, big.NewInt(balance), accountESDTBalance)
 }
@@ -2031,14 +2030,14 @@ func Test_ManagedMultiTransferESDTNFTExecuteByUser_JustTransfer(t *testing.T) {
 	initialESDTTokenBalance := uint64(100)
 	transferESDTTokenValue := big.NewInt(5)
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ChildAddress).
+			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
 				WithCodeMetadata([]byte{0, (1 << vmcommon.MetadataPayableBySC) | (1 << vmcommon.MetadataPayable)}).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {}),
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -2047,15 +2046,15 @@ func Test_ManagedMultiTransferESDTNFTExecuteByUser_JustTransfer(t *testing.T) {
 
 						transfer := &vmcommon.ESDTTransfer{
 							ESDTValue:      transferESDTTokenValue,
-							ESDTTokenName:  test.ESDTTestTokenName,
+							ESDTTokenName:  testcommon.ESDTTestTokenName,
 							ESDTTokenType:  0,
 							ESDTTokenNonce: 0,
 						}
 
 						ret := vmhooks.TransferESDTNFTExecuteByUserWithTypedArgs(
 							host,
-							test.UserAddress,
-							test.ChildAddress,
+							testcommon.UserAddress,
+							testcommon.ChildAddress,
 							[]*vmcommon.ESDTTransfer{transfer},
 							int64(testConfig.GasProvided),
 							[]byte{}, [][]byte{})
@@ -2065,9 +2064,9 @@ func Test_ManagedMultiTransferESDTNFTExecuteByUser_JustTransfer(t *testing.T) {
 						}
 
 						output := host.Output().GetVMOutput()
-						outTransfer := output.OutputAccounts[string(test.ChildAddress)].OutputTransfers[0]
+						outTransfer := output.OutputAccounts[string(testcommon.ChildAddress)].OutputTransfers[0]
 						assert.NotNil(t, outTransfer)
-						assert.Equal(t, outTransfer.SenderAddress, test.UserAddress)
+						assert.Equal(t, outTransfer.SenderAddress, testcommon.UserAddress)
 
 						return parentInstance
 					})
@@ -2076,17 +2075,17 @@ func Test_ManagedMultiTransferESDTNFTExecuteByUser_JustTransfer(t *testing.T) {
 		WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
 			createMockBuiltinFunctions(t, host, world)
 
-			parentAccount := world.AcctMap.GetAccount(test.ParentAddress)
-			_ = parentAccount.SetTokenBalanceUint64(test.ESDTTestTokenName, 0, initialESDTTokenBalance)
+			parentAccount := world.AcctMap.GetAccount(testcommon.ParentAddress)
+			_ = parentAccount.SetTokenBalanceUint64(testcommon.ESDTTestTokenName, 0, initialESDTTokenBalance)
 		}).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
-			assertTestESDTTokenBalance(t, world, test.ParentAddress, 95)
-			assertTestESDTTokenBalance(t, world, test.ChildAddress, 5)
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
+			assertTestESDTTokenBalance(t, world, testcommon.ParentAddress, 95)
+			assertTestESDTTokenBalance(t, world, testcommon.ChildAddress, 5)
 
 			verify.
 				Ok()
@@ -2100,9 +2099,9 @@ func Test_ManagedMultiTransferESDTNFTExecuteByUser(t *testing.T) {
 	initialESDTTokenBalance := uint64(100)
 	transferESDTTokenValue := big.NewInt(5)
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ChildAddress).
+			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -2111,7 +2110,7 @@ func Test_ManagedMultiTransferESDTNFTExecuteByUser(t *testing.T) {
 						return parentInstance
 					})
 				}),
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -2120,15 +2119,15 @@ func Test_ManagedMultiTransferESDTNFTExecuteByUser(t *testing.T) {
 
 						transfer := &vmcommon.ESDTTransfer{
 							ESDTValue:      transferESDTTokenValue,
-							ESDTTokenName:  test.ESDTTestTokenName,
+							ESDTTokenName:  testcommon.ESDTTestTokenName,
 							ESDTTokenType:  0,
 							ESDTTokenNonce: 0,
 						}
 
 						ret := vmhooks.TransferESDTNFTExecuteByUserWithTypedArgs(
 							host,
-							test.UserAddress,
-							test.ChildAddress,
+							testcommon.UserAddress,
+							testcommon.ChildAddress,
 							[]*vmcommon.ESDTTransfer{transfer},
 							int64(testConfig.GasProvided),
 							[]byte("childFunction"), [][]byte{})
@@ -2144,17 +2143,17 @@ func Test_ManagedMultiTransferESDTNFTExecuteByUser(t *testing.T) {
 		WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
 			createMockBuiltinFunctions(t, host, world)
 
-			parentAccount := world.AcctMap.GetAccount(test.ParentAddress)
-			_ = parentAccount.SetTokenBalanceUint64(test.ESDTTestTokenName, 0, initialESDTTokenBalance)
+			parentAccount := world.AcctMap.GetAccount(testcommon.ParentAddress)
+			_ = parentAccount.SetTokenBalanceUint64(testcommon.ESDTTestTokenName, 0, initialESDTTokenBalance)
 		}).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
-			assertTestESDTTokenBalance(t, world, test.ParentAddress, 95)
-			assertTestESDTTokenBalance(t, world, test.ChildAddress, 5)
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
+			assertTestESDTTokenBalance(t, world, testcommon.ParentAddress, 95)
+			assertTestESDTTokenBalance(t, world, testcommon.ChildAddress, 5)
 
 			verify.
 				Ok()
@@ -2168,9 +2167,9 @@ func Test_ManagedMultiTransferESDTNFTExecuteByUser_ReturnOnFail(t *testing.T) {
 	initialESDTTokenBalance := uint64(100)
 	transferESDTTokenValue := big.NewInt(5)
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ChildAddress).
+			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -2182,7 +2181,7 @@ func Test_ManagedMultiTransferESDTNFTExecuteByUser_ReturnOnFail(t *testing.T) {
 						return parentInstance
 					})
 				}),
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -2191,15 +2190,15 @@ func Test_ManagedMultiTransferESDTNFTExecuteByUser_ReturnOnFail(t *testing.T) {
 
 						transfer := &vmcommon.ESDTTransfer{
 							ESDTValue:      transferESDTTokenValue,
-							ESDTTokenName:  test.ESDTTestTokenName,
+							ESDTTokenName:  testcommon.ESDTTestTokenName,
 							ESDTTokenType:  0,
 							ESDTTokenNonce: 0,
 						}
 
 						ret := vmhooks.TransferESDTNFTExecuteByUserWithTypedArgs(
 							host,
-							test.UserAddress,
-							test.ChildAddress,
+							testcommon.UserAddress,
+							testcommon.ChildAddress,
 							[]*vmcommon.ESDTTransfer{transfer},
 							int64(testConfig.GasProvided),
 							[]byte("childFunction"), [][]byte{})
@@ -2216,18 +2215,18 @@ func Test_ManagedMultiTransferESDTNFTExecuteByUser_ReturnOnFail(t *testing.T) {
 			createMockBuiltinFunctions(t, host, world)
 			setZeroCodeCosts(host)
 
-			parentAccount := world.AcctMap.GetAccount(test.ParentAddress)
-			_ = parentAccount.SetTokenBalanceUint64(test.ESDTTestTokenName, 0, initialESDTTokenBalance)
+			parentAccount := world.AcctMap.GetAccount(testcommon.ParentAddress)
+			_ = parentAccount.SetTokenBalanceUint64(testcommon.ESDTTestTokenName, 0, initialESDTTokenBalance)
 		}).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
-			assertTestESDTTokenBalance(t, world, test.ParentAddress, 95)
-			assertTestESDTTokenBalance(t, world, test.ChildAddress, 0)
-			assertTestESDTTokenBalance(t, world, test.UserAddress, 5)
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
+			assertTestESDTTokenBalance(t, world, testcommon.ParentAddress, 95)
+			assertTestESDTTokenBalance(t, world, testcommon.ChildAddress, 0)
+			assertTestESDTTokenBalance(t, world, testcommon.UserAddress, 5)
 
 			verify.
 				ExecutionFailed()
@@ -2241,14 +2240,14 @@ func Test_ManagedManagedGetAllTransfersCallValue_NoCallValue(t *testing.T) {
 	initialESDTTokenBalance := uint64(100)
 	transferESDTTokenValue := big.NewInt(5)
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ChildAddress).
+			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
 				WithCodeMetadata([]byte{0, (1 << vmcommon.MetadataPayableBySC) | (1 << vmcommon.MetadataPayable)}).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {}),
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -2259,7 +2258,7 @@ func Test_ManagedManagedGetAllTransfersCallValue_NoCallValue(t *testing.T) {
 						assert.Nil(t, err)
 
 						assert.Equal(t, 1, len(transfers))
-						assert.Equal(t, test.ESDTTestTokenName, transfers[0].ESDTTokenName)
+						assert.Equal(t, testcommon.ESDTTestTokenName, transfers[0].ESDTTokenName)
 						assert.Equal(t, transferESDTTokenValue, transfers[0].ESDTValue)
 
 						return parentInstance
@@ -2269,17 +2268,17 @@ func Test_ManagedManagedGetAllTransfersCallValue_NoCallValue(t *testing.T) {
 		WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
 			createMockBuiltinFunctions(t, host, world)
 
-			parentAccount := world.AcctMap.GetAccount(test.ParentAddress)
-			_ = parentAccount.SetTokenBalanceUint64(test.ESDTTestTokenName, 0, initialESDTTokenBalance)
+			parentAccount := world.AcctMap.GetAccount(testcommon.ParentAddress)
+			_ = parentAccount.SetTokenBalanceUint64(testcommon.ESDTTestTokenName, 0, initialESDTTokenBalance)
 		}).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
-			WithESDTTokenName(test.ESDTTestTokenName).
+			WithESDTTokenName(testcommon.ESDTTestTokenName).
 			WithESDTValue(transferESDTTokenValue).
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -2289,14 +2288,14 @@ func Test_ManagedManagedGetAllTransfersCallValue_NoCallValue(t *testing.T) {
 func Test_ManagedManagedGetAllTransfersCallValue_NoTokenNoCallValue(t *testing.T) {
 	testConfig := baseTestConfig
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ChildAddress).
+			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
 				WithCodeMetadata([]byte{0, (1 << vmcommon.MetadataPayableBySC) | (1 << vmcommon.MetadataPayable)}).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {}),
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -2312,12 +2311,12 @@ func Test_ManagedManagedGetAllTransfersCallValue_NoTokenNoCallValue(t *testing.T
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -2330,14 +2329,14 @@ func Test_ManagedManagedGetAllTransfersCallValue_OnlyCallValue(t *testing.T) {
 	initialBalance := int64(100)
 	transferValue := int64(5)
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ChildAddress).
+			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
 				WithCodeMetadata([]byte{0, (1 << vmcommon.MetadataPayableBySC) | (1 << vmcommon.MetadataPayable)}).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {}),
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -2358,16 +2357,16 @@ func Test_ManagedManagedGetAllTransfersCallValue_OnlyCallValue(t *testing.T) {
 		WithSetup(func(host vmhost.VMHost, world *worldmock.MockWorld) {
 			createMockBuiltinFunctions(t, host, world)
 
-			parentAccount := world.AcctMap.GetAccount(test.ParentAddress)
+			parentAccount := world.AcctMap.GetAccount(testcommon.ParentAddress)
 			parentAccount.SetBalance(initialBalance)
 		}).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			WithCallValue(transferValue).
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -2377,9 +2376,9 @@ func Test_ManagedManagedGetAllTransfersCallValue_OnlyCallValue(t *testing.T) {
 func Test_ManagedMultiTransferESDTNFTExecuteByUser_DisabledFlagFails(t *testing.T) {
 	testConfig := baseTestConfig
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
@@ -2392,12 +2391,12 @@ func Test_ManagedMultiTransferESDTNFTExecuteByUser_DisabledFlagFails(t *testing.
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(testConfig.GasProvided).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.ExecutionFailed()
 			assert.Equal(t, verify.VmOutput.ReturnMessage, vmhost.ErrOpcodeIsNotAllowed.Error())
 		})

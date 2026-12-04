@@ -8,8 +8,8 @@ import (
 	"github.com/multiversx/mx-chain-core-go/core"
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	"github.com/multiversx/mx-chain-vm-go/executor"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 	"github.com/stretchr/testify/assert"
@@ -22,12 +22,12 @@ func TestHost_ExecuteOnDestContextWithErrorReturn_CallsCounterCleanup(t *testing
 	for _, flagEnabled := range []bool{false, true} {
 		flagEnabled := flagEnabled
 		t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
-			_, err := test.BuildMockInstanceCallTest(t).
+			_, err := testcommon.BuildMockInstanceCallTest(t).
 				WithContracts(
-					test.CreateMockContract(test.ParentAddress).
+					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(1000000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-							parentInstance.AddMockMethod("testCallFailingChild", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+							parentInstance.AddMockMethod("testCallFailingChild", func() *mock.InstanceMock {
 								host := parentInstance.Host
 								initialIsComplete := host.Async().IsComplete()
 								require.True(t, initialIsComplete)
@@ -38,7 +38,7 @@ func TestHost_ExecuteOnDestContextWithErrorReturn_CallsCounterCleanup(t *testing
 									100000,
 									big.NewInt(0),
 									"nonExistentMethod",
-									test.ChildAddress,
+									testcommon.ChildAddress,
 									nil,
 									0,
 								)
@@ -55,12 +55,12 @@ func TestHost_ExecuteOnDestContextWithErrorReturn_CallsCounterCleanup(t *testing
 								return parentInstance
 							})
 						}),
-					test.CreateMockContract(test.ChildAddress).
+					testcommon.CreateMockContract(testcommon.ChildAddress).
 						WithBalance(0).
 						WithMethods(),
 				).
-				WithInput(test.CreateTestContractCallInputBuilder().
-					WithRecipientAddr(test.ParentAddress).
+				WithInput(testcommon.CreateTestContractCallInputBuilder().
+					WithRecipientAddr(testcommon.ParentAddress).
 					WithGasProvided(1000000).
 					WithFunction("testCallFailingChild").
 					Build()).
@@ -73,7 +73,7 @@ func TestHost_ExecuteOnDestContextWithErrorReturn_CallsCounterCleanup(t *testing
 						return true
 					}
 				}).
-				AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+				AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 					verify.Ok()
 				})
 			assert.Nil(t, err)
@@ -84,12 +84,12 @@ func TestHost_ExecuteOnDestContextWithErrorReturn_CallsCounterCleanup(t *testing
 func TestHost_VerifyCustomSecp256k1_MemoryBoundaryGracefulFailure(t *testing.T) {
 	t.Parallel()
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(1000000).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testSecpBoundary", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testSecpBoundary", func() *mock.InstanceMock {
 						host := parentInstance.Host
 						hooks := vmhooks.NewVMHooksImpl(host)
 
@@ -126,12 +126,12 @@ func TestHost_VerifyCustomSecp256k1_MemoryBoundaryGracefulFailure(t *testing.T) 
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(1000000).
 			WithFunction("testSecpBoundary").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {})
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {})
 
 	assert.Nil(t, err)
 }
@@ -141,17 +141,17 @@ func TestHost_CallFunctionOnOtherVM_ReadOnly(t *testing.T) {
 
 	otherVMAddress := []byte("other-vm-address-32-bytes-pad000")
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(1000000).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testOtherVMReadOnly", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testOtherVMReadOnly", func() *mock.InstanceMock {
 						host := parentInstance.Host
 						host.Runtime().SetReadOnly(true)
 
-						otherVMInput := test.CreateTestContractCallInputBuilder().
-							WithCallerAddr(test.ParentAddress).
+						otherVMInput := testcommon.CreateTestContractCallInputBuilder().
+							WithCallerAddr(testcommon.ParentAddress).
 							WithRecipientAddr(otherVMAddress).
 							WithFunction("someFunction").
 							WithGasProvided(10000).
@@ -163,17 +163,17 @@ func TestHost_CallFunctionOnOtherVM_ReadOnly(t *testing.T) {
 						return parentInstance
 					})
 				}),
-			test.CreateMockContract(otherVMAddress).
+			testcommon.CreateMockContract(otherVMAddress).
 				WithVMType([]byte("otherVM")).
 				WithBalance(0).
 				WithMethods(),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(100000).
 			WithFunction("testOtherVMReadOnly").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.Ok()
 		})
 

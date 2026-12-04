@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
-	builtinMath "math"
+	"math"
 	"math/big"
 
 	"github.com/multiversx/mx-chain-core-go/core/check"
@@ -766,8 +766,8 @@ func (context *runtimeContext) GetPointsUsed() uint64 {
 
 // SetPointsUsed directly sets the gas amount already spent by the currently running Wasmer instance.
 func (context *runtimeContext) SetPointsUsed(gasPoints uint64) {
-	if gasPoints > builtinMath.MaxInt64 {
-		gasPoints = builtinMath.MaxInt64
+	if gasPoints > math.MaxInt64 {
+		gasPoints = math.MaxInt64
 	}
 	inst := context.iTracker.Instance()
 	if !check.IfNil(inst) {

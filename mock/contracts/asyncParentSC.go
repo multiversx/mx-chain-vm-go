@@ -7,7 +7,7 @@ import (
 
 	"github.com/multiversx/mx-chain-vm-common-go/txDataBuilder"
 	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
+	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 )
@@ -22,7 +22,7 @@ var (
 // PerformAsyncCallParentMock is an exposed mock contract method
 func PerformAsyncCallParentMock(instanceMock *mock.InstanceMock, config interface{}) {
 	instanceMock.AddMockMethod("performAsyncCall", func() *mock.InstanceMock {
-		testConfig := config.(*test.TestConfig)
+		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
 		instance := mock.GetMockInstance(host)
 
@@ -32,11 +32,11 @@ func PerformAsyncCallParentMock(instanceMock *mock.InstanceMock, config interfac
 			return instance
 		}
 
-		_, _ = host.Storage().SetStorage(test.ParentKeyA, test.ParentDataA)
-		_, _ = host.Storage().SetStorage(test.ParentKeyB, test.ParentDataB)
-		_, _ = host.Storage().SetStorage(test.OriginalCallerParent, host.Runtime().GetOriginalCallerAddress())
-		host.Output().Finish(test.ParentFinishA)
-		host.Output().Finish(test.ParentFinishB)
+		_, _ = host.Storage().SetStorage(testcommon.ParentKeyA, testcommon.ParentDataA)
+		_, _ = host.Storage().SetStorage(testcommon.ParentKeyB, testcommon.ParentDataB)
+		_, _ = host.Storage().SetStorage(testcommon.OriginalCallerParent, host.Runtime().GetOriginalCallerAddress())
+		host.Output().Finish(testcommon.ParentFinishA)
+		host.Output().Finish(testcommon.ParentFinishB)
 
 		scAddress := host.Runtime().GetContextAddress()
 		transferValue := big.NewInt(testConfig.TransferToThirdParty)
@@ -65,7 +65,7 @@ func PerformAsyncCallParentMock(instanceMock *mock.InstanceMock, config interfac
 
 // RegisterAsyncCallToChild is resued also in some tests before async context serialization
 func RegisterAsyncCallToChild(host vmhost.VMHost, config interface{}, arguments [][]byte) error {
-	testConfig := config.(*test.TestConfig)
+	testConfig := config.(*testcommon.TestConfig)
 	callData := txDataBuilder.NewBuilder()
 	callData.Func(AsyncChildFunction)
 	callData.Int64(testConfig.TransferToThirdParty)
@@ -98,7 +98,7 @@ func RegisterAsyncCallToChild(host vmhost.VMHost, config interface{}, arguments 
 // SimpleCallbackMock is an exposed mock contract method
 func SimpleCallbackMock(instanceMock *mock.InstanceMock, config interface{}) {
 	instanceMock.AddMockMethod("callBack", func() *mock.InstanceMock {
-		testConfig := config.(*test.TestConfig)
+		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
 		instance := mock.GetMockInstance(host)
 		arguments := host.Runtime().Arguments()
@@ -148,12 +148,12 @@ func SimpleCallbackMock(instanceMock *mock.InstanceMock, config interface{}) {
 // CallBackParentMock is an exposed mock contract method
 func CallBackParentMock(instanceMock *mock.InstanceMock, config interface{}) {
 	callbackFunc := func() *mock.InstanceMock {
-		testConfig := config.(*test.TestConfig)
+		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
 		instance := mock.GetMockInstance(host)
 		arguments := host.Runtime().Arguments()
 
-		_, _ = host.Storage().SetStorage(test.OriginalCallerCallback, host.Runtime().GetOriginalCallerAddress())
+		_, _ = host.Storage().SetStorage(testcommon.OriginalCallerCallback, host.Runtime().GetOriginalCallerAddress())
 
 		if !testConfig.IsLegacyAsync {
 			managed := host.ManagedTypes()
@@ -181,13 +181,13 @@ func CallBackParentMock(instanceMock *mock.InstanceMock, config interface{}) {
 			return instance
 		}
 
-		loadedData, _, _, err := host.Storage().GetStorage(test.ParentKeyB)
+		loadedData, _, _, err := host.Storage().GetStorage(testcommon.ParentKeyB)
 		if err != nil {
 			host.Runtime().FailExecution(err)
 			return instance
 		}
 
-		status := bytes.Compare(loadedData, test.ParentDataB)
+		status := bytes.Compare(loadedData, testcommon.ParentDataB)
 		if status != 0 {
 			status = 1
 		}
@@ -206,7 +206,7 @@ func CallBackParentMock(instanceMock *mock.InstanceMock, config interface{}) {
 
 		finishResult(host, status)
 
-		_, _ = host.Storage().SetStorage(test.CallbackKey, test.CallbackData)
+		_, _ = host.Storage().SetStorage(testcommon.CallbackKey, testcommon.CallbackData)
 
 		return instance
 	}
@@ -225,7 +225,7 @@ func CallbackWithOnSameContext(instanceMock *mock.InstanceMock, _ interface{}) {
 			int64(host.Metering().GasLeft()),
 			big.NewInt(0),
 			[]byte("executedOnSameContextByCallback"),
-			test.ChildAddress, // owned by UserAddress2 (the CallserAddr of this callback)
+			testcommon.ChildAddress, // owned by UserAddress2 (the CallserAddr of this callback)
 			[][]byte{},
 		)
 
@@ -280,7 +280,7 @@ func handleTransferToVault(host vmhost.VMHost, arguments [][]byte) error {
 	err := error(nil)
 	if mustTransferToVault(arguments) {
 		valueToTransfer := big.NewInt(4)
-		err = host.Output().Transfer(test.VaultAddress, host.Runtime().GetContextAddress(), 0, 0, valueToTransfer, nil, arguments[1], 0)
+		err = host.Output().Transfer(testcommon.VaultAddress, host.Runtime().GetContextAddress(), 0, 0, valueToTransfer, nil, arguments[1], 0)
 	}
 
 	return err

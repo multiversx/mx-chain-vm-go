@@ -2,11 +2,10 @@ package main
 
 import (
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
 )
 
 func main() {
-	callGraph := test.CreateGraphTestOneAsyncCallNoCallback()
+	callGraph := testcommon.CreateGraphTestOneAsyncCallNoCallback()
 
 	graphviz := testcommon.ToGraphviz(callGraph, true)
 	testcommon.CreateSvg("1 call-graph", graphviz)

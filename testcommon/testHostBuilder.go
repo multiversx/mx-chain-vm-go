@@ -14,7 +14,7 @@ import (
 	"github.com/multiversx/mx-chain-vm-go/testcommon/testexecutor"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/hostCore"
-	"github.com/multiversx/mx-chain-vm-go/vmhost/mock"
+	hostmock "github.com/multiversx/mx-chain-vm-go/vmhost/mock"
 	"github.com/stretchr/testify/require"
 )
 
@@ -37,7 +37,7 @@ func NewTestHostBuilder(tb testing.TB) *TestHostBuilder {
 			BuiltInFuncContainer:      nil,
 			ProtectedKeyPrefix:        []byte("E" + "L" + "R" + "O" + "N" + "D"),
 			ESDTTransferParser:        nil,
-			EpochNotifier:             &mock.EpochNotifierStub{},
+			EpochNotifier:             &hostmock.EpochNotifierStub{},
 			EnableEpochsHandler:       worldmock.EnableEpochsHandlerStubAllFlags(),
 			OverrideVMExecutor:        nil,
 			WasmerSIGSEGVPassthrough:  false,

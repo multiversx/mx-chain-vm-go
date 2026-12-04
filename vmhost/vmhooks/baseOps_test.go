@@ -8,8 +8,8 @@ import (
 
 	"github.com/multiversx/mx-chain-vm-go/config"
 	"github.com/multiversx/mx-chain-vm-go/executor"
-	"github.com/multiversx/mx-chain-vm-go/math"
-	mockcontext "github.com/multiversx/mx-chain-vm-go/mock/context"
+	vmMath "github.com/multiversx/mx-chain-vm-go/math"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	twos "github.com/multiversx/mx-components-big-int/twos-complement"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -98,11 +98,11 @@ func TestBigIntByteLength_MatchesBytesHooks(t *testing.T) {
 
 	for _, tc := range testCases {
 		// BigIntGetUnsignedBytes / BigIntFinishUnsigned write value.Bytes()
-		require.Equal(t, len(tc.Bytes()), math.UnsignedByteLength(tc),
+		require.Equal(t, len(tc.Bytes()), vmMath.UnsignedByteLength(tc),
 			"unsigned length mismatch for value %s", tc.String())
 
 		// BigIntGetSignedBytes / BigIntFinishSigned write twos.ToBytes(value)
-		require.Equal(t, len(twos.ToBytes(tc)), math.TwosComplementByteLength(tc),
+		require.Equal(t, len(twos.ToBytes(tc)), vmMath.TwosComplementByteLength(tc),
 			"signed length mismatch for value %s", tc.String())
 	}
 }
@@ -146,7 +146,7 @@ func TestBaseOps_GetArgumentsFromMemory_TruncationGated(t *testing.T) {
 		t.Run("FixCorrectSmallIntAndGasLimits="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
 			t.Parallel()
 
-			mem := &mockcontext.MemoryMock{
+			mem := &mock.MemoryMock{
 				Pages:    1,
 				PageSize: 100,
 				Contents: make([]byte, 100),
@@ -156,17 +156,17 @@ func TestBaseOps_GetArgumentsFromMemory_TruncationGated(t *testing.T) {
 			// Write 3 bytes of argument data at offset 10
 			copy(mem.Contents[10:13], []byte{0xaa, 0xbb, 0xcc})
 
-			instanceMock := mockcontext.NewInstanceMock(nil)
+			instanceMock := mock.NewInstanceMock(nil)
 			instanceMock.Memory = mem
 
-			runtimeMock := &mockcontext.RuntimeContextMock{
+			runtimeMock := &mock.RuntimeContextMock{
 				Instance: instanceMock,
 				FixCorrectSmallIntAndGasLimitsFunc: func() bool {
 					return flagEnabled
 				},
 			}
 
-			meteringMock := &mockcontext.MeteringContextMock{
+			meteringMock := &mock.MeteringContextMock{
 				GasLeftMock: 1000000,
 				GasCost: &config.GasCost{
 					BaseOperationCost: config.BaseOperationCost{
@@ -175,7 +175,7 @@ func TestBaseOps_GetArgumentsFromMemory_TruncationGated(t *testing.T) {
 				},
 			}
 
-			hostMock := &mockcontext.VMHostMock{
+			hostMock := &mock.VMHostMock{
 				RuntimeContext:  runtimeMock,
 				MeteringContext: meteringMock,
 			}
