@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/stretchr/testify/require"
@@ -169,7 +169,7 @@ func TestExecution_MultipleHostsPanicInGoWithSilentWasmer_TimeoutAndSIGSEGV(t *t
 
 	numParallel := 100
 	hosts := make([]vmhost.VMHost, numParallel)
-	blockchains := make([]*contextmock.BlockchainHookStub, numParallel)
+	blockchains := make([]*mock.BlockchainHookStub, numParallel)
 	for k := 0; k < numParallel; k++ {
 		code := testcommon.GetTestSCCode("counter", "../../../")
 		blockchains[k] = testcommon.BlockchainHookStubForCallSigSegv(code, big.NewInt(1))

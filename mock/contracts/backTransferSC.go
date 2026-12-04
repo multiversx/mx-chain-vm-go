@@ -8,17 +8,17 @@ import (
 	"github.com/multiversx/mx-chain-core-go/data/vm"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	"github.com/multiversx/mx-chain-vm-common-go/txDataBuilder"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 )
 
 // BackTransfer_ParentCallsChild is an exposed mock contract method
-func BackTransfer_ParentCallsChild(instanceMock *contextmock.InstanceMock, config interface{}) {
-	instanceMock.AddMockMethod("callChild", func() *contextmock.InstanceMock {
+func BackTransfer_ParentCallsChild(instanceMock *mock.InstanceMock, config interface{}) {
+	instanceMock.AddMockMethod("callChild", func() *mock.InstanceMock {
 		host := instanceMock.Host
-		instance := contextmock.GetMockInstance(host)
+		instance := mock.GetMockInstance(host)
 
 		storedResult := []byte("ok")
 
@@ -68,10 +68,10 @@ func BackTransfer_ParentCallsChild(instanceMock *contextmock.InstanceMock, confi
 }
 
 // BackTransfer_ChildMakesAsync is an exposed mock contract method
-func BackTransfer_ChildMakesAsync(instanceMock *contextmock.InstanceMock, config interface{}) {
-	instanceMock.AddMockMethod("childFunction", func() *contextmock.InstanceMock {
+func BackTransfer_ChildMakesAsync(instanceMock *mock.InstanceMock, config interface{}) {
+	instanceMock.AddMockMethod("childFunction", func() *mock.InstanceMock {
 		host := instanceMock.Host
-		instance := contextmock.GetMockInstance(host)
+		instance := mock.GetMockInstance(host)
 		testConfig := config.(*testcommon.TestConfig)
 
 		callData := txDataBuilder.NewBuilder()
@@ -97,10 +97,10 @@ func BackTransfer_ChildMakesAsync(instanceMock *contextmock.InstanceMock, config
 }
 
 // BackTransfer_ChildCallback is an exposed mock contract method
-func BackTransfer_ChildCallback(instanceMock *contextmock.InstanceMock, config interface{}) {
-	instanceMock.AddMockMethod("myCallback", func() *contextmock.InstanceMock {
+func BackTransfer_ChildCallback(instanceMock *mock.InstanceMock, config interface{}) {
+	instanceMock.AddMockMethod("myCallback", func() *mock.InstanceMock {
 		host := instanceMock.Host
-		instance := contextmock.GetMockInstance(host)
+		instance := mock.GetMockInstance(host)
 		testConfig := config.(*testcommon.TestConfig)
 
 		valueBytes := big.NewInt(testConfig.TransferFromChildToParent).Bytes()

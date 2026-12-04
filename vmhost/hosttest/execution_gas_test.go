@@ -12,7 +12,7 @@ import (
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	"github.com/multiversx/mx-chain-vm-common-go/txDataBuilder"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/mock/contracts"
 	gasSchedules "github.com/multiversx/mx-chain-vm-go/scenario/gasSchedules"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
@@ -2223,7 +2223,7 @@ func TestGasUsed_AsyncCallManaged(t *testing.T) {
 			WithGasProvided(gasLimit).
 			WithArguments(testcommon.ChildAddress).
 			Build()).
-			AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+			AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 				if gasLimit > outOfGasValue {
 					verify.Ok()
 				} else {

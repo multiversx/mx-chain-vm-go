@@ -4,18 +4,18 @@ import (
 	"encoding/hex"
 	"math/big"
 
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/stretchr/testify/require"
 )
 
 // ForwardAsyncCallParentBuiltinMock is an exposed mock contract method
-func ForwardAsyncCallParentBuiltinMock(instanceMock *contextmock.InstanceMock, config interface{}) {
-	instanceMock.AddMockMethod("forwardAsyncCall", func() *contextmock.InstanceMock {
+func ForwardAsyncCallParentBuiltinMock(instanceMock *mock.InstanceMock, config interface{}) {
+	instanceMock.AddMockMethod("forwardAsyncCall", func() *mock.InstanceMock {
 		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
-		instance := contextmock.GetMockInstance(host)
+		instance := mock.GetMockInstance(host)
 
 		err := host.Metering().UseGasBounded(testConfig.GasUsedByParent)
 		if err != nil {
@@ -53,7 +53,7 @@ func ForwardAsyncCallParentBuiltinMock(instanceMock *contextmock.InstanceMock, c
 }
 
 // CallBackParentBuiltinMock is an exposed mock contract method
-func CallBackParentBuiltinMock(instanceMock *contextmock.InstanceMock, config interface{}) {
+func CallBackParentBuiltinMock(instanceMock *mock.InstanceMock, config interface{}) {
 	testConfig := config.(*testcommon.TestConfig)
 	instanceMock.AddMockMethod("callBack", testcommon.SimpleWasteGasMockMethod(instanceMock, testConfig.GasUsedByCallback))
 }

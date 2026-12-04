@@ -11,7 +11,7 @@ import (
 	"github.com/multiversx/mx-chain-core-go/data/esdt"
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	"github.com/multiversx/mx-chain-vm-go/executor"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
@@ -38,8 +38,8 @@ func TestHost_StorageLoad_CachedCopyGasMeteredUnderFlag(t *testing.T) {
 				WithContracts(
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100000000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-							parentInstance.AddMockMethod("testStorageLoad", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+							parentInstance.AddMockMethod("testStorageLoad", func() *mock.InstanceMock {
 								host := parentInstance.Host
 								hooks := vmhooks.NewVMHooksImpl(host)
 								dataCopyPerByte = host.Metering().GasSchedule().BaseOperationCost.DataCopyPerByte
@@ -118,8 +118,8 @@ func TestHost_GetArgument_CopyGasMeteredUnderFlag(t *testing.T) {
 				WithContracts(
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100000000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-							parentInstance.AddMockMethod("testArg", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+							parentInstance.AddMockMethod("testArg", func() *mock.InstanceMock {
 								host := parentInstance.Host
 								hooks := vmhooks.NewVMHooksImpl(host)
 								dataCopyPerByte = host.Metering().GasSchedule().BaseOperationCost.DataCopyPerByte
@@ -186,8 +186,8 @@ func TestHost_GetReturnData_CopyGasMeteredUnderFlag(t *testing.T) {
 				WithContracts(
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100000000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-							parentInstance.AddMockMethod("testReturnData", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+							parentInstance.AddMockMethod("testReturnData", func() *mock.InstanceMock {
 								host := parentInstance.Host
 								hooks := vmhooks.NewVMHooksImpl(host)
 								dataCopyPerByte = host.Metering().GasSchedule().BaseOperationCost.DataCopyPerByte
@@ -257,8 +257,8 @@ func TestHost_BigIntStorageLoadUnsigned_CopyGasMeteredUnderFlag(t *testing.T) {
 				WithContracts(
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100000000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-							parentInstance.AddMockMethod("testBigIntLoad", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+							parentInstance.AddMockMethod("testBigIntLoad", func() *mock.InstanceMock {
 								host := parentInstance.Host
 								hooks := vmhooks.NewVMHooksImpl(host)
 								dataCopyPerByte = host.Metering().GasSchedule().BaseOperationCost.DataCopyPerByte
@@ -328,8 +328,8 @@ func TestHost_RawHooks_OutOfGasUnderFlag(t *testing.T) {
 				WithContracts(
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100000000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-							parentInstance.AddMockMethod("testOutOfGas", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+							parentInstance.AddMockMethod("testOutOfGas", func() *mock.InstanceMock {
 								host := parentInstance.Host
 								hooks := vmhooks.NewVMHooksImpl(host)
 
@@ -423,8 +423,8 @@ func TestHost_SmallIntStorageLoad_CachedCopyGasMeteredUnderFlag(t *testing.T) {
 						WithContracts(
 							testcommon.CreateMockContract(testcommon.ParentAddress).
 								WithBalance(100_000_000).
-								WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-									parentInstance.AddMockMethod("testSmallIntLoad", func() *contextmock.InstanceMock {
+								WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+									parentInstance.AddMockMethod("testSmallIntLoad", func() *mock.InstanceMock {
 										host := parentInstance.Host
 										hooks := vmhooks.NewVMHooksImpl(host)
 										dataCopyPerByte = host.Metering().GasSchedule().BaseOperationCost.DataCopyPerByte
@@ -532,8 +532,8 @@ func TestHost_SmallIntGetArgument_CopyGasMeteredUnderFlag(t *testing.T) {
 						WithContracts(
 							testcommon.CreateMockContract(testcommon.ParentAddress).
 								WithBalance(100_000_000).
-								WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-									parentInstance.AddMockMethod("testSmallIntArg", func() *contextmock.InstanceMock {
+								WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+									parentInstance.AddMockMethod("testSmallIntArg", func() *mock.InstanceMock {
 										host := parentInstance.Host
 										hooks := vmhooks.NewVMHooksImpl(host)
 										dataCopyPerByte = host.Metering().GasSchedule().BaseOperationCost.DataCopyPerByte
@@ -598,8 +598,8 @@ func TestHost_MBufferSetByteSlice_BufferCopyGasMeteredUnderFlag(t *testing.T) {
 				WithContracts(
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100_000_000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-							parentInstance.AddMockMethod("testMBufferSetSlice", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+							parentInstance.AddMockMethod("testMBufferSetSlice", func() *mock.InstanceMock {
 								host := parentInstance.Host
 								hooks := vmhooks.NewVMHooksImpl(host)
 								dataCopyPerByte = host.Metering().GasSchedule().BaseOperationCost.DataCopyPerByte
@@ -666,8 +666,8 @@ func TestHost_FinishZeroLength_And_DeleteFromReturnData_MeteredUnderFlag(t *test
 				WithContracts(
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100_000_000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-							parentInstance.AddMockMethod("testReturnDataOps", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+							parentInstance.AddMockMethod("testReturnDataOps", func() *mock.InstanceMock {
 								host := parentInstance.Host
 								hooks := vmhooks.NewVMHooksImpl(host)
 								gasSchedule := host.Metering().GasSchedule()
@@ -750,11 +750,11 @@ func TestHost_AsyncHooks_CopyAndClosureGasMeteredUnderFlag(t *testing.T) {
 				WithContracts(
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100_000_000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-							parentInstance.AddMockMethod("mySuccessCb", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+							parentInstance.AddMockMethod("mySuccessCb", func() *mock.InstanceMock {
 								return parentInstance
 							})
-							parentInstance.AddMockMethod("testPromiseClosure", func() *contextmock.InstanceMock {
+							parentInstance.AddMockMethod("testPromiseClosure", func() *mock.InstanceMock {
 								host := parentInstance.Host
 								hooks := vmhooks.NewVMHooksImpl(host)
 								managedTypes := host.ManagedTypes()
@@ -790,8 +790,8 @@ func TestHost_AsyncHooks_CopyAndClosureGasMeteredUnderFlag(t *testing.T) {
 						}),
 					testcommon.CreateMockContract(testcommon.ChildAddress).
 						WithBalance(0).
-						WithMethods(func(childInstance *contextmock.InstanceMock, config interface{}) {
-							childInstance.AddMockMethod("childFn", func() *contextmock.InstanceMock {
+						WithMethods(func(childInstance *mock.InstanceMock, config interface{}) {
+							childInstance.AddMockMethod("childFn", func() *mock.InstanceMock {
 								return childInstance
 							})
 						}),
@@ -838,8 +838,8 @@ func TestHost_ManagedCreateEC_OversizedNameCopyGasUnderFlag(t *testing.T) {
 				WithContracts(
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100_000_000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-							parentInstance.AddMockMethod("testCreateEC", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+							parentInstance.AddMockMethod("testCreateEC", func() *mock.InstanceMock {
 								host := parentInstance.Host
 								hooks := vmhooks.NewVMHooksImpl(host)
 								handle := host.ManagedTypes().NewManagedBufferFromBytes(oversizedCurveName)
@@ -906,8 +906,8 @@ func TestHost_ESDTMetadataAndStorageLoadLength_MeteredUnderFlag(t *testing.T) {
 					WithContracts(
 						testcommon.CreateMockContract(testcommon.ParentAddress).
 							WithBalance(100_000_000).
-							WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-								parentInstance.AddMockMethod("testNFTBalance", func() *contextmock.InstanceMock {
+							WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+								parentInstance.AddMockMethod("testNFTBalance", func() *mock.InstanceMock {
 									host := parentInstance.Host
 									hooks := vmhooks.NewVMHooksImpl(host)
 									managedTypes := host.ManagedTypes()
@@ -971,8 +971,8 @@ func TestHost_ESDTMetadataAndStorageLoadLength_MeteredUnderFlag(t *testing.T) {
 					WithContracts(
 						testcommon.CreateMockContract(testcommon.ParentAddress).
 							WithBalance(100_000_000).
-							WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-								parentInstance.AddMockMethod("testStorageLen", func() *contextmock.InstanceMock {
+							WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+								parentInstance.AddMockMethod("testStorageLen", func() *mock.InstanceMock {
 									host := parentInstance.Host
 									hooks := vmhooks.NewVMHooksImpl(host)
 									dataCopyPerByte := host.Metering().GasSchedule().BaseOperationCost.DataCopyPerByte
@@ -1054,7 +1054,7 @@ func TestHost_LogHooks_GasMetering(t *testing.T) {
 		funcName string,
 		gasProvided uint64,
 		flagEnabled bool,
-		body func(parentInstance *contextmock.InstanceMock, host vmhost.VMHost, hooks *vmhooks.VMHooksImpl),
+		body func(parentInstance *mock.InstanceMock, host vmhost.VMHost, hooks *vmhooks.VMHooksImpl),
 		assertResults func(verify *testcommon.VMOutputVerifier),
 	) {
 		t.Helper()
@@ -1063,8 +1063,8 @@ func TestHost_LogHooks_GasMetering(t *testing.T) {
 			WithContracts(
 				testcommon.CreateMockContract(testcommon.ParentAddress).
 					WithBalance(100_000_000).
-					WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-						parentInstance.AddMockMethod(funcName, func() *contextmock.InstanceMock {
+					WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+						parentInstance.AddMockMethod(funcName, func() *mock.InstanceMock {
 							host := parentInstance.Host
 							body(parentInstance, host, vmhooks.NewVMHooksImpl(host))
 							return parentInstance
@@ -1095,7 +1095,7 @@ func TestHost_LogHooks_GasMetering(t *testing.T) {
 			t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
 				gasPerCall := make([]uint64, numEvents)
 				runLogHookTest(t, "smallEvents", 10_000_000, flagEnabled,
-					func(parentInstance *contextmock.InstanceMock, host vmhost.VMHost, hooks *vmhooks.VMHooksImpl) {
+					func(parentInstance *mock.InstanceMock, host vmhost.VMHost, hooks *vmhooks.VMHooksImpl) {
 						lenBuf := make([]byte, 4)
 						binary.LittleEndian.PutUint32(lenBuf, uint32(len(topic)))
 						_ = parentInstance.MemStore(0, lenBuf)
@@ -1164,7 +1164,7 @@ func TestHost_LogHooks_GasMetering(t *testing.T) {
 					t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
 						var gasUsed uint64
 						runLogHookTest(t, "thresholdEvent", tc.gasProvided, flagEnabled,
-							func(parentInstance *contextmock.InstanceMock, host vmhost.VMHost, hooks *vmhooks.VMHooksImpl) {
+							func(parentInstance *mock.InstanceMock, host vmhost.VMHost, hooks *vmhooks.VMHooksImpl) {
 								_ = parentInstance.MemStore(0, payload)
 								gasBefore := host.Metering().GasLeft()
 								hooks.WriteEventLog(0, 0, 0, 0, executor.MemLength(len(payload)))
@@ -1201,7 +1201,7 @@ func TestHost_LogHooks_GasMetering(t *testing.T) {
 			flagEnabled := flagEnabled
 			t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
 				runLogHookTest(t, "negLen", 10_000_000, flagEnabled,
-					func(parentInstance *contextmock.InstanceMock, host vmhost.VMHost, hooks *vmhooks.VMHooksImpl) {
+					func(parentInstance *mock.InstanceMock, host vmhost.VMHost, hooks *vmhooks.VMHooksImpl) {
 						hooks.WriteEventLog(0, 0, 0, 0, -1)
 					},
 					func(verify *testcommon.VMOutputVerifier) {
@@ -1230,7 +1230,7 @@ func TestHost_LogHooks_GasMetering(t *testing.T) {
 			t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
 				gasPerCall := make([]uint64, numEvents)
 				runLogHookTest(t, "managedTopics", 50_000_000, flagEnabled,
-					func(parentInstance *contextmock.InstanceMock, host vmhost.VMHost, hooks *vmhooks.VMHooksImpl) {
+					func(parentInstance *mock.InstanceMock, host vmhost.VMHost, hooks *vmhooks.VMHooksImpl) {
 						managedTypes := host.ManagedTypes()
 						vecBytes := make([]byte, 4*numTopics)
 						for i := 0; i < numTopics; i++ {
@@ -1268,7 +1268,7 @@ func TestHost_LogHooks_GasMetering(t *testing.T) {
 			flagEnabled := flagEnabled
 			t.Run("largeData/flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
 				runLogHookTest(t, "managedLarge", 200_000, flagEnabled,
-					func(parentInstance *contextmock.InstanceMock, host vmhost.VMHost, hooks *vmhooks.VMHooksImpl) {
+					func(parentInstance *mock.InstanceMock, host vmhost.VMHost, hooks *vmhooks.VMHooksImpl) {
 						managedTypes := host.ManagedTypes()
 						vecHandle := managedTypes.NewManagedBuffer()
 						dataHandle := managedTypes.NewManagedBufferFromBytes(largePayload)
@@ -1295,7 +1295,7 @@ func TestHost_LogHooks_GasMetering(t *testing.T) {
 			t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
 				gasPerCall := make([]uint64, numEvents)
 				runLogHookTest(t, "deprecatedEmpty", 10_000_000, flagEnabled,
-					func(parentInstance *contextmock.InstanceMock, host vmhost.VMHost, hooks *vmhooks.VMHooksImpl) {
+					func(parentInstance *mock.InstanceMock, host vmhost.VMHost, hooks *vmhooks.VMHooksImpl) {
 						for i := 0; i < numEvents; i++ {
 							gasBefore := host.Metering().GasLeft()
 							hooks.WriteLog(0, 0, 0, 0)

@@ -3,7 +3,7 @@ package testcommon
 import (
 	"testing"
 
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 )
 
@@ -94,7 +94,7 @@ type testSmartContract struct {
 // MockTestSmartContract represents the config data for the mock smart contract instance to be tested
 type MockTestSmartContract struct {
 	testSmartContract
-	initMethods []func(*contextmock.InstanceMock, interface{})
+	initMethods []func(*mock.InstanceMock, interface{})
 	// used only temporarly for call graph building
 	tempFunctionsList map[string]bool
 }
@@ -159,7 +159,7 @@ func (mockSC *MockTestSmartContract) WithOwnerAddress(ownerAddress []byte) *Mock
 }
 
 // WithMethods provides the methods for the MockTestSmartContract
-func (mockSC *MockTestSmartContract) WithMethods(initMethods ...func(*contextmock.InstanceMock, interface{})) MockTestSmartContract {
+func (mockSC *MockTestSmartContract) WithMethods(initMethods ...func(*mock.InstanceMock, interface{})) MockTestSmartContract {
 	mockSC.initMethods = initMethods
 	return *mockSC
 }
@@ -178,7 +178,7 @@ func (mockSC *MockTestSmartContract) GetVMType() []byte {
 func (mockSC *MockTestSmartContract) Initialize(
 	t testing.TB,
 	host vmhost.VMHost,
-	imb *contextmock.ExecutorMock,
+	imb *mock.ExecutorMock,
 	createContractAccounts bool,
 ) {
 	instance := imb.CreateAndStoreInstanceMock(t, host, mockSC.address, mockSC.codeHash, mockSC.codeMetadata,

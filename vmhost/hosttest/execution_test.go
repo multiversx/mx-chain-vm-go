@@ -17,7 +17,7 @@ import (
 	"github.com/multiversx/mx-chain-vm-go/executor"
 	executorwrapper "github.com/multiversx/mx-chain-vm-go/executor/wrapper"
 	vmMath "github.com/multiversx/mx-chain-vm-go/math"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/mock/contracts"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/testcommon/testexecutor"
@@ -81,7 +81,7 @@ func TestSCMem(t *testing.T) {
 			WithGasProvided(100000).
 			WithFunction("iterate_over_byte_array").
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, blockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, blockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				ReturnData(returnData...)
 		})
@@ -97,10 +97,10 @@ func TestExecution_DeployNewAddressErr(t *testing.T) {
 
 	testcommon.BuildInstanceCreatorTest(t).
 		WithInput(input).
-		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub) {
 			stubBlockchainHook.GetUserAccountCalled = func(address []byte) (vmcommon.UserAccountHandler, error) {
 				require.Equal(t, input.CallerAddr, address)
-				return &contextmock.StubAccount{}, nil
+				return &mock.StubAccount{}, nil
 			}
 			stubBlockchainHook.NewAddressCalled = func(creatorAddress []byte, nonce uint64, vmType []byte) ([]byte, error) {
 				require.Equal(t, input.CallerAddr, creatorAddress)
@@ -109,7 +109,7 @@ func TestExecution_DeployNewAddressErr(t *testing.T) {
 				return nil, errNewAddress
 			}
 		}).
-		AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(blockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ExecutionFailed().
 				ReturnMessage(errNewAddress.Error())
 		})
@@ -121,7 +121,7 @@ func TestExecution_DeployOutOfGas(t *testing.T) {
 			WithGasProvided(8).
 			Build()).
 		WithAddress(newAddress).
-		AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(blockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.OutOfGas().
 				ReturnMessage(vmhost.ErrNotEnoughGas.Error())
 		})
@@ -134,7 +134,7 @@ func TestExecution_DeployNotWASM(t *testing.T) {
 			WithContractCode([]byte("not WASM")).
 			Build()).
 		WithAddress(newAddress).
-		AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(blockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ContractInvalid()
 		})
 }
@@ -151,7 +151,7 @@ func testExecutionDeployWASMWrongInit(t *testing.T, executorFactory executor.Exe
 			WithContractCode(testcommon.GetTestSCCode("init-wrong", "../../")).
 			Build()).
 		WithAddress(newAddress).
-		AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(blockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ContractInvalid()
 		})
 }
@@ -163,7 +163,7 @@ func TestExecution_DeployWASM_WrongMethods(t *testing.T) {
 			WithContractCode(testcommon.GetTestSCCode("signatures", "../../")).
 			Build()).
 		WithAddress(newAddress).
-		AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(blockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ContractInvalid()
 		})
 }
@@ -199,7 +199,7 @@ func TestExecution_DeployWASM_Successful(t *testing.T) {
 			WithEnableEpochsHandler(enableEpochsForRawHooksToggle(fixEnabled)).
 			WithInput(input).
 			WithAddress(newAddress).
-			AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+			AndAssertResults(func(blockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 				verify.Ok().
 					ReturnData([]byte("init successful")).
 					GasRemaining(expectedGasRemaining).
@@ -219,7 +219,7 @@ func TestExecution_DeployWASM_Popcnt(t *testing.T) {
 			WithContractCode(testcommon.GetTestSCCodeFromWat("init-simple-popcnt", "../../")).
 			Build()).
 		WithAddress(newAddress).
-		AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(blockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				ReturnData([]byte{3})
 		})
@@ -233,7 +233,7 @@ func TestExecution_DeployWASM_AtMaximumLocals(t *testing.T) {
 			WithContractCode(makeBytecodeWithLocals(WASMLocalsLimit)).
 			Build()).
 		WithAddress(newAddress).
-		AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(blockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok()
 		})
 }
@@ -246,7 +246,7 @@ func TestExecution_DeployWASM_MoreThanMaximumLocals(t *testing.T) {
 			WithContractCode(makeBytecodeWithLocals(WASMLocalsLimit + 1)).
 			Build()).
 		WithAddress(newAddress).
-		AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(blockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ContractInvalid()
 		})
 }
@@ -260,7 +260,7 @@ func TestExecution_DeployWASM_Init_Errors(t *testing.T) {
 			WithContractCode(testcommon.GetTestSCCode("init-correct", "../../")).
 			Build()).
 		WithAddress(newAddress).
-		AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(blockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.UserError()
 		})
 }
@@ -274,7 +274,7 @@ func TestExecution_DeployWASM_Init_InfiniteLoop_Errors(t *testing.T) {
 			WithContractCode(testcommon.GetTestSCCode("init-correct", "../../")).
 			Build()).
 		WithAddress(newAddress).
-		AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(blockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.OutOfGas()
 		})
 }
@@ -295,9 +295,9 @@ func TestExecution_ManyDeployments(t *testing.T) {
 			WithContractCode(testcommon.GetTestSCCode("init-simple", "../../")).
 			Build()).
 		WithAddress(newAddress).
-		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub) {
 			stubBlockchainHook.GetUserAccountCalled = func(address []byte) (vmcommon.UserAccountHandler, error) {
-				return &contextmock.StubAccount{Nonce: ownerNonce}, nil
+				return &mock.StubAccount{Nonce: ownerNonce}, nil
 			}
 			stubBlockchainHook.NewAddressCalled = func(creatorAddress []byte, nonce uint64, vmType []byte) ([]byte, error) {
 				ownerNonce++
@@ -306,7 +306,7 @@ func TestExecution_ManyDeployments(t *testing.T) {
 		})
 
 	for i := 0; i < numDeployments; i++ {
-		tester.AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		tester.AndAssertResults(func(blockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok()
 		})
 	}
@@ -329,7 +329,7 @@ func TestExecution_MultipleInstances_SameVMHooks(t *testing.T) {
 		host1.Reset()
 	}()
 	_, _, _, _, runtimeContext1, _, _ := host1.GetContexts()
-	runtimeContextMock := contextmock.NewRuntimeContextWrapper(&runtimeContext1)
+	runtimeContextMock := mock.NewRuntimeContextWrapper(&runtimeContext1)
 	host1.SetRuntimeContext(runtimeContextMock)
 
 	for i := 0; i < 5; i++ {
@@ -362,7 +362,7 @@ func TestExecution_MultipleVMs_OverlappingDifferentVMHooks(t *testing.T) {
 		host1.Reset()
 	}()
 	_, _, _, _, runtimeContext1, _, _ := host1.GetContexts()
-	runtimeContextMock := contextmock.NewRuntimeContextWrapper(&runtimeContext1)
+	runtimeContextMock := mock.NewRuntimeContextWrapper(&runtimeContext1)
 	host1.SetRuntimeContext(runtimeContextMock)
 
 	executorFactory2 := executorwrapper.SimpleWrappedExecutorFactory(wasmer2.ExecutorFactory())
@@ -374,7 +374,7 @@ func TestExecution_MultipleVMs_OverlappingDifferentVMHooks(t *testing.T) {
 		host2.Reset()
 	}()
 	_, _, _, _, runtimeContext2, _, _ := host2.GetContexts()
-	runtimeContextMock = contextmock.NewRuntimeContextWrapper(&runtimeContext2)
+	runtimeContextMock = mock.NewRuntimeContextWrapper(&runtimeContext2)
 	host2.SetRuntimeContext(runtimeContextMock)
 
 	runNContractsForHostAndVerify(t, host2, input, 5)
@@ -408,7 +408,7 @@ func TestExecution_MultipleVMs_CleanInstanceWhileOthersAreRunning(t *testing.T) 
 		host1.Reset()
 	}()
 	_, _, _, _, runtimeContext1, _, _ := host1.GetContexts()
-	runtimeContextMock := contextmock.NewRuntimeContextWrapper(&runtimeContext1)
+	runtimeContextMock := mock.NewRuntimeContextWrapper(&runtimeContext1)
 	runtimeContextMock.FunctionNameCheckedFunc = func() (string, error) {
 		interHostsChan <- "waitForHost2"
 		return runtimeContextMock.GetWrappedRuntimeContext().FunctionNameChecked()
@@ -422,7 +422,7 @@ func TestExecution_MultipleVMs_CleanInstanceWhileOthersAreRunning(t *testing.T) 
 		host2.Reset()
 	}()
 	_, _, _, _, runtimeContext2, _, _ := host2.GetContexts()
-	runtimeContextMock = contextmock.NewRuntimeContextWrapper(&runtimeContext2)
+	runtimeContextMock = mock.NewRuntimeContextWrapper(&runtimeContext2)
 	runtimeContextMock.FunctionNameCheckedFunc = func() (string, error) {
 		// wait to make sure host1 is running also
 		<-interHostsChan
@@ -460,7 +460,7 @@ func TestExecution_Deploy_DisallowFloatingPoint(t *testing.T) {
 			WithContractCode(testcommon.GetTestSCCode("num-with-fp", "../../")).
 			Build()).
 		WithAddress(newAddress).
-		AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(blockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ContractInvalid()
 		})
 }
@@ -497,7 +497,7 @@ func TestExecution_DeployWASM_GasValidation(t *testing.T) {
 		gasProvided = math.MaxInt64
 		input := inputBuilder.WithGasProvided(gasProvided).Build()
 		testCase.WithInput(input)
-		testCase.AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		testCase.AndAssertResults(func(blockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				ReturnData([]byte("init successful")).
 				GasRemaining(gasProvided-gasUsedByDeployment).
@@ -509,7 +509,7 @@ func TestExecution_DeployWASM_GasValidation(t *testing.T) {
 		gasProvided = uint64(1000)
 		input = inputBuilder.WithGasProvided(gasProvided).Build()
 		testCase.WithInput(input)
-		testCase.AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		testCase.AndAssertResults(func(blockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				ReturnData([]byte("init successful")).
 				GasRemaining(gasProvided-gasUsedByDeployment).
@@ -565,12 +565,12 @@ func TestExecution_CallGetUserAccountErr(t *testing.T) {
 		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(100).
 			Build()).
-		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub) {
 			stubBlockchainHook.GetUserAccountCalled = func(address []byte) (vmcommon.UserAccountHandler, error) {
 				return nil, errGetAccount
 			}
 		}).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ContractNotFound().
 				ReturnMessage(vmhost.ErrContractNotFound.Error())
 		})
@@ -581,7 +581,7 @@ func TestExecution_NotEnoughGasForGetCode(t *testing.T) {
 		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(0).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.OutOfGas().
 				ReturnMessage(vmhost.ErrNotEnoughGas.Error())
 		})
@@ -595,7 +595,7 @@ func TestExecution_CallOutOfGas(t *testing.T) {
 		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithGasProvided(0).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.OutOfGas().
 				ReturnMessage(vmhost.ErrNotEnoughGas.Error())
 		})
@@ -610,7 +610,7 @@ func TestExecution_CallWasmerError(t *testing.T) {
 			WithGasProvided(100000).
 			WithFunction(increment).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ContractInvalid()
 		})
 }
@@ -746,7 +746,7 @@ func TestExecution_CallSCMethod_Init(t *testing.T) {
 			WithGasProvided(100000).
 			WithFunction("init").
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.UserError().
 				ReturnMessage(vmhost.ErrInitFuncCalledInRun.Error())
 		})
@@ -761,7 +761,7 @@ func TestExecution_CallSCMethod_Callback(t *testing.T) {
 			WithGasProvided(100000).
 			WithFunction("callBack").
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.UserError().
 				ReturnMessage(vmhost.ErrCallBackFuncCalledInRun.Error())
 		})
@@ -776,7 +776,7 @@ func TestExecution_CallSCMethod_MissingFunction(t *testing.T) {
 			WithGasProvided(100000).
 			WithFunction("wrong").
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.FunctionNotFound()
 		})
 }
@@ -790,12 +790,12 @@ func TestExecution_Call_Successful(t *testing.T) {
 			WithGasProvided(100000).
 			WithFunction(increment).
 			Build()).
-		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub) {
 			stubBlockchainHook.GetStorageDataCalled = func(scAddress []byte, key []byte) ([]byte, uint32, error) {
 				return big.NewInt(1001).Bytes(), 0, nil
 			}
 		}).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				Storage(
 					testcommon.CreateStoreEntry(testcommon.ParentAddress).WithKey(counterKey).WithValue(big.NewInt(1002).Bytes()),
@@ -851,7 +851,7 @@ func TestExecution_ManagedBuffers(t *testing.T) {
 			WithGasProvided(100000).
 			WithFunction(mBuffer[functionNumber]). // mBufferMethod
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				ReturnData(
 					managedBuffer,
@@ -872,7 +872,7 @@ func TestExecution_ManagedBuffers(t *testing.T) {
 			WithFunction(mBuffer[functionNumber]). // mBufferNewTest
 			WithArguments([]byte{byte(numberOfReps)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				ReturnData(
 					[]byte{byte(numberOfReps - 1)})
@@ -889,7 +889,7 @@ func TestExecution_ManagedBuffers(t *testing.T) {
 			WithFunction(mBuffer[functionNumber]). // mBufferNewFromBytesTest
 			WithArguments([]byte{byte(numberOfReps)}, []byte{byte(lengthOfBuffer)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				ReturnData(
 					managedBuffer)
@@ -905,7 +905,7 @@ func TestExecution_ManagedBuffers(t *testing.T) {
 			WithFunction(mBuffer[functionNumber]). // mBufferSetRandomTest
 			WithArguments([]byte{byte(numberOfReps)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			randReader := buildRandomizer(host)
 
 			randomBuffer := make([]byte, numberOfReps)
@@ -926,7 +926,7 @@ func TestExecution_ManagedBuffers(t *testing.T) {
 			WithFunction(mBuffer[functionNumber]). // mBufferGetLengthTest
 			WithArguments([]byte{byte(numberOfReps)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				ReturnData(
 					[]byte{byte(numberOfReps)})
@@ -942,7 +942,7 @@ func TestExecution_ManagedBuffers(t *testing.T) {
 			WithFunction(mBuffer[functionNumber]). // mBufferGetBytesTest
 			WithArguments([]byte{byte(numberOfReps)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			randReader := buildRandomizer(host)
 
 			randomBuffer := make([]byte, numberOfReps)
@@ -963,7 +963,7 @@ func TestExecution_ManagedBuffers(t *testing.T) {
 			WithFunction(mBuffer[functionNumber]). // mBufferAppendTest
 			WithArguments([]byte{byte(numberOfReps)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			randReader := buildRandomizer(host)
 
 			finalBuffer := make([]byte, 0)
@@ -986,7 +986,7 @@ func TestExecution_ManagedBuffers(t *testing.T) {
 			WithFunction(mBuffer[functionNumber]). // mBufferToBigIntUnsignedTest
 			WithArguments([]byte{byte(numberOfReps)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			randReader := buildRandomizer(host)
 
 			randomBuffer := make([]byte, numberOfReps)
@@ -1007,7 +1007,7 @@ func TestExecution_ManagedBuffers(t *testing.T) {
 			WithFunction(mBuffer[functionNumber]). // mBufferToBigIntSignedTest
 			WithArguments([]byte{byte(numberOfReps)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			randReader := buildRandomizer(host)
 
 			randomBuffer := make([]byte, numberOfReps)
@@ -1028,7 +1028,7 @@ func TestExecution_ManagedBuffers(t *testing.T) {
 			WithFunction(mBuffer[functionNumber]). // mBufferFromBigIntUnsignedTest
 			WithArguments([]byte{byte(numberOfReps)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			randReader := buildRandomizer(host)
 
 			randomBuffer := make([]byte, numberOfReps)
@@ -1049,7 +1049,7 @@ func TestExecution_ManagedBuffers(t *testing.T) {
 			WithFunction(mBuffer[functionNumber]). // mBufferFromBigIntSignedTest
 			WithArguments([]byte{byte(numberOfReps)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			randReader := buildRandomizer(host)
 
 			randomBuffer := make([]byte, numberOfReps)
@@ -1070,7 +1070,7 @@ func TestExecution_ManagedBuffers(t *testing.T) {
 			WithFunction(mBuffer[functionNumber]). // mBufferStorageStoreTest
 			WithArguments([]byte{byte(numberOfReps)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			randReader := buildRandomizer(host)
 
 			lastRandomBuffer := make([]byte, numberOfReps)
@@ -1105,7 +1105,7 @@ func TestExecution_ManagedBuffers(t *testing.T) {
 			WithFunction(mBuffer[functionNumber]). // mBufferStorageLoadTest
 			WithArguments([]byte{byte(numberOfReps)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			randReader := buildRandomizer(host)
 
 			lastRandomBuffer := make([]byte, numberOfReps)
@@ -1171,7 +1171,7 @@ func runTestMBufferSetByteSliceDeploy(t *testing.T, enabled bool, retCode vmcomm
 
 	testcommon.BuildInstanceCreatorTest(t).
 		WithInput(input).
-		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub) {
 			if !enabled {
 				enableEpochsHandler, _ := host.EnableEpochsHandler().(*worldmock.EnableEpochsHandlerStub)
 				enableEpochsHandler.IsFlagEnabledCalled = func(flag core.EnableEpochFlag) bool {
@@ -1179,7 +1179,7 @@ func runTestMBufferSetByteSliceDeploy(t *testing.T, enabled bool, retCode vmcomm
 				}
 			}
 		}).
-		AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(blockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ReturnCode(retCode)
 		})
 
@@ -1202,7 +1202,7 @@ func runTestMBufferSetByteSlice(
 			WithFunction("mBufferSetByteSliceTest").
 			WithArguments([]byte{byte(startPos)}, []byte{byte(copyLen)}).
 			Build()).
-		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub) {
 			if !enabled {
 				enableEpochsHandler, _ := host.EnableEpochsHandler().(*worldmock.EnableEpochsHandlerStub)
 				enableEpochsHandler.IsFlagEnabledCalled = func(flag core.EnableEpochFlag) bool {
@@ -1210,7 +1210,7 @@ func runTestMBufferSetByteSlice(
 				}
 			}
 		}).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ReturnCode(retCode)
 			if retCode == vmcommon.Ok {
 				verify.ReturnData(expectedReturn)
@@ -1257,10 +1257,10 @@ func callCustomSCAndGetGasUsed(t *testing.T, locals uint64) (uint64, *config.Gas
 			WithGasProvided(gasLimit).
 			WithFunction("answer").
 			Build()).
-		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub) {
 			gasSchedule = host.Metering().GasSchedule()
 		}).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			compilationCost := uint64(len(code)) * gasSchedule.BaseOperationCost.CompilePerByte
 			gasUsed = gasLimit - verify.VmOutput.GasRemaining - compilationCost
 			verify.Ok()
@@ -1303,7 +1303,7 @@ func TestExecution_ExecuteOnSameContext_Simple(t *testing.T) {
 			WithFunction(parentFunctionChildCall).
 			WithGasProvided(testcommon.GasProvided).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			expectedCost := executionCost
 			if host.Runtime().FixRawHooksCopyGasLimits() {
 				expectedCost += 938
@@ -1333,7 +1333,7 @@ func TestExecution_Call_Breakpoints(t *testing.T) {
 			WithFunction("testFunc").
 			WithArguments([]byte{15}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				ReturnData([]byte{100})
 		})
@@ -1351,7 +1351,7 @@ func TestExecution_Call_Breakpoints_UserError(t *testing.T) {
 			WithFunction("testFunc").
 			WithArguments([]byte{1}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.UserError().
 				ReturnData().
 				ReturnMessage("exit here")
@@ -1370,7 +1370,7 @@ func TestExecution_ExecuteOnSameContext_Prepare(t *testing.T) {
 			WithFunction("parentFunctionPrepare").
 			WithGasProvided(testcommon.GasProvided).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				GasUsed(testcommon.ParentAddress, 3404).
 				Balance(testcommon.ParentAddress, 1000).
@@ -1403,7 +1403,7 @@ func TestExecution_ExecuteOnSameContext_Wrong(t *testing.T) {
 			WithFunction("parentFunctionWrongCall").
 			WithGasProvided(testcommon.GasProvided).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ExecutionFailed().
 				ReturnMessage("account not found").
 				GasRemaining(0)
@@ -1440,7 +1440,7 @@ func TestExecution_ExecuteOnSameContext_OutOfGas(t *testing.T) {
 			WithFunction("parentFunctionChildCall_OutOfGas").
 			WithGasProvided(testcommon.GasProvided).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.OutOfGas().
 				ReturnMessage(vmhost.ErrNotEnoughGas.Error()).
 				HasRuntimeErrors(vmhost.ErrNotEnoughGas.Error()).
@@ -1483,7 +1483,7 @@ func TestExecution_ExecuteOnSameContext_Successful(t *testing.T) {
 			WithFunction(parentFunctionChildCall).
 			WithGasProvided(testcommon.GasProvided).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			expectedParentGasUsed := uint64(7497)
 			extraCopyGas := uint64(0)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
@@ -1549,7 +1549,7 @@ func TestExecution_ExecuteOnSameContext_Successful_BigInts(t *testing.T) {
 			WithFunction("parentFunctionChildCall_BigInts").
 			WithGasProvided(testcommon.GasProvided).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			extraCopyGas := uint64(0)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
 				extraCopyGas = 33
@@ -1622,7 +1622,7 @@ func TestExecution_ExecuteOnSameContext_Recursive_Direct(t *testing.T) {
 			WithGasProvided(testcommon.GasProvided).
 			WithArguments([]byte{byte(recursiveCalls)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			expectedGasUsed := uint64(41149)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
 				expectedGasUsed = 41225
@@ -1651,7 +1651,7 @@ func TestExecution_ExecuteOnSameContext_Recursive_Direct_ErrMaxInstances(t *test
 			WithGasProvided(testcommon.GasProvided).
 			WithArguments([]byte{recursiveCalls}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ExecutionFailed().
 				ReturnMessage(vmhost.ErrExecutionFailed.Error()).
 				HasRuntimeErrors(vmhost.ErrMaxInstancesReached.Error(), vmhost.ErrExecutionFailed.Error()).
@@ -1725,7 +1725,7 @@ func TestExecution_ExecuteOnSameContext_Recursive_Mutual_Methods(t *testing.T) {
 			WithGasProvided(testcommon.GasProvided).
 			WithArguments([]byte{byte(recursiveCalls)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			expectedGasUsed := uint64(45387)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
 				expectedGasUsed = 45495
@@ -1801,7 +1801,7 @@ func TestExecution_ExecuteOnSameContext_Recursive_Mutual_SCs(t *testing.T) {
 			WithGasProvided(testcommon.GasProvided).
 			WithArguments([]byte{byte(recursiveCalls)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			expectedGasUsed := uint64(24570)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
 				expectedGasUsed = 24643
@@ -1841,7 +1841,7 @@ func TestExecution_ExecuteOnSameContext_Recursive_Mutual_SCs_OutOfGas(t *testing
 			WithGasProvided(10000).
 			WithArguments([]byte{recursiveCalls}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.OutOfGas().
 				ReturnMessage(vmhost.ErrNotEnoughGas.Error()).
 				HasRuntimeErrors(vmhost.ErrNotEnoughGas.Error()).
@@ -1866,7 +1866,7 @@ func TestExecution_ExecuteOnDestContext_Prepare(t *testing.T) {
 			WithFunction("parentFunctionPrepare").
 			WithGasProvided(testcommon.GasProvided).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				Balance(testcommon.ParentAddress, 1000).
 				BalanceDelta(testcommon.ParentAddress, -testcommon.ParentTransferValue).
@@ -1902,7 +1902,7 @@ func TestExecution_ExecuteOnDestContext_Wrong(t *testing.T) {
 			WithFunction("parentFunctionWrongCall").
 			WithGasProvided(testcommon.GasProvided).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ExecutionFailed().
 				ReturnMessage("account not found").
 				GasRemaining(0)
@@ -1940,7 +1940,7 @@ func TestExecution_ExecuteOnDestContext_OutOfGas(t *testing.T) {
 			WithFunction("parentFunctionChildCall_OutOfGas").
 			WithGasProvided(testcommon.GasProvided).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.OutOfGas().
 				ReturnMessage(vmhost.ErrNotEnoughGas.Error()).
 				HasRuntimeErrors(vmhost.ErrNotEnoughGas.Error()).
@@ -1956,8 +1956,8 @@ func TestExecution_ExecuteOnDestContext_NoFailExecution_WithReturnData(t *testin
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("callChild", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("callChild", func() *mock.InstanceMock {
 						host := parentInstance.Host
 
 						bufHandle := host.ManagedTypes().NewManagedBuffer()
@@ -1985,8 +1985,8 @@ func TestExecution_ExecuteOnDestContext_NoFailExecution_WithReturnData(t *testin
 			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("childFunction", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("childFunction", func() *mock.InstanceMock {
 						host := parentInstance.Host
 
 						host.Output().Finish([]byte("child ok"))
@@ -2019,8 +2019,8 @@ func TestExecution_ExecuteOnDestContext_NoFailExecution_WithError(t *testing.T) 
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("callChild", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("callChild", func() *mock.InstanceMock {
 						host := parentInstance.Host
 
 						returnVal := vmhooks.ManagedExecuteOnDestContextWithErrorReturnWithHost(
@@ -2041,8 +2041,8 @@ func TestExecution_ExecuteOnDestContext_NoFailExecution_WithError(t *testing.T) 
 			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("childFunction", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("childFunction", func() *mock.InstanceMock {
 						host := parentInstance.Host
 
 						host.Runtime().FailExecution(errors.New("child failed"))
@@ -2076,8 +2076,8 @@ func TestExecution_TransferESTDNFTExecute_NoFailExecution_WithReturnData(t *test
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("callChild", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("callChild", func() *mock.InstanceMock {
 						host := parentInstance.Host
 
 						returnVal := vmhooks.TransferESDTNFTExecuteWithTypedArgsWithFailure(
@@ -2105,8 +2105,8 @@ func TestExecution_TransferESTDNFTExecute_NoFailExecution_WithReturnData(t *test
 			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("childFunction", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("childFunction", func() *mock.InstanceMock {
 						host := parentInstance.Host
 
 						host.Output().Finish([]byte("child ok"))
@@ -2141,8 +2141,8 @@ func TestExecution_TransferESTDNFTExecute_NoFailExecution_WithError(t *testing.T
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("callChild", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("callChild", func() *mock.InstanceMock {
 						host := parentInstance.Host
 
 						returnVal := vmhooks.TransferESDTNFTExecuteWithTypedArgsWithFailure(
@@ -2163,8 +2163,8 @@ func TestExecution_TransferESTDNFTExecute_NoFailExecution_WithError(t *testing.T
 			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("childFunction", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("childFunction", func() *mock.InstanceMock {
 						host := parentInstance.Host
 
 						host.Runtime().FailExecution(errors.New("child failed"))
@@ -2197,8 +2197,8 @@ func TestExecution_TransferESDTNFTExecute_RollbackOnFailure(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("callChild", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("callChild", func() *mock.InstanceMock {
 						host := parentInstance.Host
 
 						returnVal := vmhooks.TransferESDTNFTExecuteWithTypedArgsWithFailure(
@@ -2219,8 +2219,8 @@ func TestExecution_TransferESDTNFTExecute_RollbackOnFailure(t *testing.T) {
 			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("childFunction", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("childFunction", func() *mock.InstanceMock {
 						host := parentInstance.Host
 
 						host.Runtime().FailExecution(errors.New("child failed"))
@@ -2269,7 +2269,7 @@ func TestExecution_ExecuteOnDestContext_Successful(t *testing.T) {
 			WithFunction(parentFunctionChildCall).
 			WithGasProvided(testcommon.GasProvided).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			expectedParentGasUsed := uint64(19730)
 			expectedChildExecCost := childExecutionCost
 			extraParentCopyGas := uint64(0)
@@ -2336,7 +2336,7 @@ func TestExecution_ExecuteOnDestContext_Successful_ChildReturns(t *testing.T) {
 			WithFunction("parentFunctionChildCall_ReturnedData").
 			WithGasProvided(testcommon.GasProvided).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			expectedParentGasUsed := uint64(4652)
 			expectedChildExecCost := childExecutionCost
 			expectedParentAfterCost := parentGasAfterExecuteAPI
@@ -2474,7 +2474,7 @@ func TestExecution_ExecuteOnDestContext_Successful_BigInts(t *testing.T) {
 			WithFunction("parentFunctionChildCall_BigInts").
 			WithGasProvided(testcommon.GasProvided).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			expectedParentGasUsed := uint64(4366)
 			extraParentCopyGas := uint64(0)
 			expectedChildGasUsed := uint64(2259)
@@ -2540,7 +2540,7 @@ func TestExecution_ExecuteOnDestContext_Recursive_Direct(t *testing.T) {
 			WithGasProvided(testcommon.GasProvided).
 			WithArguments([]byte{byte(recursiveCalls)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			expectedGasUsed := uint64(45468)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
 				expectedGasUsed = 45559
@@ -2603,7 +2603,7 @@ func TestExecution_ExecuteOnDestContext_Recursive_Mutual_Methods(t *testing.T) {
 			WithGasProvided(testcommon.GasProvided).
 			WithArguments([]byte{byte(recursiveCalls)}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			expectedGasUsed := uint64(54023)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
 				expectedGasUsed = 54167
@@ -2683,7 +2683,7 @@ func TestExecution_ExecuteOnDestContext_Recursive_Mutual_SCs(t *testing.T) {
 			Build())
 
 	for i := 0; i < 1; i++ {
-		testCase.AndAssertResultsWithoutReset(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		testCase.AndAssertResultsWithoutReset(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			expectedParentGas := uint64(22703)
 			expectedChildGas := uint64(20874)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
@@ -2731,7 +2731,7 @@ func TestExecution_ExecuteOnDestContext_Recursive_Mutual_SCs_OutOfGas(t *testing
 			WithGasProvided(10000).
 			WithArguments([]byte{recursiveCalls}).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.OutOfGas().
 				ReturnMessage(vmhost.ErrNotEnoughGas.Error()).
 				HasRuntimeErrors(vmhost.ErrNotEnoughGas.Error()).
@@ -2852,7 +2852,7 @@ func TestExecution_ExecuteOnDestContextByCaller_SimpleTransfer(t *testing.T) {
 			WithFunction("call_child").
 			WithGasProvided(2000).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ReturnCode(vmcommon.ContractInvalid)
 		})
 }
@@ -2883,10 +2883,10 @@ func TestExecution_AsyncCall_GasLimitConsumed_NoGasLeftForAsyncSave(t *testing.T
 				WithGasProvided(gasProvided).
 				WithArguments([]byte{0}).
 				Build()).
-			WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+			WithSetup(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub) {
 				stubBlockchainHook.GetUserAccountCalled = func(scAddress []byte) (vmcommon.UserAccountHandler, error) {
 					if bytes.Equal(scAddress, testcommon.ParentAddress) {
-						return &contextmock.StubAccount{
+						return &mock.StubAccount{
 							Address: testcommon.ParentAddress,
 							Balance: big.NewInt(1000),
 						}, nil
@@ -2906,7 +2906,7 @@ func TestExecution_AsyncCall_GasLimitConsumed_NoGasLeftForAsyncSave(t *testing.T
 					return 1
 				}
 			}).
-			AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+			AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 				verify.Ok() // no async save is done for legacy
 			})
 	}
@@ -2932,10 +2932,10 @@ func TestExecution_AsyncCall_GasLimitConsumed_Ok(t *testing.T) {
 			WithArguments([]byte{0}).
 			WithCurrentTxHash(make([]byte, vmhost.AddressSize)).
 			Build()).
-		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub) {
 			stubBlockchainHook.GetUserAccountCalled = func(scAddress []byte) (vmcommon.UserAccountHandler, error) {
 				if bytes.Equal(scAddress, testcommon.ParentAddress) {
-					return &contextmock.StubAccount{
+					return &mock.StubAccount{
 						Address: testcommon.ParentAddress,
 						Balance: big.NewInt(1000),
 					}, nil
@@ -2955,7 +2955,7 @@ func TestExecution_AsyncCall_GasLimitConsumed_Ok(t *testing.T) {
 				return 1
 			}
 		}).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				GasRemaining(0)
 		})
@@ -2980,7 +2980,7 @@ func TestExecution_ManagedTransferAndExecuteWithReturnError(t *testing.T) {
 			WithArguments(testcommon.ChildAddress).
 			WithGasProvided(10000000000).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ReturnCode(vmcommon.Ok)
 		})
 }
@@ -3024,10 +3024,10 @@ func TestExecution_AsyncCall(t *testing.T) {
 			WithGasProvided(116000).
 			WithArguments([]byte{0}).
 			Build()).
-		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub) {
 
 		}).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			expectedParentGas := uint64(4159)
 			expectedChildGas := uint64(1297)
 			expectedRemaining := uint64(110544)
@@ -3089,10 +3089,10 @@ func TestExecution_AsyncCall_ChildFails(t *testing.T) {
 			WithArguments([]byte{1}).
 			WithCurrentTxHash(txHash).
 			Build()).
-		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub) {
 			host.Metering().GasSchedule().BaseOpsAPICost.AsyncCallbackGasLock = 3000
 		}).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			expectedParentGas := uint64(997159)
 			expectedRemaining := uint64(2841)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
@@ -3128,7 +3128,7 @@ func TestExecution_AsyncCall_Promises(t *testing.T) {
 			WithGasProvided(116000).
 			WithArguments([]byte{0}, big.NewInt(2000).Bytes(), big.NewInt(1000).Bytes()).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			expectedParentGas := uint64(5375)
 			expectedChildGas := uint64(1297)
 			expectedRemaining := uint64(109328)
@@ -3183,10 +3183,10 @@ func TestExecution_AsyncCall_Promises_ChildFails(t *testing.T) {
 			WithArguments([]byte{1}, big.NewInt(2000).Bytes(), big.NewInt(1000).Bytes()).
 			WithCurrentTxHash(txHash).
 			Build()).
-		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub) {
 			host.Metering().GasSchedule().BaseOpsAPICost.AsyncCallbackGasLock = 3000
 		}).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			expectedParentGas := uint64(7252)
 			expectedRemaining := uint64(992748)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
@@ -3230,7 +3230,7 @@ func TestExecution_AsyncCall_CallBackFails(t *testing.T) {
 			WithArguments([]byte{0, 3}).
 			WithCurrentTxHash(txHash).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			expectedParentGas := uint64(198656)
 			expectedChildGas := uint64(1297)
 			if host.Runtime().FixRawHooksCopyGasLimits() {
@@ -3292,9 +3292,9 @@ func TestExecution_AsyncCall_Promises_CallBackFails(t *testing.T) {
 			WithArguments([]byte{0, 3}, big.NewInt(2000).Bytes(), big.NewInt(1000).Bytes()).
 			WithCurrentTxHash(txHash).
 			Build()).
-		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub) {
 		}).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			expectedParentGas := uint64(106813)
 			expectedChildGas := uint64(1297)
 			expectedRemaining := uint64(91890)
@@ -3354,7 +3354,7 @@ func TestExecution_CreateNewContract_Success(t *testing.T) {
 			WithArguments([]byte{'A'}, []byte{0}).
 			WithCurrentTxHash([]byte("txhash")).
 			Build()).
-		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub) {
 			stubBlockchainHook.GetStorageDataCalled = func(address []byte, key []byte) ([]byte, uint32, error) {
 				if bytes.Equal(address, testcommon.ParentAddress) {
 					if bytes.Equal(key, []byte{'A'}) {
@@ -3365,7 +3365,7 @@ func TestExecution_CreateNewContract_Success(t *testing.T) {
 				return nil, 0, vmhost.ErrInvalidAccount
 			}
 		}).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			expectedGasUsed := uint64(16395)
 			expectedChildGas := uint64(590)
 			expectedGasRemaining := uint64(983015)
@@ -3418,7 +3418,7 @@ func TestExecution_DeployNewContractFromExistingCode_Success(t *testing.T) {
 			WithArguments(sourceAddress).
 			WithGasProvided(1_000_000).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				Code(generatedNewAddress, sourceCode).
 				CodeMetadata(generatedNewAddress, testcommon.DefaultCodeMetadata).
@@ -3465,7 +3465,7 @@ func TestExecution_UpgradeContractFromExistingCode_Success(t *testing.T) {
 			WithArguments(initialAddress, sourceAddress).
 			WithGasProvided(1_000_000).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				ReturnData(
 					// returned by the replaced contract code
@@ -3489,7 +3489,7 @@ func TestExecution_CreateNewContract_Fail(t *testing.T) {
 			WithGasProvided(1_000_000).
 			WithArguments([]byte{'A'}, []byte{1}).
 			Build()).
-		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub) {
 			stubBlockchainHook.GetStorageDataCalled = func(address []byte, key []byte) ([]byte, uint32, error) {
 				if bytes.Equal(address, testcommon.ParentAddress) {
 					if bytes.Equal(key, []byte{'A'}) {
@@ -3500,7 +3500,7 @@ func TestExecution_CreateNewContract_Fail(t *testing.T) {
 				return nil, 0, vmhost.ErrInvalidAccount
 			}
 		}).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ExecutionFailed().
 				ReturnMessage("error signalled by smartcontract")
 		})
@@ -3525,13 +3525,13 @@ func TestExecution_CreateNewContract_IsSmartContract(t *testing.T) {
 
 	testcommon.BuildInstanceCreatorTest(t).
 		WithInput(input).
-		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub) {
 			stubBlockchainHook.GetUserAccountCalled = func(address []byte) (vmcommon.UserAccountHandler, error) {
 				strAddress := string(address)
 				if strAddress == string(childAddress) {
 					return nil, errors.New("not found")
 				}
-				return &contextmock.StubAccount{
+				return &mock.StubAccount{
 					Nonce: 24,
 				}, nil
 			}
@@ -3546,7 +3546,7 @@ func TestExecution_CreateNewContract_IsSmartContract(t *testing.T) {
 				return isSmartContract
 			}
 		}).
-		AndAssertResults(func(blockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(blockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				ReturnData([]byte("succ")). /* returned from child contract init */
 				Logs(vmcommon.LogEntry{
@@ -3563,8 +3563,8 @@ func TestExecution_Mocked_Wasmer_Instances(t *testing.T) {
 		WithContracts(
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(1000).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("callChild", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("callChild", func() *mock.InstanceMock {
 						host := parentInstance.Host
 						host.Output().Finish([]byte("parent returns this"))
 						_ = host.Metering().UseGasBounded(500)
@@ -3587,8 +3587,8 @@ func TestExecution_Mocked_Wasmer_Instances(t *testing.T) {
 				}),
 			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(0).
-				WithMethods(func(childInstance *contextmock.InstanceMock, config interface{}) {
-					childInstance.AddMockMethod("doSomething", func() *contextmock.InstanceMock {
+				WithMethods(func(childInstance *mock.InstanceMock, config interface{}) {
+					childInstance.AddMockMethod("doSomething", func() *mock.InstanceMock {
 						host := childInstance.Host
 						host.Output().Finish([]byte("child returns this"))
 						_ = host.Metering().UseGasBounded(100)
@@ -3626,10 +3626,10 @@ func TestExecution_Mocked_Warm_Instances_Same_Contract_Same_Address(t *testing.T
 		WithContracts(
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(1000).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("callChild", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("callChild", func() *mock.InstanceMock {
 						host := parentInstance.Host
-						instance := contextmock.GetMockInstance(host)
+						instance := mock.GetMockInstance(host)
 
 						vmhooks.FailExecution(host, vmhost.ErrNotEnoughGas)
 
@@ -3644,9 +3644,9 @@ func TestExecution_Mocked_Warm_Instances_Same_Contract_Same_Address(t *testing.T
 
 						return instance
 					})
-					parentInstance.AddMockMethod("doSomething", func() *contextmock.InstanceMock {
+					parentInstance.AddMockMethod("doSomething", func() *mock.InstanceMock {
 						host := parentInstance.Host
-						instance := contextmock.GetMockInstance(host)
+						instance := mock.GetMockInstance(host)
 						host.Runtime().SignalUserError("my user error")
 						return instance
 					})
@@ -3669,10 +3669,10 @@ func TestExecution_Mocked_Warm_Instances_Same_Contract_Different_Address(t *test
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(1000).
 				WithCodeHash(UniqueCodeHash).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("callChild", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("callChild", func() *mock.InstanceMock {
 						host := parentInstance.Host
-						instance := contextmock.GetMockInstance(host)
+						instance := mock.GetMockInstance(host)
 
 						vmhooks.FailExecution(host, vmhost.ErrNotEnoughGas)
 
@@ -3691,10 +3691,10 @@ func TestExecution_Mocked_Warm_Instances_Same_Contract_Different_Address(t *test
 			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(1000).
 				WithCodeHash(UniqueCodeHash).
-				WithMethods(func(childInstance *contextmock.InstanceMock, config interface{}) {
-					childInstance.AddMockMethod("doSomething", func() *contextmock.InstanceMock {
+				WithMethods(func(childInstance *mock.InstanceMock, config interface{}) {
+					childInstance.AddMockMethod("doSomething", func() *mock.InstanceMock {
 						host := childInstance.Host
-						instance := contextmock.GetMockInstance(host)
+						instance := mock.GetMockInstance(host)
 						host.Runtime().SignalUserError("my user error")
 						return instance
 					})
@@ -3719,10 +3719,10 @@ func TestExecution_Mocked_ClearReturnData(t *testing.T) {
 		WithContracts(
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(1000).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("callChild", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("callChild", func() *mock.InstanceMock {
 						host := parentInstance.Host
-						instance := contextmock.GetMockInstance(host)
+						instance := mock.GetMockInstance(host)
 						childInput := testcommon.DefaultTestContractCallInput()
 						childInput.CallerAddr = testcommon.ParentAddress
 						childInput.RecipientAddr = testcommon.ChildAddress
@@ -3787,10 +3787,10 @@ func TestExecution_Mocked_ClearReturnData(t *testing.T) {
 				}),
 			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(0).
-				WithMethods(func(childInstance *contextmock.InstanceMock, config interface{}) {
-					childInstance.AddMockMethod("doSomething", func() *contextmock.InstanceMock {
+				WithMethods(func(childInstance *mock.InstanceMock, config interface{}) {
+					childInstance.AddMockMethod("doSomething", func() *mock.InstanceMock {
 						host := childInstance.Host
-						instance := contextmock.GetMockInstance(host)
+						instance := mock.GetMockInstance(host)
 						host.Output().Finish([]byte(zero))
 						host.Output().Finish([]byte(one))
 						host.Output().Finish([]byte(two))
@@ -3864,7 +3864,7 @@ func runMemGrowTest(
 			WithFunction("memGrowDelta").
 			WithArguments(repsBytes, deltaBytes).
 			Build()).
-		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub) {
 			// the limits are part of the executor's instance config, which a gas schedule change
 			// rebuilds; changing the host's parsed gas schedule alone would not reach the executor
 			gasSchedule := copyGasScheduleMap(host.GetGasScheduleMap())
@@ -3872,7 +3872,7 @@ func runMemGrowTest(
 			gasSchedule["WASMOpcodeCost"]["MaxMemoryGrowDelta"] = uint64(maxMemGrowDelta)
 			host.GasScheduleChange(gasSchedule)
 		}).
-		AndAssertResults(func(host vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, _ *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ReturnCode(expectedRetCode)
 			if expectedRetCode == vmcommon.ExecutionFailed {
 				vmOutput := verify.VmOutput
@@ -3908,7 +3908,7 @@ func TestExecution_Opcodes_MemGrowWrongIndex(t *testing.T) {
 			WithFunction("memGrowWrongIndex").
 			WithArguments(repsBytes).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, _ *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ContractInvalid()
 		})
 }
@@ -3926,7 +3926,7 @@ func TestExecution_Opcodes_MemorySize(t *testing.T) {
 			WithFunction("memSize").
 			WithArguments(repsBytes).
 			Build()).
-		AndAssertResults(func(host vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, _ *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok()
 		})
 }
@@ -3950,7 +3950,7 @@ func TestExecutionRuntimeCodeSizeUpgradeContract(t *testing.T) {
 			Build())
 
 	testCase.
-		AndAssertResultsWithoutReset(func(host vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResultsWithoutReset(func(host vmhost.VMHost, _ *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok()
 			require.Equal(t,
 				uint64(len(oldCode)),
@@ -3966,7 +3966,7 @@ func TestExecutionRuntimeCodeSizeUpgradeContract(t *testing.T) {
 			WithArguments(newCode, testcommon.DefaultCodeMetadata).
 			Build())
 
-	testCase.AndAssertResultsWithoutReset(func(host vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+	testCase.AndAssertResultsWithoutReset(func(host vmhost.VMHost, _ *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 		verify.Ok()
 		require.Equal(t,
 			expectedCodeSize,
@@ -3993,42 +3993,42 @@ func TestExecution_WarmInstance_ExecutionStatus(t *testing.T) {
 	vmInputExecutionFailed := makeInput(2)
 
 	testCase.WithInput(vmInputOk).
-		AndAssertResultsWithoutReset(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResultsWithoutReset(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().ReturnData([]byte{100}).ReturnMessage("")
 		})
 
 	testCase.WithInput(vmInputUserError).
-		AndAssertResultsWithoutReset(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResultsWithoutReset(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.UserError().ReturnData().ReturnMessage("exit here")
 		})
 
 	testCase.WithInput(vmInputOk).
-		AndAssertResultsWithoutReset(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResultsWithoutReset(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().ReturnData([]byte{100}).ReturnMessage("")
 		})
 
 	testCase.WithInput(vmInputExecutionFailed).
-		AndAssertResultsWithoutReset(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResultsWithoutReset(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ExecutionFailed().ReturnData().ReturnMessage("execution failed")
 		})
 
 	testCase.WithInput(vmInputExecutionFailed).
-		AndAssertResultsWithoutReset(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResultsWithoutReset(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ExecutionFailed().ReturnData().ReturnMessage("execution failed")
 		})
 
 	testCase.WithInput(vmInputExecutionFailed).
-		AndAssertResultsWithoutReset(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResultsWithoutReset(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ExecutionFailed().ReturnData().ReturnMessage("execution failed")
 		})
 
 	testCase.WithInput(vmInputExecutionFailed).
-		AndAssertResultsWithoutReset(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResultsWithoutReset(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ExecutionFailed().ReturnData().ReturnMessage("execution failed")
 		})
 
 	testCase.WithInput(vmInputOk).
-		AndAssertResultsWithoutReset(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResultsWithoutReset(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().ReturnData([]byte{100}).ReturnMessage("")
 		})
 }
@@ -4038,8 +4038,8 @@ func TestExecution_Mocked_OnSameFollowedByOnDest(t *testing.T) {
 		WithContracts(
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(1000).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("callChild", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("callChild", func() *mock.InstanceMock {
 						host := parentInstance.Host
 						host.Output().Finish([]byte("parent returns this"))
 						_ = host.Metering().UseGasBounded(500)
@@ -4049,8 +4049,8 @@ func TestExecution_Mocked_OnSameFollowedByOnDest(t *testing.T) {
 				}),
 			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(100).
-				WithMethods(func(childInstance *contextmock.InstanceMock, config interface{}) {
-					childInstance.AddMockMethod("doSomething", func() *contextmock.InstanceMock {
+				WithMethods(func(childInstance *mock.InstanceMock, config interface{}) {
+					childInstance.AddMockMethod("doSomething", func() *mock.InstanceMock {
 						host := childInstance.Host
 						host.Output().Finish([]byte("child returns this"))
 						_ = host.Metering().UseGasBounded(100)
@@ -4060,8 +4060,8 @@ func TestExecution_Mocked_OnSameFollowedByOnDest(t *testing.T) {
 				}),
 			testcommon.CreateMockContract(testcommon.NephewAddress).
 				WithBalance(0).
-				WithMethods(func(nephewInstance *contextmock.InstanceMock, config interface{}) {
-					nephewInstance.AddMockMethod("doSomethingNephew", func() *contextmock.InstanceMock {
+				WithMethods(func(nephewInstance *mock.InstanceMock, config interface{}) {
+					nephewInstance.AddMockMethod("doSomethingNephew", func() *mock.InstanceMock {
 						host := nephewInstance.Host
 						host.Output().Finish([]byte("newphew returns this"))
 						caller := host.Runtime().GetVMInput().CallerAddr

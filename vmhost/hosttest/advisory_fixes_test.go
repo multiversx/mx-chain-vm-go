@@ -11,7 +11,7 @@ import (
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	"github.com/multiversx/mx-chain-vm-common-go/builtInFunctions"
 	"github.com/multiversx/mx-chain-vm-go/config"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
@@ -76,8 +76,8 @@ func TestHost_TransferExecuteAndCallbacklessAsync_PersistGas(t *testing.T) {
 					WithContracts(
 						testcommon.CreateMockContract(testcommon.ParentAddress).
 							WithBalance(100_000_000).
-							WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-								parentInstance.AddMockMethod("doTransfer", func() *contextmock.InstanceMock {
+							WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+								parentInstance.AddMockMethod("doTransfer", func() *mock.InstanceMock {
 									host := parentInstance.Host
 									gasBefore := host.Metering().GasLeft()
 									res := vmhooks.TransferValueExecuteWithTypedArgs(
@@ -92,10 +92,10 @@ func TestHost_TransferExecuteAndCallbacklessAsync_PersistGas(t *testing.T) {
 									gasUsed = gasBefore - host.Metering().GasLeft()
 									return parentInstance
 								})
-								parentInstance.AddMockMethod("onSuccess", func() *contextmock.InstanceMock {
+								parentInstance.AddMockMethod("onSuccess", func() *mock.InstanceMock {
 									return parentInstance
 								})
-								parentInstance.AddMockMethod("onError", func() *contextmock.InstanceMock {
+								parentInstance.AddMockMethod("onError", func() *mock.InstanceMock {
 									return parentInstance
 								})
 							}),
@@ -134,8 +134,8 @@ func TestHost_TransferExecuteAndCallbacklessAsync_PersistGas(t *testing.T) {
 					WithContracts(
 						testcommon.CreateMockContract(testcommon.ParentAddress).
 							WithBalance(100_000_000).
-							WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-								parentInstance.AddMockMethod("doFireAndForget", func() *contextmock.InstanceMock {
+							WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+								parentInstance.AddMockMethod("doFireAndForget", func() *mock.InstanceMock {
 									host := parentInstance.Host
 									gasBefore := host.Metering().GasLeft()
 									res := vmhooks.CreateAsyncCallWithTypedArgs(
@@ -153,10 +153,10 @@ func TestHost_TransferExecuteAndCallbacklessAsync_PersistGas(t *testing.T) {
 									gasUsed = gasBefore - host.Metering().GasLeft()
 									return parentInstance
 								})
-								parentInstance.AddMockMethod("onSuccess", func() *contextmock.InstanceMock {
+								parentInstance.AddMockMethod("onSuccess", func() *mock.InstanceMock {
 									return parentInstance
 								})
-								parentInstance.AddMockMethod("onError", func() *contextmock.InstanceMock {
+								parentInstance.AddMockMethod("onError", func() *mock.InstanceMock {
 									return parentInstance
 								})
 							}),
@@ -313,8 +313,8 @@ func TestHost_ExecuteSyncCallback_SurvivesOversizedCalleeReturnData(t *testing.T
 				WithContracts(
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100_000_000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-							parentInstance.AddMockMethod("callChild", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+							parentInstance.AddMockMethod("callChild", func() *mock.InstanceMock {
 								host := parentInstance.Host
 								res := vmhooks.CreateAsyncCallWithTypedArgs(
 									host,
@@ -330,11 +330,11 @@ func TestHost_ExecuteSyncCallback_SurvivesOversizedCalleeReturnData(t *testing.T
 								require.Zero(t, res)
 								return parentInstance
 							})
-							parentInstance.AddMockMethod("onSuccess", func() *contextmock.InstanceMock {
+							parentInstance.AddMockMethod("onSuccess", func() *mock.InstanceMock {
 								callbackInvoked = true
 								return parentInstance
 							})
-							parentInstance.AddMockMethod("onError", func() *contextmock.InstanceMock {
+							parentInstance.AddMockMethod("onError", func() *mock.InstanceMock {
 								callbackInvoked = true
 								parentInstance.Host.Output().Finish([]byte("handledOOG"))
 								return parentInstance
@@ -342,8 +342,8 @@ func TestHost_ExecuteSyncCallback_SurvivesOversizedCalleeReturnData(t *testing.T
 						}),
 					testcommon.CreateMockContract(testcommon.ChildAddress).
 						WithBalance(0).
-						WithMethods(func(childInstance *contextmock.InstanceMock, config interface{}) {
-							childInstance.AddMockMethod("bloatedReturn", func() *contextmock.InstanceMock {
+						WithMethods(func(childInstance *mock.InstanceMock, config interface{}) {
+							childInstance.AddMockMethod("bloatedReturn", func() *mock.InstanceMock {
 								// Push huge ReturnData directly so child succeeds with small GasRemaining,
 								// causing createCallbackInput's DataCopyPerByte charge to exceed GasRemaining+GasLocked.
 								childInstance.Host.Output().Finish(bytes.Repeat([]byte{0x55}, 50_000))
@@ -393,8 +393,8 @@ func TestHost_CallbackAsyncCall_PersistAndPreMemLoadGas(t *testing.T) {
 					WithContracts(
 						testcommon.CreateMockContract(testcommon.ParentAddress).
 							WithBalance(100_000_000).
-							WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-								parentInstance.AddMockMethod("createWithCallbacks", func() *contextmock.InstanceMock {
+							WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+								parentInstance.AddMockMethod("createWithCallbacks", func() *mock.InstanceMock {
 									host := parentInstance.Host
 									gasBefore := host.Metering().GasLeft()
 									res := vmhooks.CreateAsyncCallWithTypedArgs(
@@ -412,10 +412,10 @@ func TestHost_CallbackAsyncCall_PersistAndPreMemLoadGas(t *testing.T) {
 									gasUsed = gasBefore - host.Metering().GasLeft()
 									return parentInstance
 								})
-								parentInstance.AddMockMethod("onSuccess", func() *contextmock.InstanceMock {
+								parentInstance.AddMockMethod("onSuccess", func() *mock.InstanceMock {
 									return parentInstance
 								})
-								parentInstance.AddMockMethod("onError", func() *contextmock.InstanceMock {
+								parentInstance.AddMockMethod("onError", func() *mock.InstanceMock {
 									return parentInstance
 								})
 							}),
@@ -457,8 +457,8 @@ func TestHost_CallbackAsyncCall_PersistAndPreMemLoadGas(t *testing.T) {
 					WithContracts(
 						testcommon.CreateMockContract(testcommon.ParentAddress).
 							WithBalance(100_000_000).
-							WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-								parentInstance.AddMockMethod("managedAsync", func() *contextmock.InstanceMock {
+							WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+								parentInstance.AddMockMethod("managedAsync", func() *mock.InstanceMock {
 									host := parentInstance.Host
 									hooks := vmhooks.NewVMHooksImpl(host)
 									require.NoError(t, hooks.MemStore(0, []byte("onSuccess")))
@@ -487,10 +487,10 @@ func TestHost_CallbackAsyncCall_PersistAndPreMemLoadGas(t *testing.T) {
 									gasUsed = gasBefore - host.Metering().GasLeft()
 									return parentInstance
 								})
-								parentInstance.AddMockMethod("onSuccess", func() *contextmock.InstanceMock {
+								parentInstance.AddMockMethod("onSuccess", func() *mock.InstanceMock {
 									return parentInstance
 								})
-								parentInstance.AddMockMethod("onError", func() *contextmock.InstanceMock {
+								parentInstance.AddMockMethod("onError", func() *mock.InstanceMock {
 									return parentInstance
 								})
 							}),
@@ -531,15 +531,15 @@ func TestHost_CallbackAsyncCall_PersistAndPreMemLoadGas(t *testing.T) {
 					WithContracts(
 						testcommon.CreateMockContract(testcommon.ParentAddress).
 							WithBalance(100_000_000).
-							WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-								parentInstance.AddMockMethod("setCallback", func() *contextmock.InstanceMock {
+							WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+								parentInstance.AddMockMethod("setCallback", func() *mock.InstanceMock {
 									host := parentInstance.Host
 									hooks := vmhooks.NewVMHooksImpl(host)
 									require.NoError(t, hooks.MemStore(0, []byte("onCallback")))
 									hookResult = hooks.SetAsyncContextCallback(0, 10, 100, 2000, 1000)
 									return parentInstance
 								})
-								parentInstance.AddMockMethod("onCallback", func() *contextmock.InstanceMock {
+								parentInstance.AddMockMethod("onCallback", func() *mock.InstanceMock {
 									return parentInstance
 								})
 							}),
@@ -580,8 +580,8 @@ func TestHost_AsyncLocal_PushStateCheckedOOG(t *testing.T) {
 				WithContracts(
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100_000_000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-							parentInstance.AddMockMethod("parentCall", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+							parentInstance.AddMockMethod("parentCall", func() *mock.InstanceMock {
 								host := parentInstance.Host
 								res := vmhooks.CreateAsyncCallWithTypedArgs(
 									host,
@@ -609,8 +609,8 @@ func TestHost_AsyncLocal_PushStateCheckedOOG(t *testing.T) {
 						}),
 					testcommon.CreateMockContract(testcommon.ChildAddress).
 						WithBalance(0).
-						WithMethods(func(childInstance *contextmock.InstanceMock, config interface{}) {
-							childInstance.AddMockMethod("childMethod", func() *contextmock.InstanceMock {
+						WithMethods(func(childInstance *mock.InstanceMock, config interface{}) {
+							childInstance.AddMockMethod("childMethod", func() *mock.InstanceMock {
 								childExecuted = true
 								return childInstance
 							})
@@ -768,8 +768,8 @@ func TestHost_VM08_ESDTBurnDeployAndNestedTransferValueIsolation(t *testing.T) {
 					WithContracts(
 						testcommon.CreateMockContract(testcommon.ParentAddress).
 							WithBalance(100_000_000).
-							WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-								parentInstance.AddMockMethod("outerCall", func() *contextmock.InstanceMock {
+							WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+								parentInstance.AddMockMethod("outerCall", func() *mock.InstanceMock {
 									host := parentInstance.Host
 									// Sync call child; even if child fails on malformed ESDT call, parent survives cleanly.
 									_ = vmhooks.ExecuteOnDestContextWithTypedArgs(
@@ -787,8 +787,8 @@ func TestHost_VM08_ESDTBurnDeployAndNestedTransferValueIsolation(t *testing.T) {
 							}),
 						testcommon.CreateMockContract(testcommon.ChildAddress).
 							WithBalance(10_000).
-							WithMethods(func(childInstance *contextmock.InstanceMock, config interface{}) {
-								childInstance.AddMockMethod("innerBadTransfer", func() *contextmock.InstanceMock {
+							WithMethods(func(childInstance *mock.InstanceMock, config interface{}) {
+								childInstance.AddMockMethod("innerBadTransfer", func() *mock.InstanceMock {
 									transferRes = vmhooks.TransferValueExecuteWithTypedArgs(
 										childInstance.Host,
 										testcommon.UserAddress,
@@ -853,8 +853,8 @@ func TestHost_VM10_LocalAsyncBackTransfersAndGasLocked(t *testing.T) {
 					WithContracts(
 						testcommon.CreateMockContract(testcommon.ParentAddress).
 							WithBalance(100_000_000).
-							WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-								parentInstance.AddMockMethod("runFlow", func() *contextmock.InstanceMock {
+							WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+								parentInstance.AddMockMethod("runFlow", func() *mock.InstanceMock {
 									host := parentInstance.Host
 									// 1. Sync call leaves an unread back-transfer (500).
 									res := vmhooks.ExecuteOnDestContextWithTypedArgs(
@@ -897,20 +897,20 @@ func TestHost_VM10_LocalAsyncBackTransfersAndGasLocked(t *testing.T) {
 									require.Zero(t, res)
 									return parentInstance
 								})
-								parentInstance.AddMockMethod("onSuccess", func() *contextmock.InstanceMock {
+								parentInstance.AddMockMethod("onSuccess", func() *mock.InstanceMock {
 									_, totalValue := parentInstance.Host.ManagedTypes().GetBackTransfers()
 									callbackSeenTotal = big.NewInt(0).Set(totalValue)
 									parentInstance.Host.Output().Finish(callbackSeenTotal.Bytes())
 									return parentInstance
 								})
-								parentInstance.AddMockMethod("onError", func() *contextmock.InstanceMock {
+								parentInstance.AddMockMethod("onError", func() *mock.InstanceMock {
 									return parentInstance
 								})
 							}),
 						testcommon.CreateMockContract(testcommon.ChildAddress).
 							WithBalance(100_000).
-							WithMethods(func(childInstance *contextmock.InstanceMock, config interface{}) {
-								childInstance.AddMockMethod("sendBack500", func() *contextmock.InstanceMock {
+							WithMethods(func(childInstance *mock.InstanceMock, config interface{}) {
+								childInstance.AddMockMethod("sendBack500", func() *mock.InstanceMock {
 									res := vmhooks.TransferValueExecuteWithTypedArgs(
 										childInstance.Host,
 										testcommon.ParentAddress,
@@ -922,7 +922,7 @@ func TestHost_VM10_LocalAsyncBackTransfersAndGasLocked(t *testing.T) {
 									require.Zero(t, res)
 									return childInstance
 								})
-								childInstance.AddMockMethod("sendBack300", func() *contextmock.InstanceMock {
+								childInstance.AddMockMethod("sendBack300", func() *mock.InstanceMock {
 									res := vmhooks.TransferValueExecuteWithTypedArgs(
 										childInstance.Host,
 										testcommon.ParentAddress,
@@ -937,8 +937,8 @@ func TestHost_VM10_LocalAsyncBackTransfersAndGasLocked(t *testing.T) {
 							}),
 						testcommon.CreateMockContract(testcommon.NephewAddress).
 							WithBalance(100_000).
-							WithMethods(func(nephewInstance *contextmock.InstanceMock, config interface{}) {
-								nephewInstance.AddMockMethod("sendBack77", func() *contextmock.InstanceMock {
+							WithMethods(func(nephewInstance *mock.InstanceMock, config interface{}) {
+								nephewInstance.AddMockMethod("sendBack77", func() *mock.InstanceMock {
 									res := vmhooks.TransferValueExecuteWithTypedArgs(
 										nephewInstance.Host,
 										testcommon.ParentAddress,
@@ -1001,8 +1001,8 @@ func TestHost_VM10_LocalAsyncBackTransfersAndGasLocked(t *testing.T) {
 							WithContracts(
 								testcommon.CreateMockContract(testcommon.ParentAddress).
 									WithBalance(100_000_000).
-									WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-										parentInstance.AddMockMethod("callChild", func() *contextmock.InstanceMock {
+									WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+										parentInstance.AddMockMethod("callChild", func() *mock.InstanceMock {
 											res := vmhooks.CreateAsyncCallWithTypedArgs(
 												parentInstance.Host,
 												testcommon.ChildAddress,
@@ -1017,18 +1017,18 @@ func TestHost_VM10_LocalAsyncBackTransfersAndGasLocked(t *testing.T) {
 											require.Zero(t, res)
 											return parentInstance
 										})
-										parentInstance.AddMockMethod("onSuccess", func() *contextmock.InstanceMock {
+										parentInstance.AddMockMethod("onSuccess", func() *mock.InstanceMock {
 											return parentInstance
 										})
-										parentInstance.AddMockMethod("onError", func() *contextmock.InstanceMock {
+										parentInstance.AddMockMethod("onError", func() *mock.InstanceMock {
 											errorCbCalled = true
 											return parentInstance
 										})
 									}),
 								testcommon.CreateMockContract(testcommon.ChildAddress).
 									WithBalance(0).
-									WithMethods(func(childInstance *contextmock.InstanceMock, config interface{}) {
-										childInstance.AddMockMethod("bloatedReturn", func() *contextmock.InstanceMock {
+									WithMethods(func(childInstance *mock.InstanceMock, config interface{}) {
+										childInstance.AddMockMethod("bloatedReturn", func() *mock.InstanceMock {
 											childInstance.Host.Output().Finish(bytes.Repeat([]byte{0x55}, 50_000))
 											return childInstance
 										})
@@ -1128,8 +1128,8 @@ func TestHost_CrossShardESDTLegacyAsync_PersistGas(t *testing.T) {
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithShardID(1).
 						WithBalance(100_000_000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, _ interface{}) {
-							parentInstance.AddMockMethod("callTransferESDT", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, _ interface{}) {
+							parentInstance.AddMockMethod("callTransferESDT", func() *mock.InstanceMock {
 								transfers := []*vmcommon.ESDTTransfer{
 									{ESDTTokenName: testcommon.ESDTTestTokenName, ESDTValue: big.NewInt(1)},
 								}
@@ -1163,8 +1163,8 @@ func TestHost_CrossShardESDTLegacyAsync_PersistGas(t *testing.T) {
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithShardID(1).
 						WithBalance(100_000_000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, _ interface{}) {
-							parentInstance.AddMockMethod("callUpgradeFromSource", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, _ interface{}) {
+							parentInstance.AddMockMethod("callUpgradeFromSource", func() *mock.InstanceMock {
 								vmhooks.UpgradeFromSourceContractWithTypedArgs(
 									parentInstance.Host,
 									sourceAddr,
@@ -1199,8 +1199,8 @@ func TestHost_CrossShardESDTLegacyAsync_PersistGas(t *testing.T) {
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithShardID(1).
 						WithBalance(100_000_000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, _ interface{}) {
-							parentInstance.AddMockMethod("callManagedDelete", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, _ interface{}) {
+							parentInstance.AddMockMethod("callManagedDelete", func() *mock.InstanceMock {
 								host := parentInstance.Host
 								mt := host.ManagedTypes()
 								destHandle := mt.NewManagedBufferFromBytes(testcommon.ChildAddress)
@@ -1230,8 +1230,8 @@ func TestHost_CrossShardESDTLegacyAsync_PersistGas(t *testing.T) {
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithShardID(1).
 						WithBalance(100_000_000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, _ interface{}) {
-							parentInstance.AddMockMethod("callManagedAsync", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, _ interface{}) {
+							parentInstance.AddMockMethod("callManagedAsync", func() *mock.InstanceMock {
 								host := parentInstance.Host
 								hooks := vmhooks.NewVMHooksImpl(host)
 								mt := host.ManagedTypes()

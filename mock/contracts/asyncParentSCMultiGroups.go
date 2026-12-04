@@ -4,7 +4,7 @@ import (
 	"math/big"
 
 	"github.com/multiversx/mx-chain-vm-common-go/txDataBuilder"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/stretchr/testify/require"
@@ -16,11 +16,11 @@ var AsyncGroupsConfig = [][]string{
 }
 
 // ForwardAsyncCallMultiGroupsMock is an exposed mock contract method
-func ForwardAsyncCallMultiGroupsMock(instanceMock *contextmock.InstanceMock, config interface{}) {
-	instanceMock.AddMockMethod("forwardMultiGroupAsyncCall", func() *contextmock.InstanceMock {
+func ForwardAsyncCallMultiGroupsMock(instanceMock *mock.InstanceMock, config interface{}) {
+	instanceMock.AddMockMethod("forwardMultiGroupAsyncCall", func() *mock.InstanceMock {
 		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
-		instance := contextmock.GetMockInstance(host)
+		instance := mock.GetMockInstance(host)
 		t := instance.T
 		arguments := host.Runtime().Arguments()
 		destination := arguments[0]
@@ -66,7 +66,7 @@ func ForwardAsyncCallMultiGroupsMock(instanceMock *contextmock.InstanceMock, con
 }
 
 // CallBackMultiGroupsMock is an exposed mock contract method
-func CallBackMultiGroupsMock(instanceMock *contextmock.InstanceMock, config interface{}) {
+func CallBackMultiGroupsMock(instanceMock *mock.InstanceMock, config interface{}) {
 	testConfig := config.(*testcommon.TestConfig)
 	for _, groupConfig := range AsyncGroupsConfig {
 		groupName := groupConfig[0]

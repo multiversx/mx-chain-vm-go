@@ -6,7 +6,7 @@ import (
 	logger "github.com/multiversx/mx-chain-logger-go"
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 )
 
@@ -153,7 +153,7 @@ func (callerTest *MockInstancesTestTemplate) RunTest(
 	}
 	world.AcctMap.CreateAccount(UserAddress, world)
 
-	executorFactory := contextmock.NewExecutorMockFactory(world)
+	executorFactory := mock.NewExecutorMockFactory(world)
 	host := NewTestHostBuilder(callerTest.tb).
 		WithExecutorFactory(executorFactory).
 		WithBlockchainHook(world).
@@ -187,10 +187,10 @@ func (callerTest *MockInstancesTestTemplate) RunTest(
 }
 
 // SimpleWasteGasMockMethod is a simple waste gas mock method
-func SimpleWasteGasMockMethod(instanceMock *contextmock.InstanceMock, gas uint64) func() *contextmock.InstanceMock {
-	return func() *contextmock.InstanceMock {
+func SimpleWasteGasMockMethod(instanceMock *mock.InstanceMock, gas uint64) func() *mock.InstanceMock {
+	return func() *mock.InstanceMock {
 		host := instanceMock.Host
-		instance := contextmock.GetMockInstance(host)
+		instance := mock.GetMockInstance(host)
 
 		err := host.Metering().UseGasBounded(gas)
 		if err != nil {
@@ -202,10 +202,10 @@ func SimpleWasteGasMockMethod(instanceMock *contextmock.InstanceMock, gas uint64
 }
 
 // WasteGasWithReturnDataMockMethod is a simple waste gas mock method
-func WasteGasWithReturnDataMockMethod(instanceMock *contextmock.InstanceMock, gas uint64, returnData []byte) func() *contextmock.InstanceMock {
-	return func() *contextmock.InstanceMock {
+func WasteGasWithReturnDataMockMethod(instanceMock *mock.InstanceMock, gas uint64, returnData []byte) func() *mock.InstanceMock {
+	return func() *mock.InstanceMock {
 		host := instanceMock.Host
-		instance := contextmock.GetMockInstance(host)
+		instance := mock.GetMockInstance(host)
 
 		logMock.Trace("instance mock waste gas", "sc", string(host.Runtime().GetContextAddress()), "func", host.Runtime().FunctionName(), "gas", gas)
 		err := host.Metering().UseGasBounded(gas)

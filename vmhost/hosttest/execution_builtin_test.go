@@ -15,7 +15,7 @@ import (
 	"github.com/multiversx/mx-chain-vm-common-go/txDataBuilder"
 	"github.com/multiversx/mx-chain-vm-go/config"
 	"github.com/multiversx/mx-chain-vm-go/executor"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/stretchr/testify/require"
@@ -92,11 +92,11 @@ func TestExecution_ExecuteOnDestContext_MockBuiltinFunctions_Claim(t *testing.T)
 			WithGasProvided(testcommon.GasProvided).
 			WithFunction("callBuiltinClaim").
 			Build()).
-		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub) {
 			stubBlockchainHook.ProcessBuiltInFunctionCalled = dummyProcessBuiltInFunction
 			host.SetBuiltInFunctionsContainer(getDummyBuiltinFunctionsContainer())
 		}).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			expectedGas := parentGasUsed
 			if host.Runtime().FixRawHooksCopyGasLimits() {
 				expectedGas += 12
@@ -121,11 +121,11 @@ func TestExecution_ExecuteOnDestContext_MockBuiltinFunctions_DoSomething(t *test
 			WithGasProvided(testcommon.GasProvided).
 			WithFunction("callBuiltinDoSomething").
 			Build()).
-		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub) {
 			stubBlockchainHook.ProcessBuiltInFunctionCalled = dummyProcessBuiltInFunction
 			host.SetBuiltInFunctionsContainer(getDummyBuiltinFunctionsContainer())
 		}).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			expectedGas := parentGasUsed
 			if host.Runtime().FixRawHooksCopyGasLimits() {
 				expectedGas += 18
@@ -149,11 +149,11 @@ func TestExecution_ExecuteOnDestContext_MockBuiltinFunctions_Nonexistent(t *test
 			WithGasProvided(testcommon.GasProvided).
 			WithFunction("callNonexistingBuiltin").
 			Build()).
-		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub) {
 			stubBlockchainHook.ProcessBuiltInFunctionCalled = dummyProcessBuiltInFunction
 			host.SetBuiltInFunctionsContainer(getDummyBuiltinFunctionsContainer())
 		}).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ExecutionFailed().
 				ReturnMessage(executor.ErrFuncNotFound.Error()).
 				GasRemaining(0)
@@ -171,11 +171,11 @@ func TestExecution_ExecuteOnDestContext_MockBuiltinFunctions_Fail(t *testing.T) 
 			WithGasProvided(testcommon.GasProvided).
 			WithFunction("callBuiltinFail").
 			Build()).
-		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub) {
 			stubBlockchainHook.ProcessBuiltInFunctionCalled = dummyProcessBuiltInFunction
 			host.SetBuiltInFunctionsContainer(getDummyBuiltinFunctionsContainer())
 		}).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ExecutionFailed().
 				ReturnMessage("whatdidyoudo").
 				GasRemaining(0)
@@ -194,11 +194,11 @@ func TestExecution_AsyncCall_MockBuiltinFails(t *testing.T) {
 			WithFunction("performAsyncCallToBuiltin").
 			WithArguments([]byte{1}).
 			Build()).
-		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub) {
 			stubBlockchainHook.ProcessBuiltInFunctionCalled = dummyProcessBuiltInFunction
 			host.SetBuiltInFunctionsContainer(getDummyBuiltinFunctionsContainer())
 		}).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				ReturnData([]byte("hello"), []byte{10})
 		})
@@ -217,11 +217,11 @@ func TestESDT_GettersAPI(t *testing.T) {
 			WithESDTValue(big.NewInt(5)).
 			WithESDTTokenName([]byte("TT")).
 			Build()).
-		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub) {
 			stubBlockchainHook.ProcessBuiltInFunctionCalled = dummyProcessBuiltInFunction
 			host.SetBuiltInFunctionsContainer(getDummyBuiltinFunctionsContainer())
 		}).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok()
 		})
 }

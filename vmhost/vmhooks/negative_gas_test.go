@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/multiversx/mx-chain-vm-go/config"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/stretchr/testify/require"
 )
@@ -20,7 +20,7 @@ func (a *asyncContextStub) RegisterLegacyAsyncCall(_ []byte, _ []byte, _ []byte)
 }
 
 type runtimeWithBreakpointStub struct {
-	contextmock.RuntimeContextMock
+	mock.RuntimeContextMock
 	breakpoint vmhost.BreakpointValue
 }
 
@@ -29,8 +29,8 @@ func (a *runtimeWithBreakpointStub) SetRuntimeBreakpointValue(value vmhost.Break
 }
 
 func TestDeleteContractRejectsNegativeGasLimit(t *testing.T) {
-	host := &contextmock.VMHostMock{}
-	host.MeteringContext = &contextmock.MeteringContextMock{
+	host := &mock.VMHostMock{}
+	host.MeteringContext = &mock.MeteringContextMock{
 		GasCost: &config.GasCost{
 			BaseOpsAPICost: config.BaseOpsAPICost{
 				AsyncCallStep:        5,
@@ -57,8 +57,8 @@ func TestDeleteContractRejectsNegativeGasLimit(t *testing.T) {
 }
 
 func TestUpgradeContractRejectsNegativeGasLimit(t *testing.T) {
-	host := &contextmock.VMHostMock{}
-	host.MeteringContext = &contextmock.MeteringContextMock{
+	host := &mock.VMHostMock{}
+	host.MeteringContext = &mock.MeteringContextMock{
 		GasCost: &config.GasCost{
 			BaseOpsAPICost: config.BaseOpsAPICost{
 				AsyncCallStep:        5,

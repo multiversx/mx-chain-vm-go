@@ -14,14 +14,14 @@ import (
 	"github.com/multiversx/mx-chain-vm-go/config"
 	"github.com/multiversx/mx-chain-vm-go/crypto/factory"
 	"github.com/multiversx/mx-chain-vm-go/executor"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon/testexecutor"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 	"github.com/stretchr/testify/require"
 )
 
-var mockWasmerInstance *contextmock.InstanceMock
+var mockWasmerInstance *mock.InstanceMock
 var OriginalCaller = []byte("address_original_caller")
 var Alice = []byte("address_alice")
 var Bob = []byte("address_bob")
@@ -47,21 +47,21 @@ func makeAsyncContext(t testing.TB, host vmhost.VMHost, address []byte) *asyncCo
 	return async
 }
 
-func initializeVMAndWasmerAsyncContext(tb testing.TB) (*contextmock.VMHostMock, *worldmock.MockWorld) {
+func initializeVMAndWasmerAsyncContext(tb testing.TB) (*mock.VMHostMock, *worldmock.MockWorld) {
 	return initializeVMAndWasmerAsyncContextWithBuiltIn(tb, false)
 }
 
-func initializeVMAndWasmerAsyncContextWithBuiltIn(tb testing.TB, isBuiltinFunc bool) (*contextmock.VMHostMock, *worldmock.MockWorld) {
+func initializeVMAndWasmerAsyncContextWithBuiltIn(tb testing.TB, isBuiltinFunc bool) (*mock.VMHostMock, *worldmock.MockWorld) {
 	testVMType := []byte("type")
 
 	gasSchedule := config.MakeGasMapForTests()
 	gasCostConfig, err := config.CreateGasConfig(gasSchedule)
 	require.Nil(tb, err)
-	host := &contextmock.VMHostMock{
+	host := &mock.VMHostMock{
 		EnableEpochsHandlerField: &worldmock.EnableEpochsHandlerStub{},
 	}
 
-	mockMetering := &contextmock.MeteringContextMock{GasLeftMock: 10000}
+	mockMetering := &mock.MeteringContextMock{GasLeftMock: 10000}
 	mockMetering.SetGasSchedule(gasSchedule)
 	host.MeteringContext = mockMetering
 
@@ -69,7 +69,7 @@ func initializeVMAndWasmerAsyncContextWithBuiltIn(tb testing.TB, isBuiltinFunc b
 	host.BlockchainContext, err = NewBlockchainContext(host, world)
 	require.Nil(tb, err)
 
-	mockWasmerInstance = contextmock.NewInstanceMock(nil)
+	mockWasmerInstance = mock.NewInstanceMock(nil)
 	execFactory := testexecutor.NewDefaultTestExecutorFactory(tb)
 	exec, err := execFactory.CreateExecutor(executor.ExecutorFactoryArgs{
 		VMHooks: vmhooks.NewVMHooksImpl(host),
@@ -105,7 +105,7 @@ func initializeVMAndWasmerAsyncContextWithBuiltIn(tb testing.TB, isBuiltinFunc b
 }
 
 func initializeVMAndWasmerAsyncContextWithAliceAndBob(tb testing.TB) (
-	*contextmock.VMHostMock,
+	*mock.VMHostMock,
 	*worldmock.MockWorld,
 	*vmcommon.ContractCallInput,
 ) {
@@ -113,7 +113,7 @@ func initializeVMAndWasmerAsyncContextWithAliceAndBob(tb testing.TB) (
 }
 
 func initializeVMAndWasmerAsyncContextWithAliceAndBobWithBuiltIn(tb testing.TB, isBuiltIn bool) (
-	*contextmock.VMHostMock,
+	*mock.VMHostMock,
 	*worldmock.MockWorld,
 	*vmcommon.ContractCallInput,
 ) {
@@ -521,7 +521,7 @@ func TestAsyncContext_SendAsyncCallCrossShard(t *testing.T) {
 	err := async.sendAsyncCallCrossShard(asyncCall)
 	require.Nil(t, err)
 
-	mockMetering := host.Metering().(*contextmock.MeteringContextMock)
+	mockMetering := host.Metering().(*mock.MeteringContextMock)
 	mockMetering.GasProvidedMock = 200
 	mockMetering.GasLeftMock = 60
 

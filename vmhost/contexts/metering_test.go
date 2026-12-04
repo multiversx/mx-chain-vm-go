@@ -9,7 +9,7 @@ import (
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	"github.com/multiversx/mx-chain-vm-go/config"
 	vmMath "github.com/multiversx/mx-chain-vm-go/math"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/stretchr/testify/require"
 )
@@ -17,7 +17,7 @@ import (
 func TestNewMeteringContext(t *testing.T) {
 	t.Parallel()
 	const BlockGasLimit = uint64(15000)
-	host := &contextmock.VMHostMock{}
+	host := &mock.VMHostMock{}
 
 	meteringCtx, err := NewMeteringContext(host, config.MakeGasMapForTests(), BlockGasLimit)
 	require.Nil(t, err)
@@ -28,7 +28,7 @@ func TestNewMeteringContext(t *testing.T) {
 func TestNewMeteringContext_NilGasSchedule(t *testing.T) {
 	t.Parallel()
 	const BlockGasLimit = uint64(15000)
-	host := &contextmock.VMHostMock{}
+	host := &mock.VMHostMock{}
 
 	meteringCtx, err := NewMeteringContext(host, nil, BlockGasLimit)
 	require.NotNil(t, err)
@@ -39,7 +39,7 @@ func TestMeteringContext_GasSchedule(t *testing.T) {
 	t.Parallel()
 	const BlockGasLimit = uint64(15000)
 
-	host := &contextmock.VMHostStub{}
+	host := &mock.VMHostStub{}
 	meteringCtx, _ := NewMeteringContext(host, config.MakeGasMapForTests(), BlockGasLimit)
 
 	schedule := meteringCtx.GasSchedule()
@@ -50,8 +50,8 @@ func TestMeteringContext_UseGas(t *testing.T) {
 	t.Parallel()
 	const BlockGasLimit = uint64(15000)
 
-	mockRuntime := &contextmock.RuntimeContextMock{}
-	host := &contextmock.VMHostMock{
+	mockRuntime := &mock.RuntimeContextMock{}
+	host := &mock.VMHostMock{
 		RuntimeContext: mockRuntime,
 	}
 	meteringCtx, _ := NewMeteringContext(host, config.MakeGasMapForTests(), BlockGasLimit)
@@ -77,8 +77,8 @@ func TestMeteringContext_FreeGas(t *testing.T) {
 	t.Parallel()
 	const BlockGasLimit = uint64(15000)
 
-	mockOutput := &contextmock.OutputContextMock{}
-	host := &contextmock.VMHostMock{
+	mockOutput := &mock.OutputContextMock{}
+	host := &mock.VMHostMock{
 		OutputContext: mockOutput,
 	}
 
@@ -100,8 +100,8 @@ func TestMeteringContext_BoundGasLimit(t *testing.T) {
 	t.Parallel()
 	const BlockGasLimit = uint64(15000)
 
-	mockRuntime := &contextmock.RuntimeContextMock{}
-	host := &contextmock.VMHostMock{
+	mockRuntime := &mock.RuntimeContextMock{}
+	host := &mock.VMHostMock{
 		RuntimeContext: mockRuntime,
 	}
 	meteringCtx, _ := NewMeteringContext(host, config.MakeGasMapForTests(), BlockGasLimit)
@@ -125,7 +125,7 @@ func TestMeteringContext_BoundGasLimit(t *testing.T) {
 func TestMeteringContext_DeductInitialGasForExecution(t *testing.T) {
 	t.Parallel()
 
-	mockRuntime := &contextmock.RuntimeContextMock{}
+	mockRuntime := &mock.RuntimeContextMock{}
 	gasProvided := uint64(10000)
 	vmInput := &vmcommon.ContractCallInput{
 		VMInput: vmcommon.VMInput{GasProvided: gasProvided},
@@ -133,7 +133,7 @@ func TestMeteringContext_DeductInitialGasForExecution(t *testing.T) {
 
 	mockRuntime.SetVMInput(vmInput)
 
-	host := &contextmock.VMHostMock{
+	host := &mock.VMHostMock{
 		RuntimeContext: mockRuntime,
 	}
 
@@ -150,7 +150,7 @@ func TestMeteringContext_DeductInitialGasForExecution(t *testing.T) {
 
 func TestDeductInitialGasForDirectDeployment(t *testing.T) {
 	t.Parallel()
-	mockRuntime := &contextmock.RuntimeContextMock{}
+	mockRuntime := &mock.RuntimeContextMock{}
 	gasProvided := uint64(10000)
 	contractCode := []byte("contractCode")
 	input := &vmcommon.ContractCreateInput{
@@ -163,7 +163,7 @@ func TestDeductInitialGasForDirectDeployment(t *testing.T) {
 	contractCallInput := &vmcommon.ContractCallInput{VMInput: input.VMInput}
 	mockRuntime.SetVMInput(contractCallInput)
 
-	host := &contextmock.VMHostMock{
+	host := &mock.VMHostMock{
 		RuntimeContext: mockRuntime,
 	}
 
@@ -184,7 +184,7 @@ func TestDeductInitialGasForDirectDeployment(t *testing.T) {
 func TestDeductInitialGasForIndirectDeployment(t *testing.T) {
 	t.Parallel()
 
-	mockRuntime := &contextmock.RuntimeContextMock{
+	mockRuntime := &mock.RuntimeContextMock{
 		FixCorrectSmallIntAndGasLimitsFunc: func() bool {
 			return false
 		},
@@ -201,7 +201,7 @@ func TestDeductInitialGasForIndirectDeployment(t *testing.T) {
 	contractCallInput := &vmcommon.ContractCallInput{VMInput: input.VMInput}
 	mockRuntime.SetVMInput(contractCallInput)
 
-	host := &contextmock.VMHostMock{
+	host := &mock.VMHostMock{
 		RuntimeContext: mockRuntime,
 	}
 
@@ -222,7 +222,7 @@ func TestDeductInitialGasForIndirectDeployment(t *testing.T) {
 func TestDeductInitialGasForIndirectDeployment_WithFixFlag(t *testing.T) {
 	t.Parallel()
 
-	mockRuntime := &contextmock.RuntimeContextMock{
+	mockRuntime := &mock.RuntimeContextMock{
 		FixCorrectSmallIntAndGasLimitsFunc: func() bool {
 			return true
 		},
@@ -238,7 +238,7 @@ func TestDeductInitialGasForIndirectDeployment_WithFixFlag(t *testing.T) {
 	}
 	mockRuntime.SetVMInput(input)
 
-	host := &contextmock.VMHostMock{
+	host := &mock.VMHostMock{
 		RuntimeContext: mockRuntime,
 	}
 
@@ -268,7 +268,7 @@ func TestDeductInitialGasForIndirectDeployment_WithFixFlag(t *testing.T) {
 func TestMeteringContext_AsyncCallGasLocking(t *testing.T) {
 	t.Parallel()
 
-	mockRuntime := &contextmock.RuntimeContextMock{}
+	mockRuntime := &mock.RuntimeContextMock{}
 	contractSize := uint64(1000)
 	input := &vmcommon.ContractCallInput{
 		VMInput: vmcommon.VMInput{
@@ -280,7 +280,7 @@ func TestMeteringContext_AsyncCallGasLocking(t *testing.T) {
 	mockRuntime.SetVMInput(input)
 	mockRuntime.SetPointsUsed(0)
 
-	host := &contextmock.VMHostMock{
+	host := &mock.VMHostMock{
 		RuntimeContext: mockRuntime,
 	}
 
@@ -314,8 +314,8 @@ func TestMeteringContext_GasUsed_NoStacking(t *testing.T) {
 	t.Parallel()
 	const BlockGasLimit = uint64(15000)
 
-	mockRuntime := &contextmock.RuntimeContextMock{}
-	host := &contextmock.VMHostMock{
+	mockRuntime := &mock.RuntimeContextMock{}
+	host := &mock.VMHostMock{
 		RuntimeContext: mockRuntime,
 	}
 
@@ -347,15 +347,15 @@ func TestMeteringContext_GasUsed_NoStacking(t *testing.T) {
 	require.Equal(t, totalGasUsed, gasUsedByContract)
 }
 
-func setUpStackOneLevel(t *testing.T, parentInput *vmcommon.ContractCallInput, childInput *vmcommon.ContractCallInput) (*contextmock.VMHostMock, *contextmock.RuntimeContextMock, uint64) {
+func setUpStackOneLevel(t *testing.T, parentInput *vmcommon.ContractCallInput, childInput *vmcommon.ContractCallInput) (*mock.VMHostMock, *mock.RuntimeContextMock, uint64) {
 	t.Parallel()
 
-	host := &contextmock.VMHostMock{}
+	host := &mock.VMHostMock{}
 
 	contractSize := uint64(1000)
 	contract := make([]byte, contractSize)
 
-	mockRuntime := &contextmock.RuntimeContextMock{}
+	mockRuntime := &mock.RuntimeContextMock{}
 	host.RuntimeContext = mockRuntime
 
 	mockRuntime.SCCodeSize = contractSize
@@ -379,7 +379,7 @@ func setUpStackOneLevel(t *testing.T, parentInput *vmcommon.ContractCallInput, c
 	return host, mockRuntime, parentPointsBeforeStacking
 }
 
-func initStateFromChildGetParentPointsBeforeStacking(t *testing.T, host *contextmock.VMHostMock, childInput *vmcommon.ContractCallInput) uint64 {
+func initStateFromChildGetParentPointsBeforeStacking(t *testing.T, host *mock.VMHostMock, childInput *vmcommon.ContractCallInput) uint64 {
 	parentGasProvided := uint64(4000)
 	parentExecutionGas := uint64(1000)
 
@@ -534,9 +534,9 @@ func zeroCodeCosts(context *meteringContext) {
 func TestMeteringContext_TrackGasUsedByBuiltinFunction_GasRemaining(t *testing.T) {
 	t.Parallel()
 
-	mockRuntime := &contextmock.RuntimeContextMock{}
+	mockRuntime := &mock.RuntimeContextMock{}
 
-	host := &contextmock.VMHostMock{
+	host := &mock.VMHostMock{
 		RuntimeContext: mockRuntime,
 	}
 
@@ -578,10 +578,10 @@ func TestMeteringContext_GasTracer(t *testing.T) {
 	t.Parallel()
 	const BlockGasLimit = uint64(15000)
 
-	mockRuntime := &contextmock.RuntimeContextMock{
+	mockRuntime := &mock.RuntimeContextMock{
 		SCAddress: []byte("scAddress1"),
 	}
-	host := &contextmock.VMHostMock{
+	host := &mock.VMHostMock{
 		RuntimeContext: mockRuntime,
 	}
 
@@ -631,13 +631,13 @@ func TestMeteringContext_UpdateSCGasUsed_UnderflowInvariant_Finding1(t *testing.
 	for _, flagEnabled := range []bool{false, true} {
 		flagEnabled := flagEnabled
 		t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
-			mockRuntime := &contextmock.RuntimeContextMock{
+			mockRuntime := &mock.RuntimeContextMock{
 				SCAddress: scAddr,
 			}
-			mockOutput := &contextmock.OutputContextMock{
+			mockOutput := &mock.OutputContextMock{
 				OutputAccounts: make(map[string]*vmcommon.OutputAccount),
 			}
-			host := &contextmock.VMHostMock{
+			host := &mock.VMHostMock{
 				RuntimeContext: mockRuntime,
 				OutputContext:  mockOutput,
 			}

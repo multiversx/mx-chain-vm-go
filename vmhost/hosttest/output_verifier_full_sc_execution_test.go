@@ -10,7 +10,7 @@ import (
 	"github.com/multiversx/mx-chain-core-go/data/vm"
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/contexts"
@@ -45,8 +45,8 @@ func TestOutputVerifier_ComplicatedMultiContractCall_WithDevRewardsAndTransfers(
 		WithContracts(
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(1000000).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, _ interface{}) {
-					parentInstance.AddMockMethod("executeComplicatedWorkflow", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, _ interface{}) {
+					parentInstance.AddMockMethod("executeComplicatedWorkflow", func() *mock.InstanceMock {
 						host := parentInstance.Host
 						managedTypes := host.ManagedTypes()
 						hooks := vmhooks.NewVMHooksImpl(host)
@@ -92,8 +92,8 @@ func TestOutputVerifier_ComplicatedMultiContractCall_WithDevRewardsAndTransfers(
 				}),
 			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(100000).
-				WithMethods(func(childInstance *contextmock.InstanceMock, _ interface{}) {
-					childInstance.AddMockMethod("claimAndTransfer", func() *contextmock.InstanceMock {
+				WithMethods(func(childInstance *mock.InstanceMock, _ interface{}) {
+					childInstance.AddMockMethod("claimAndTransfer", func() *mock.InstanceMock {
 						host := childInstance.Host
 
 						// Child claims developer rewards by emitting authentic ClaimDeveloperRewards log
@@ -151,8 +151,8 @@ func TestOutputVerifier_ComplicatedESDTAndNFTLifecycle(t *testing.T) {
 		WithContracts(
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(1000000).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, _ interface{}) {
-					parentInstance.AddMockMethod("manageTokens", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, _ interface{}) {
+					parentInstance.AddMockMethod("manageTokens", func() *mock.InstanceMock {
 						host := parentInstance.Host
 						userAcc, _ := host.Output().GetOutputAccount(testcommon.UserAddress)
 
@@ -258,8 +258,8 @@ func TestOutputVerifier_Defense_DetectsAndReverts_UnbackedESDTOutflow(t *testing
 		WithContracts(
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(1000000).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, _ interface{}) {
-					parentInstance.AddMockMethod("attackUnbackedESDT", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, _ interface{}) {
+					parentInstance.AddMockMethod("attackUnbackedESDT", func() *mock.InstanceMock {
 						host := parentInstance.Host
 
 						// Contract attempts to send 1,000 tokens out of thin air
@@ -305,8 +305,8 @@ func TestOutputVerifier_Defense_DetectsAndReverts_NativeBalanceInflation(t *test
 		WithContracts(
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(1000000).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, _ interface{}) {
-					parentInstance.AddMockMethod("attackInflateBalance", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, _ interface{}) {
+					parentInstance.AddMockMethod("attackInflateBalance", func() *mock.InstanceMock {
 						host := parentInstance.Host
 
 						// Artificially inject +500,000 EGLD delta with 0 deposit
@@ -344,8 +344,8 @@ func TestOutputVerifier_Defense_DetectsAndReverts_AddressKeyMismatch_UF208(t *te
 		WithContracts(
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(1000000).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, _ interface{}) {
-					parentInstance.AddMockMethod("attackKeyMismatch", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, _ interface{}) {
+					parentInstance.AddMockMethod("attackKeyMismatch", func() *mock.InstanceMock {
 						host := parentInstance.Host
 
 						// Corrupt output accounts by inserting account under mismatched key
@@ -385,8 +385,8 @@ func TestOutputVerifier_Defense_DetectsAndReverts_ReadOnlyPurityViolation(t *tes
 		WithContracts(
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(1000000).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, _ interface{}) {
-					parentInstance.AddMockMethod("viewMethodWithStorageMutation", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, _ interface{}) {
+					parentInstance.AddMockMethod("viewMethodWithStorageMutation", func() *mock.InstanceMock {
 						host := parentInstance.Host
 						host.Runtime().SetReadOnly(true)
 
@@ -436,8 +436,8 @@ func TestOutputVerifier_Defense_DetectsAndReverts_NegativeOutputTransferValue(t 
 		WithContracts(
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(1000000).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, _ interface{}) {
-					parentInstance.AddMockMethod("attackNegativeTransfer", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, _ interface{}) {
+					parentInstance.AddMockMethod("attackNegativeTransfer", func() *mock.InstanceMock {
 						host := parentInstance.Host
 
 						// Directly add output transfer with negative value

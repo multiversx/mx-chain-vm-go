@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/multiversx/mx-chain-vm-go/executor"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/wasmer2"
@@ -25,7 +25,7 @@ func TestBadContract_NoPanic_Memoryfault(t *testing.T) {
 			WithFunction("memoryFault").
 			Build()).
 		WithWasmerSIGSEGVPassthrough(false).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.
 				ExecutionFailed().
 				HasRuntimeErrorAndInfo(vmhost.ErrExecutionFailed.Error(), "memoryFault")
@@ -44,7 +44,7 @@ func TestBadContract_NoPanic_DivideByZero(t *testing.T) {
 			WithFunction("divideByZero").
 			Build()).
 		WithWasmerSIGSEGVPassthrough(false).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -62,7 +62,7 @@ func TestBadContract_NoPanic_BadGetOwner1(t *testing.T) {
 			WithFunction("badGetOwner1").
 			Build()).
 		WithWasmerSIGSEGVPassthrough(false).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.
 				ExecutionFailed().
 				HasRuntimeErrors(vmhost.ErrBadBounds.Error())
@@ -81,7 +81,7 @@ func TestBadContract_NoPanic_BadBigIntStorageStore1(t *testing.T) {
 			WithFunction("badBigIntStorageStore1").
 			Build()).
 		WithWasmerSIGSEGVPassthrough(false).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -99,7 +99,7 @@ func TestBadContract_NoPanic_BadWriteLog1(t *testing.T) {
 			WithFunction("badWriteLog1").
 			Build()).
 		WithWasmerSIGSEGVPassthrough(false).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.
 				ExecutionFailed().
 				HasRuntimeErrors("negative length")
@@ -118,7 +118,7 @@ func TestBadContract_NoPanic_BadWriteLog2(t *testing.T) {
 			WithFunction("badWriteLog2").
 			Build()).
 		WithWasmerSIGSEGVPassthrough(false).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.
 				ExecutionFailed().
 				HasRuntimeErrors("negative length")
@@ -137,7 +137,7 @@ func TestBadContract_NoPanic_BadWriteLog3(t *testing.T) {
 			WithFunction("badWriteLog3").
 			Build()).
 		WithWasmerSIGSEGVPassthrough(false).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -155,7 +155,7 @@ func TestBadContract_NoPanic_BadWriteLog4(t *testing.T) {
 			WithFunction("badWriteLog4").
 			Build()).
 		WithWasmerSIGSEGVPassthrough(false).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.
 				ExecutionFailed().
 				HasRuntimeErrors("mem load: bad bounds")
@@ -174,7 +174,7 @@ func TestBadContract_NoPanic_BadGetBlockHash1(t *testing.T) {
 			WithFunction("badGetBlockHash1").
 			Build()).
 		WithWasmerSIGSEGVPassthrough(false).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.
 				ExecutionFailed().
 				HasRuntimeErrors(vmhost.ErrExecutionFailed.Error())
@@ -193,7 +193,7 @@ func TestBadContract_NoPanic_BadGetBlockHash2(t *testing.T) {
 			WithFunction("badGetBlockHash2").
 			Build()).
 		WithWasmerSIGSEGVPassthrough(false).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.
 				Ok()
 		})
@@ -211,7 +211,7 @@ func TestBadContract_NoPanic_BadGetBlockHash3(t *testing.T) {
 			WithFunction("badGetBlockHash3").
 			Build()).
 		WithWasmerSIGSEGVPassthrough(false).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.
 				ExecutionFailed().
 				HasRuntimeErrors(vmhost.ErrExecutionFailed.Error())
@@ -230,7 +230,7 @@ func TestBadContract_NoPanic_BadRecursive(t *testing.T) {
 			WithFunction("badRecursive").
 			Build()).
 		WithWasmerSIGSEGVPassthrough(false).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.
 				ExecutionFailed().
 				HasRuntimeErrors(vmhost.ErrStackLimit.Error())
@@ -249,7 +249,7 @@ func TestBadContract_NoPanic_NonExistingFunction(t *testing.T) {
 			WithFunction("thisDoesNotExist").
 			Build()).
 		WithWasmerSIGSEGVPassthrough(false).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.
 				FunctionNotFound().
 				HasRuntimeErrorAndInfo(executor.ErrInvalidFunction.Error(), "thisDoesNotExist")
@@ -277,7 +277,7 @@ func testBadContractExtraLongIntLoop(t *testing.T, executorFactory executor.Exec
 
 	done := make(chan struct{})
 	go func() {
-		testCase.AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		testCase.AndAssertResults(func(_ vmhost.VMHost, _ *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.OutOfGas()
 		})
 		close(done)
@@ -315,7 +315,7 @@ func TestBadContractExtra_NoPanic_BadRecursive(t *testing.T) {
 	for i := 0; i < repetitions; i++ {
 		testCase.
 			WithInput(input).
-			AndAssertResultsWithoutReset(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+			AndAssertResultsWithoutReset(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 				verify.ReturnMessage(vmhost.ErrStackLimit.Error())
 				verify.ExecutionFailed()
 			})

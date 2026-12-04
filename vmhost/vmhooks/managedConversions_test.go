@@ -5,7 +5,7 @@ import (
 	"math/big"
 	"testing"
 
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/stretchr/testify/require"
 )
@@ -47,7 +47,7 @@ func TestReadESDTTransfer_SignValidation(t *testing.T) {
 	}
 
 	// 1. When FixCorrectSmallIntAndGasLimitsFlag is disabled: no sign check in vmhooks
-	runtimeCtxDisabled := &contextmock.RuntimeContextMock{
+	runtimeCtxDisabled := &mock.RuntimeContextMock{
 		FixCorrectSmallIntAndGasLimitsFunc: func() bool { return false },
 	}
 
@@ -79,7 +79,7 @@ func TestReadESDTTransfer_SignValidation(t *testing.T) {
 	require.Equal(t, big.NewInt(-50), transferNeg.ESDTValue)
 
 	// 2. When FixCorrectSmallIntAndGasLimitsFlag is enabled: strictly negative values are rejected
-	runtimeCtxEnabled := &contextmock.RuntimeContextMock{
+	runtimeCtxEnabled := &mock.RuntimeContextMock{
 		FixCorrectSmallIntAndGasLimitsFunc: func() bool { return true },
 	}
 

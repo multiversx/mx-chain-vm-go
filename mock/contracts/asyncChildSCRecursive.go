@@ -4,17 +4,17 @@ import (
 	"math/big"
 
 	"github.com/multiversx/mx-chain-vm-common-go/txDataBuilder"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 )
 
 // RecursiveAsyncCallRecursiveChildMock is an exposed mock contract method
-func RecursiveAsyncCallRecursiveChildMock(instanceMock *contextmock.InstanceMock, config interface{}) {
-	instanceMock.AddMockMethod("recursiveAsyncCall", func() *contextmock.InstanceMock {
+func RecursiveAsyncCallRecursiveChildMock(instanceMock *mock.InstanceMock, config interface{}) {
+	instanceMock.AddMockMethod("recursiveAsyncCall", func() *mock.InstanceMock {
 		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
-		instance := contextmock.GetMockInstance(host)
+		instance := mock.GetMockInstance(host)
 		arguments := host.Runtime().Arguments()
 
 		err := host.Metering().UseGasBounded(testConfig.GasUsedByChild)
@@ -59,7 +59,7 @@ func RecursiveAsyncCallRecursiveChildMock(instanceMock *contextmock.InstanceMock
 }
 
 // CallBackRecursiveChildMock is an exposed mock contract method
-func CallBackRecursiveChildMock(instanceMock *contextmock.InstanceMock, config interface{}) {
+func CallBackRecursiveChildMock(instanceMock *mock.InstanceMock, config interface{}) {
 	testConfig := config.(*testcommon.TestConfig)
 	instanceMock.AddMockMethod("callBack", testcommon.SimpleWasteGasMockMethod(instanceMock, testConfig.GasUsedByCallback))
 }

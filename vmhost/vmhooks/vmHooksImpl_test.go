@@ -9,7 +9,7 @@ import (
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	"github.com/multiversx/mx-chain-vm-go/config"
 	"github.com/multiversx/mx-chain-vm-go/executor"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	twos "github.com/multiversx/mx-components-big-int/twos-complement"
 	"github.com/stretchr/testify/require"
@@ -26,7 +26,7 @@ func TestVMHooksImpl_MemLoad_NilInstance(t *testing.T) {
 	})
 
 	t.Run("nil runtime", func(t *testing.T) {
-		host := &contextmock.VMHostMock{
+		host := &mock.VMHostMock{
 			RuntimeContext: nil,
 		}
 		hooks := NewVMHooksImpl(host)
@@ -36,8 +36,8 @@ func TestVMHooksImpl_MemLoad_NilInstance(t *testing.T) {
 	})
 
 	t.Run("nil instance", func(t *testing.T) {
-		host := &contextmock.VMHostMock{
-			RuntimeContext: &contextmock.RuntimeContextMock{
+		host := &mock.VMHostMock{
+			RuntimeContext: &mock.RuntimeContextMock{
 				Instance: nil,
 			},
 		}
@@ -58,7 +58,7 @@ func TestVMHooksImpl_MemStore_NilInstance(t *testing.T) {
 	})
 
 	t.Run("nil runtime", func(t *testing.T) {
-		host := &contextmock.VMHostMock{
+		host := &mock.VMHostMock{
 			RuntimeContext: nil,
 		}
 		hooks := NewVMHooksImpl(host)
@@ -67,8 +67,8 @@ func TestVMHooksImpl_MemStore_NilInstance(t *testing.T) {
 	})
 
 	t.Run("nil instance", func(t *testing.T) {
-		host := &contextmock.VMHostMock{
-			RuntimeContext: &contextmock.RuntimeContextMock{
+		host := &mock.VMHostMock{
+			RuntimeContext: &mock.RuntimeContextMock{
 				Instance: nil,
 			},
 		}
@@ -82,7 +82,7 @@ func TestVMHooksImpl_ConsumeCopyGas(t *testing.T) {
 	t.Parallel()
 
 	t.Run("flag disabled consumes 0 gas", func(t *testing.T) {
-		metering := &contextmock.MeteringContextMock{
+		metering := &mock.MeteringContextMock{
 			GasCost: &config.GasCost{
 				BaseOperationCost: config.BaseOperationCost{
 					DataCopyPerByte: 50,
@@ -90,12 +90,12 @@ func TestVMHooksImpl_ConsumeCopyGas(t *testing.T) {
 			},
 			GasLeftMock: 1_000_000,
 		}
-		runtime := &contextmock.RuntimeContextMock{
+		runtime := &mock.RuntimeContextMock{
 			FixRawHooksCopyGasLimitsFunc: func() bool {
 				return false
 			},
 		}
-		host := &contextmock.VMHostMock{
+		host := &mock.VMHostMock{
 			RuntimeContext:  runtime,
 			MeteringContext: metering,
 		}
@@ -109,7 +109,7 @@ func TestVMHooksImpl_ConsumeCopyGas(t *testing.T) {
 	})
 
 	t.Run("flag enabled consumes per-byte gas", func(t *testing.T) {
-		metering := &contextmock.MeteringContextMock{
+		metering := &mock.MeteringContextMock{
 			GasCost: &config.GasCost{
 				BaseOperationCost: config.BaseOperationCost{
 					DataCopyPerByte: 50,
@@ -117,12 +117,12 @@ func TestVMHooksImpl_ConsumeCopyGas(t *testing.T) {
 			},
 			GasLeftMock: 1_000_000,
 		}
-		runtime := &contextmock.RuntimeContextMock{
+		runtime := &mock.RuntimeContextMock{
 			FixRawHooksCopyGasLimitsFunc: func() bool {
 				return true
 			},
 		}
-		host := &contextmock.VMHostMock{
+		host := &mock.VMHostMock{
 			RuntimeContext:  runtime,
 			MeteringContext: metering,
 		}
@@ -137,7 +137,7 @@ func TestVMHooksImpl_ConsumeCopyGas(t *testing.T) {
 	})
 
 	t.Run("flag enabled out of gas returns error", func(t *testing.T) {
-		metering := &contextmock.MeteringContextMock{
+		metering := &mock.MeteringContextMock{
 			GasCost: &config.GasCost{
 				BaseOperationCost: config.BaseOperationCost{
 					DataCopyPerByte: 50,
@@ -145,12 +145,12 @@ func TestVMHooksImpl_ConsumeCopyGas(t *testing.T) {
 			},
 			GasLeftMock: 100,
 		}
-		runtime := &contextmock.RuntimeContextMock{
+		runtime := &mock.RuntimeContextMock{
 			FixRawHooksCopyGasLimitsFunc: func() bool {
 				return true
 			},
 		}
-		host := &contextmock.VMHostMock{
+		host := &mock.VMHostMock{
 			RuntimeContext:  runtime,
 			MeteringContext: metering,
 		}
@@ -164,7 +164,7 @@ func TestVMHooksImpl_ConsumeCopyGas(t *testing.T) {
 }
 
 type memLoadSpyInstance struct {
-	*contextmock.InstanceMock
+	*mock.InstanceMock
 	memLoadCalls int
 }
 
@@ -184,18 +184,18 @@ func TestVMHooksImpl_MemStoreWithCopyGas(t *testing.T) {
 	data := []byte("hello world")
 
 	t.Run("success stores data into instance memory", func(t *testing.T) {
-		instance := contextmock.NewInstanceMock(nil)
-		runtime := &contextmock.RuntimeContextMock{
+		instance := mock.NewInstanceMock(nil)
+		runtime := &mock.RuntimeContextMock{
 			Instance: instance,
 			FixRawHooksCopyGasLimitsFunc: func() bool {
 				return true
 			},
 		}
-		metering := &contextmock.MeteringContextMock{
+		metering := &mock.MeteringContextMock{
 			GasCost:     gasCost,
 			GasLeftMock: 1_000_000,
 		}
-		host := &contextmock.VMHostMock{
+		host := &mock.VMHostMock{
 			RuntimeContext:  runtime,
 			MeteringContext: metering,
 		}
@@ -210,23 +210,23 @@ func TestVMHooksImpl_MemStoreWithCopyGas(t *testing.T) {
 	})
 
 	t.Run("out of gas fails before storing", func(t *testing.T) {
-		instance := contextmock.NewInstanceMock(nil)
-		instance.Memory = &contextmock.MemoryMock{
+		instance := mock.NewInstanceMock(nil)
+		instance.Memory = &mock.MemoryMock{
 			Pages:    1,
 			PageSize: 200,
 			Contents: make([]byte, 200),
 		}
-		runtime := &contextmock.RuntimeContextMock{
+		runtime := &mock.RuntimeContextMock{
 			Instance: instance,
 			FixRawHooksCopyGasLimitsFunc: func() bool {
 				return true
 			},
 		}
-		metering := &contextmock.MeteringContextMock{
+		metering := &mock.MeteringContextMock{
 			GasCost: gasCost,
 			Err:     vmhost.ErrNotEnoughGas,
 		}
-		host := &contextmock.VMHostMock{
+		host := &mock.VMHostMock{
 			RuntimeContext:  runtime,
 			MeteringContext: metering,
 		}
@@ -238,21 +238,21 @@ func TestVMHooksImpl_MemStoreWithCopyGas(t *testing.T) {
 	})
 
 	t.Run("MemLoadWithCopyGas meters before reading and handles zero and negative lengths", func(t *testing.T) {
-		baseInstance := contextmock.NewInstanceMock(nil)
-		baseInstance.Memory = &contextmock.MemoryMock{
+		baseInstance := mock.NewInstanceMock(nil)
+		baseInstance.Memory = &mock.MemoryMock{
 			Pages:    1,
 			PageSize: 200,
 			Contents: make([]byte, 200),
 		}
 		copy(baseInstance.Memory.Data()[10:20], []byte("0123456789"))
 		spyInstance := &memLoadSpyInstance{InstanceMock: baseInstance}
-		runtime := &contextmock.RuntimeContextMock{
+		runtime := &mock.RuntimeContextMock{
 			Instance: spyInstance,
 			FixRawHooksCopyGasLimitsFunc: func() bool {
 				return true
 			},
 		}
-		metering := &contextmock.MeteringContextMock{
+		metering := &mock.MeteringContextMock{
 			GasCost: &config.GasCost{
 				BaseOperationCost: config.BaseOperationCost{
 					DataCopyPerByte: 1,
@@ -260,7 +260,7 @@ func TestVMHooksImpl_MemStoreWithCopyGas(t *testing.T) {
 			},
 			GasLeftMock: 5, // dataCopyPerByte=1, reading 10 bytes must fail OOG before MemLoad
 		}
-		host := &contextmock.VMHostMock{
+		host := &mock.VMHostMock{
 			RuntimeContext:  runtime,
 			MeteringContext: metering,
 		}
@@ -294,7 +294,7 @@ func TestVMHooksImpl_MemStoreWithCopyGas(t *testing.T) {
 func TestVMHooksImpl_MemLoadAddress(t *testing.T) {
 	t.Parallel()
 
-	mem := &contextmock.MemoryMock{
+	mem := &mock.MemoryMock{
 		Pages:    1,
 		PageSize: 100,
 		Contents: make([]byte, 100),
@@ -306,10 +306,10 @@ func TestVMHooksImpl_MemLoadAddress(t *testing.T) {
 	copy(mem.Contents[10:42], expectedAddr)
 
 	makeHooks := func(flagEnabled bool) *VMHooksImpl {
-		instance := contextmock.NewInstanceMock(nil)
+		instance := mock.NewInstanceMock(nil)
 		instance.Memory = mem
-		host := &contextmock.VMHostMock{
-			RuntimeContext: &contextmock.RuntimeContextMock{
+		host := &mock.VMHostMock{
+			RuntimeContext: &mock.RuntimeContextMock{
 				Instance: instance,
 				FixRawHooksCopyGasLimitsFunc: func() bool {
 					return flagEnabled
@@ -341,14 +341,14 @@ func TestVMHooksImpl_MemLoadAddress(t *testing.T) {
 func TestVMHooksImpl_MemLoadMultiple(t *testing.T) {
 	t.Parallel()
 
-	instance := contextmock.NewInstanceMock(nil)
-	instance.Memory = &contextmock.MemoryMock{
+	instance := mock.NewInstanceMock(nil)
+	instance.Memory = &mock.MemoryMock{
 		Pages:    1,
 		PageSize: 64,
 		Contents: []byte("abcdef0123456789" + string(make([]byte, 48))),
 	}
-	hooks := NewVMHooksImpl(&contextmock.VMHostMock{
-		RuntimeContext: &contextmock.RuntimeContextMock{
+	hooks := NewVMHooksImpl(&mock.VMHostMock{
+		RuntimeContext: &mock.RuntimeContextMock{
 			Instance: instance,
 		},
 	})
@@ -367,7 +367,7 @@ func TestVMHooksImpl_MemLoadMultiple(t *testing.T) {
 }
 
 type drainMeteringMock struct {
-	*contextmock.MeteringContextMock
+	*mock.MeteringContextMock
 }
 
 func (d *drainMeteringMock) UseGasBounded(gas uint64) error {
@@ -382,14 +382,14 @@ func TestVMHooksImpl_FailExecution(t *testing.T) {
 	t.Parallel()
 
 	t.Run("nil error is a no-op", func(t *testing.T) {
-		metering := &drainMeteringMock{MeteringContextMock: &contextmock.MeteringContextMock{GasLeftMock: 500}}
-		var baseRuntime vmhost.RuntimeContext = &contextmock.RuntimeContextMock{}
-		runtimeWrapper := contextmock.NewRuntimeContextWrapper(&baseRuntime)
+		metering := &drainMeteringMock{MeteringContextMock: &mock.MeteringContextMock{GasLeftMock: 500}}
+		var baseRuntime vmhost.RuntimeContext = &mock.RuntimeContextMock{}
+		runtimeWrapper := mock.NewRuntimeContextWrapper(&baseRuntime)
 		var capturedErr error
 		runtimeWrapper.FailExecutionFunc = func(err error) {
 			capturedErr = err
 		}
-		hooks := NewVMHooksImpl(&contextmock.VMHostMock{
+		hooks := NewVMHooksImpl(&mock.VMHostMock{
 			RuntimeContext:  runtimeWrapper,
 			MeteringContext: metering,
 		})
@@ -400,14 +400,14 @@ func TestVMHooksImpl_FailExecution(t *testing.T) {
 	})
 
 	t.Run("non-nil error drains remaining gas and calls FailExecution", func(t *testing.T) {
-		metering := &drainMeteringMock{MeteringContextMock: &contextmock.MeteringContextMock{GasLeftMock: 500}}
-		var baseRuntime vmhost.RuntimeContext = &contextmock.RuntimeContextMock{}
-		runtimeWrapper := contextmock.NewRuntimeContextWrapper(&baseRuntime)
+		metering := &drainMeteringMock{MeteringContextMock: &mock.MeteringContextMock{GasLeftMock: 500}}
+		var baseRuntime vmhost.RuntimeContext = &mock.RuntimeContextMock{}
+		runtimeWrapper := mock.NewRuntimeContextWrapper(&baseRuntime)
 		var capturedErr error
 		runtimeWrapper.FailExecutionFunc = func(err error) {
 			capturedErr = err
 		}
-		hooks := NewVMHooksImpl(&contextmock.VMHostMock{
+		hooks := NewVMHooksImpl(&mock.VMHostMock{
 			RuntimeContext:  runtimeWrapper,
 			MeteringContext: metering,
 		})
@@ -421,9 +421,9 @@ func TestVMHooksImpl_FailExecution(t *testing.T) {
 func TestSmallIntGetArgument_FastPath(t *testing.T) {
 	t.Parallel()
 
-	newHooks := func(args [][]byte, gasLeft uint64) (*VMHooksImpl, *contextmock.MeteringContextMock, *error) {
+	newHooks := func(args [][]byte, gasLeft uint64) (*VMHooksImpl, *mock.MeteringContextMock, *error) {
 		var failedErr error
-		var baseRuntime vmhost.RuntimeContext = &contextmock.RuntimeContextMock{
+		var baseRuntime vmhost.RuntimeContext = &mock.RuntimeContextMock{
 			VMInput: &vmcommon.ContractCallInput{
 				VMInput: vmcommon.VMInput{
 					Arguments: args,
@@ -433,18 +433,18 @@ func TestSmallIntGetArgument_FastPath(t *testing.T) {
 				return true
 			},
 		}
-		runtimeWrapper := contextmock.NewRuntimeContextWrapper(&baseRuntime)
+		runtimeWrapper := mock.NewRuntimeContextWrapper(&baseRuntime)
 		runtimeWrapper.FailExecutionFunc = func(err error) {
 			failedErr = err
 		}
-		metering := &contextmock.MeteringContextMock{
+		metering := &mock.MeteringContextMock{
 			GasLeftMock: gasLeft,
 			GasCost: &config.GasCost{
 				BaseOpsAPICost:    config.BaseOpsAPICost{Int64GetArgument: 10},
 				BaseOperationCost: config.BaseOperationCost{DataCopyPerByte: 2},
 			},
 		}
-		hooks := NewVMHooksImpl(&contextmock.VMHostMock{
+		hooks := NewVMHooksImpl(&mock.VMHostMock{
 			RuntimeContext:  runtimeWrapper,
 			MeteringContext: metering,
 		})

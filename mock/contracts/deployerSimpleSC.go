@@ -3,17 +3,17 @@ package contracts
 import (
 	"math/big"
 
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 	"github.com/stretchr/testify/require"
 )
 
 // DeployContractFromSourceMock -
-func DeployContractFromSourceMock(instanceMock *contextmock.InstanceMock, _ interface{}) {
-	instanceMock.AddMockMethod("deployContractFromSource", func() *contextmock.InstanceMock {
+func DeployContractFromSourceMock(instanceMock *mock.InstanceMock, _ interface{}) {
+	instanceMock.AddMockMethod("deployContractFromSource", func() *mock.InstanceMock {
 		host := instanceMock.Host
-		instance := contextmock.GetMockInstance(host)
+		instance := mock.GetMockInstance(host)
 
 		t := instance.T
 
@@ -52,13 +52,13 @@ func DeployContractFromSourceMock(instanceMock *contextmock.InstanceMock, _ inte
 }
 
 // InitMockMethod -
-func InitMockMethod(instanceMock *contextmock.InstanceMock, config interface{}) {
+func InitMockMethod(instanceMock *mock.InstanceMock, config interface{}) {
 	testConfig := config.(*testcommon.TestConfig)
 	instanceMock.AddMockMethod("init", testcommon.SimpleWasteGasMockMethod(instanceMock, testConfig.GasUsedByInit))
 }
 
 // UpgradeMockMethod -
-func UpgradeMockMethod(instanceMock *contextmock.InstanceMock, config interface{}) {
+func UpgradeMockMethod(instanceMock *mock.InstanceMock, config interface{}) {
 	testConfig := config.(*testcommon.TestConfig)
 	instanceMock.AddMockMethod("upgrade", testcommon.SimpleWasteGasMockMethod(instanceMock, testConfig.GasUsedByInit))
 }
@@ -69,11 +69,11 @@ type CallbackTestConfig interface {
 }
 
 // CallbackMockMethodThatCouldFail -
-func CallbackMockMethodThatCouldFail(instanceMock *contextmock.InstanceMock, config interface{}) {
+func CallbackMockMethodThatCouldFail(instanceMock *mock.InstanceMock, config interface{}) {
 	testConfig := config.(*testcommon.TestConfig)
-	instanceMock.AddMockMethod("callBack", func() *contextmock.InstanceMock {
+	instanceMock.AddMockMethod("callBack", func() *mock.InstanceMock {
 		host := instanceMock.Host
-		instance := contextmock.GetMockInstance(host)
+		instance := mock.GetMockInstance(host)
 		if testConfig.CallbackFails {
 			host.Runtime().SignalUserError("fail")
 			return instance
@@ -83,10 +83,10 @@ func CallbackMockMethodThatCouldFail(instanceMock *contextmock.InstanceMock, con
 }
 
 // UpdateContractFromSourceMock -
-func UpdateContractFromSourceMock(instanceMock *contextmock.InstanceMock, _ interface{}) {
-	instanceMock.AddMockMethod("updateContractFromSource", func() *contextmock.InstanceMock {
+func UpdateContractFromSourceMock(instanceMock *mock.InstanceMock, _ interface{}) {
+	instanceMock.AddMockMethod("updateContractFromSource", func() *mock.InstanceMock {
 		host := instanceMock.Host
-		instance := contextmock.GetMockInstance(host)
+		instance := mock.GetMockInstance(host)
 
 		arguments := host.Runtime().Arguments()
 

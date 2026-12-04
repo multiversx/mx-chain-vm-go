@@ -6,7 +6,7 @@ import (
 	"math/big"
 
 	"github.com/multiversx/mx-chain-vm-common-go/txDataBuilder"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
@@ -20,11 +20,11 @@ var (
 )
 
 // PerformAsyncCallParentMock is an exposed mock contract method
-func PerformAsyncCallParentMock(instanceMock *contextmock.InstanceMock, config interface{}) {
-	instanceMock.AddMockMethod("performAsyncCall", func() *contextmock.InstanceMock {
+func PerformAsyncCallParentMock(instanceMock *mock.InstanceMock, config interface{}) {
+	instanceMock.AddMockMethod("performAsyncCall", func() *mock.InstanceMock {
 		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
-		instance := contextmock.GetMockInstance(host)
+		instance := mock.GetMockInstance(host)
 
 		err := host.Metering().UseGasBounded(testConfig.GasUsedByParent)
 		if err != nil {
@@ -96,11 +96,11 @@ func RegisterAsyncCallToChild(host vmhost.VMHost, config interface{}, arguments 
 }
 
 // SimpleCallbackMock is an exposed mock contract method
-func SimpleCallbackMock(instanceMock *contextmock.InstanceMock, config interface{}) {
-	instanceMock.AddMockMethod("callBack", func() *contextmock.InstanceMock {
+func SimpleCallbackMock(instanceMock *mock.InstanceMock, config interface{}) {
+	instanceMock.AddMockMethod("callBack", func() *mock.InstanceMock {
 		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
-		instance := contextmock.GetMockInstance(host)
+		instance := mock.GetMockInstance(host)
 		arguments := host.Runtime().Arguments()
 
 		for _, esdtTransfer := range host.Runtime().GetVMInput().ESDTTransfers {
@@ -146,11 +146,11 @@ func SimpleCallbackMock(instanceMock *contextmock.InstanceMock, config interface
 }
 
 // CallBackParentMock is an exposed mock contract method
-func CallBackParentMock(instanceMock *contextmock.InstanceMock, config interface{}) {
-	callbackFunc := func() *contextmock.InstanceMock {
+func CallBackParentMock(instanceMock *mock.InstanceMock, config interface{}) {
+	callbackFunc := func() *mock.InstanceMock {
 		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
-		instance := contextmock.GetMockInstance(host)
+		instance := mock.GetMockInstance(host)
 		arguments := host.Runtime().Arguments()
 
 		_, _ = host.Storage().SetStorage(testcommon.OriginalCallerCallback, host.Runtime().GetOriginalCallerAddress())
@@ -216,10 +216,10 @@ func CallBackParentMock(instanceMock *contextmock.InstanceMock, config interface
 }
 
 // CallbackWithOnSameContext is an exposed mock contract method
-func CallbackWithOnSameContext(instanceMock *contextmock.InstanceMock, _ interface{}) {
-	instanceMock.AddMockMethod("callBack", func() *contextmock.InstanceMock {
+func CallbackWithOnSameContext(instanceMock *mock.InstanceMock, _ interface{}) {
+	instanceMock.AddMockMethod("callBack", func() *mock.InstanceMock {
 		host := instanceMock.Host
-		instance := contextmock.GetMockInstance(host)
+		instance := mock.GetMockInstance(host)
 		retVal := vmhooks.ExecuteOnSameContextWithTypedArgs(
 			host,
 			int64(host.Metering().GasLeft()),

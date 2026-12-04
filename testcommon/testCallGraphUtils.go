@@ -10,7 +10,7 @@ import (
 	logger "github.com/multiversx/mx-chain-logger-go"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	"github.com/multiversx/mx-chain-vm-common-go/txDataBuilder"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 )
@@ -99,7 +99,7 @@ func CreateMockContractsFromAsyncTestCallGraph(callGraph *TestCallGraph, callsFi
 				WithConfig(testConfig).
 				WithShardID(node.ShardID).
 				WithCodeMetadata([]byte{0, vmcommon.MetadataPayable}).
-				WithMethods(func(instanceMock *contextmock.InstanceMock, config interface{}) {
+				WithMethods(func(instanceMock *mock.InstanceMock, config interface{}) {
 					for functionName := range contracts[contractAddressAsString].tempFunctionsList {
 						if functionName == FakeCallbackName {
 							continue
@@ -138,12 +138,12 @@ func setShardIdForNode(node *TestCallNode, incomingEdge *TestCallEdge, parent *T
 }
 
 func createGraphContractMockMethod(
-	instanceMock *contextmock.InstanceMock,
+	instanceMock *mock.InstanceMock,
 	callGraph *TestCallGraph,
 	callsFinishData *CallsFinishData,
 	runtimeConfigsForCalls map[string]*RuntimeConfigOfCall,
-	testConfig *TestConfig) func() *contextmock.InstanceMock {
-	return func() *contextmock.InstanceMock {
+	testConfig *TestConfig) func() *mock.InstanceMock {
+	return func() *mock.InstanceMock {
 		host := instanceMock.Host
 		crtFunctionCalled := host.Runtime().FunctionName()
 		logAsync.Trace("Executing graph node", "sc", string(host.Runtime().GetContextAddress()), "func", crtFunctionCalled)
@@ -159,7 +159,7 @@ func createGraphContractMockMethod(
 			callsFinishData.Data = append(callsFinishData.Data, callFinishData)
 		}()
 
-		instance := contextmock.GetMockInstance(host)
+		instance := mock.GetMockInstance(host)
 		err = produceErrorForPreconfiguredFailure(runtimeConfig, host)
 		if err != nil {
 			return instance

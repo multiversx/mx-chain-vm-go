@@ -6,7 +6,7 @@ import (
 	"github.com/multiversx/mx-chain-core-go/core"
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/stretchr/testify/require"
@@ -38,7 +38,7 @@ func deployWithFlag(t *testing.T, code []byte, flag core.EnableEpochFlag, enable
 			Build()).
 		WithAddress(newAddress).
 		WithEnableEpochsHandler(enableEpochsHandlerWithFlag(flag, &enabled)).
-		AndAssertResults(func(_ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(_ *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			assert(verify)
 		})
 }

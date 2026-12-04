@@ -1,15 +1,15 @@
 package contracts
 
 import (
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 )
 
 // LoadStore is an exposed mock contract method
-func LoadStore(instanceMock *contextmock.InstanceMock, _ interface{}) {
-	instanceMock.AddMockMethod("loadStore", func() *contextmock.InstanceMock {
+func LoadStore(instanceMock *mock.InstanceMock, _ interface{}) {
+	instanceMock.AddMockMethod("loadStore", func() *mock.InstanceMock {
 		host := instanceMock.Host
-		instance := contextmock.GetMockInstance(host)
+		instance := mock.GetMockInstance(host)
 
 		arguments := host.Runtime().Arguments()
 		if len(arguments) != 1 {
@@ -27,10 +27,10 @@ func LoadStore(instanceMock *contextmock.InstanceMock, _ interface{}) {
 }
 
 // LoadStoreFromAddress is an exposed mock contract method
-func LoadStoreFromAddress(instanceMock *contextmock.InstanceMock, _ interface{}) {
-	instanceMock.AddMockMethod("loadStoreFromAddress", func() *contextmock.InstanceMock {
+func LoadStoreFromAddress(instanceMock *mock.InstanceMock, _ interface{}) {
+	instanceMock.AddMockMethod("loadStoreFromAddress", func() *mock.InstanceMock {
 		host := instanceMock.Host
-		instance := contextmock.GetMockInstance(host)
+		instance := mock.GetMockInstance(host)
 
 		arguments := host.Runtime().Arguments()
 		if len(arguments) != 2 {
@@ -50,10 +50,10 @@ func LoadStoreFromAddress(instanceMock *contextmock.InstanceMock, _ interface{})
 }
 
 // SetStore is an exposed mock contract method
-func SetStore(instanceMock *contextmock.InstanceMock, _ interface{}) {
-	instanceMock.AddMockMethod("setStore", func() *contextmock.InstanceMock {
+func SetStore(instanceMock *mock.InstanceMock, _ interface{}) {
+	instanceMock.AddMockMethod("setStore", func() *mock.InstanceMock {
 		host := instanceMock.Host
-		instance := contextmock.GetMockInstance(host)
+		instance := mock.GetMockInstance(host)
 
 		arguments := host.Runtime().Arguments()
 		if len(arguments) != 2 {

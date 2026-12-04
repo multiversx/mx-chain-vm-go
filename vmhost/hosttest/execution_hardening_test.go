@@ -14,7 +14,7 @@ import (
 	"github.com/multiversx/mx-chain-core-go/data/vm"
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/mock/contracts"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
@@ -38,8 +38,8 @@ func TestHost_ExecuteDelete_ReadOnly_And_Permission(t *testing.T) {
 							WithBalance(100000).
 							WithOwnerAddress(testcommon.ParentAddress).
 							WithCodeMetadata([]byte{vmcommon.MetadataUpgradeable, 0}).
-							WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-								parentInstance.AddMockMethod("testDelete", func() *contextmock.InstanceMock {
+							WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+								parentInstance.AddMockMethod("testDelete", func() *mock.InstanceMock {
 									host := parentInstance.Host
 									host.Runtime().SetReadOnly(true)
 
@@ -103,8 +103,8 @@ func TestHost_ExecuteDelete_ReadOnly_And_Permission(t *testing.T) {
 							WithBalance(100000).
 							WithOwnerAddress(testcommon.ParentAddress).
 							WithCodeMetadata([]byte{vmcommon.MetadataUpgradeable, 0}).
-							WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-								parentInstance.AddMockMethod("testDeleteNotUpgradeable", func() *contextmock.InstanceMock {
+							WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+								parentInstance.AddMockMethod("testDeleteNotUpgradeable", func() *mock.InstanceMock {
 									host := parentInstance.Host
 
 									childInput := testcommon.CreateTestContractCallInputBuilder().
@@ -169,8 +169,8 @@ func TestHost_ExecuteUpgrade_ReadOnly(t *testing.T) {
 						WithBalance(100000).
 						WithOwnerAddress(testcommon.ParentAddress).
 						WithCodeMetadata([]byte{vmcommon.MetadataUpgradeable, 0}).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-							parentInstance.AddMockMethod("testUpgradeReadOnly", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+							parentInstance.AddMockMethod("testUpgradeReadOnly", func() *mock.InstanceMock {
 								host := parentInstance.Host
 								host.Runtime().SetReadOnly(true)
 
@@ -285,8 +285,8 @@ func TestHost_DestinationAddressLength_FlagGated(t *testing.T) {
 				WithContracts(
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(1000000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-							parentInstance.AddMockMethod("testShortDest", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+							parentInstance.AddMockMethod("testShortDest", func() *mock.InstanceMock {
 								host := parentInstance.Host
 								managedTypes := host.ManagedTypes()
 								hooks := vmhooks.NewVMHooksImpl(host)
@@ -348,8 +348,8 @@ func TestHost_ManagedHooksAddressLength_FlagGated(t *testing.T) {
 				WithContracts(
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(1000000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-							parentInstance.AddMockMethod("testAddressHooks", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+							parentInstance.AddMockMethod("testAddressHooks", func() *mock.InstanceMock {
 								host := parentInstance.Host
 								managedTypes := host.ManagedTypes()
 								hooks := vmhooks.NewVMHooksImpl(host)
@@ -437,8 +437,8 @@ func TestHost_VerifyBLSAggregated_Hardening_BUG524(t *testing.T) {
 					WithContracts(
 						testcommon.CreateMockContract(testcommon.ParentAddress).
 							WithBalance(100000000).
-							WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-								parentInstance.AddMockMethod("testExceedsSigners", func() *contextmock.InstanceMock {
+							WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+								parentInstance.AddMockMethod("testExceedsSigners", func() *mock.InstanceMock {
 									host := parentInstance.Host
 									managedTypes := host.ManagedTypes()
 
@@ -494,8 +494,8 @@ func TestHost_VerifyBLSAggregated_Hardening_BUG524(t *testing.T) {
 					WithContracts(
 						testcommon.CreateMockContract(testcommon.ParentAddress).
 							WithBalance(100000000).
-							WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-								parentInstance.AddMockMethod("testMalformedKey", func() *contextmock.InstanceMock {
+							WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+								parentInstance.AddMockMethod("testMalformedKey", func() *mock.InstanceMock {
 									host := parentInstance.Host
 									managedTypes := host.ManagedTypes()
 
@@ -548,8 +548,8 @@ func TestHost_VerifyBLSAggregated_Hardening_BUG524(t *testing.T) {
 					WithContracts(
 						testcommon.CreateMockContract(testcommon.ParentAddress).
 							WithBalance(100000000).
-							WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-								parentInstance.AddMockMethod("testEmptySigners", func() *contextmock.InstanceMock {
+							WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+								parentInstance.AddMockMethod("testEmptySigners", func() *mock.InstanceMock {
 									host := parentInstance.Host
 									managedTypes := host.ManagedTypes()
 
@@ -605,8 +605,8 @@ func TestHost_GetCodeHash_UpgradedInTransaction_Overlay(t *testing.T) {
 		WithContracts(
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(100000).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testGetCodeHash", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testGetCodeHash", func() *mock.InstanceMock {
 						host := parentInstance.Host
 						targetSC := testcommon.ChildAddress
 
@@ -651,8 +651,8 @@ func TestHost_MBufferNewFromBytes_MaxBufferCap_FlagGated(t *testing.T) {
 				WithContracts(
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-							parentInstance.AddMockMethod("testMaxBuffer", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+							parentInstance.AddMockMethod("testMaxBuffer", func() *mock.InstanceMock {
 								host := parentInstance.Host
 								hooks := vmhooks.NewVMHooksImpl(host)
 
@@ -702,8 +702,8 @@ func TestHost_MBufferGetArgument_And_BigIntGetUnsignedArgument_ConsumeGas(t *tes
 				WithContracts(
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-							parentInstance.AddMockMethod("testArgGas", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+							parentInstance.AddMockMethod("testArgGas", func() *mock.InstanceMock {
 								host := parentInstance.Host
 								hooks := vmhooks.NewVMHooksImpl(host)
 
@@ -770,8 +770,8 @@ func TestHost_GetArgumentsFromMemory_MaxCapped_FlagGated(t *testing.T) {
 				WithContracts(
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-							parentInstance.AddMockMethod("testMaxArgs", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+							parentInstance.AddMockMethod("testMaxArgs", func() *mock.InstanceMock {
 								host := parentInstance.Host
 								hooks := vmhooks.NewVMHooksImpl(host)
 
@@ -875,8 +875,8 @@ func TestAsyncCallback_Fails_RevertsPartialStateAndReturnsError(t *testing.T) {
 				parentContract := testcommon.CreateMockContractOnShard(testcommon.ParentAddress, 0).
 					WithBalance(100000).
 					WithConfig(testConfig).
-					WithMethods(func(instanceMock *contextmock.InstanceMock, config interface{}) {
-						instanceMock.AddMockMethod("callBack", func() *contextmock.InstanceMock {
+					WithMethods(func(instanceMock *mock.InstanceMock, config interface{}) {
+						instanceMock.AddMockMethod("callBack", func() *mock.InstanceMock {
 							host := instanceMock.Host
 							// 1. Partial storage mutation
 							_, _ = host.Storage().SetStorage(exploitKey, exploitVal)
@@ -994,8 +994,8 @@ func TestHost_NestedDeleteContract_WithParentGasAndCosts(t *testing.T) {
 						WithBalance(1000000).
 						WithOwnerAddress(testcommon.ParentAddress).
 						WithCodeMetadata([]byte{vmcommon.MetadataUpgradeable, 0}).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-							parentInstance.AddMockMethod("testDelete", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+							parentInstance.AddMockMethod("testDelete", func() *mock.InstanceMock {
 								host := parentInstance.Host
 
 								// Parent consumes some gas on its Wasmer instance first
@@ -1066,8 +1066,8 @@ func TestHost_BigIntToString_LargeIntGas(t *testing.T) {
 				WithContracts(
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-							parentInstance.AddMockMethod("testBigIntToString", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+							parentInstance.AddMockMethod("testBigIntToString", func() *mock.InstanceMock {
 								host := parentInstance.Host
 								managedTypes := host.ManagedTypes()
 
@@ -1126,8 +1126,8 @@ func TestHost_BigIntSqrt_BoundsCheckUnderFlag(t *testing.T) {
 				WithContracts(
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-							parentInstance.AddMockMethod("testBigIntSqrt", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+							parentInstance.AddMockMethod("testBigIntSqrt", func() *mock.InstanceMock {
 								host := parentInstance.Host
 								managedTypes := host.ManagedTypes()
 
@@ -1232,8 +1232,8 @@ func TestHost_OtherVM_FailedCallDoesNotPoisonOutput(t *testing.T) {
 		WithContracts(
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(100000).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testOtherVM", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testOtherVM", func() *mock.InstanceMock {
 						host := parentInstance.Host
 
 						resHandle := host.ManagedTypes().NewManagedBuffer()
@@ -1308,7 +1308,7 @@ func TestHost_IndirectDeployment_GasDeduction_Finding19(t *testing.T) {
 					WithArguments([]byte{'A'}, []byte{0}).
 					WithCurrentTxHash([]byte("txhash")).
 					Build()).
-				WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
+				WithSetup(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub) {
 					enableEpochsHandler := host.EnableEpochsHandler().(*worldmock.EnableEpochsHandlerStub)
 					enableEpochsHandler.IsFlagEnabledCalled = func(flag core.EnableEpochFlag) bool {
 						if flag == vmhost.FixCorrectSmallIntAndGasLimitsFlag {
@@ -1326,7 +1326,7 @@ func TestHost_IndirectDeployment_GasDeduction_Finding19(t *testing.T) {
 						return childAddress, nil
 					}
 				}).
-				AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+				AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 					verify.Ok().
 						Balance(parentAddress, 1000).
 						BalanceDelta(childAddress, 42).
@@ -1387,8 +1387,8 @@ func TestHost_CrossShardForwardedGasAccounting_Finding1(t *testing.T) {
 				WithContracts(
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-							parentInstance.AddMockMethod("parentEntry", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+							parentInstance.AddMockMethod("parentEntry", func() *mock.InstanceMock {
 								host := parentInstance.Host
 
 								// Step 1: Parent forwards 50,000 gas cross-shard
@@ -1436,8 +1436,8 @@ func TestHost_CrossShardForwardedGasAccounting_Finding1(t *testing.T) {
 						}),
 					testcommon.CreateMockContract(testcommon.ChildAddress).
 						WithBalance(100000).
-						WithMethods(func(childInstance *contextmock.InstanceMock, config interface{}) {
-							childInstance.AddMockMethod("childEndpoint", func() *contextmock.InstanceMock {
+						WithMethods(func(childInstance *mock.InstanceMock, config interface{}) {
+							childInstance.AddMockMethod("childEndpoint", func() *mock.InstanceMock {
 								host := childInstance.Host
 								_ = host.Metering().UseGasBounded(5000)
 								return childInstance
@@ -1485,8 +1485,8 @@ func TestHost_ESDTBalanceHooks_NilSafe(t *testing.T) {
 		WithContracts(
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(100000).
-				WithMethods(func(instanceMock *contextmock.InstanceMock, config interface{}) {
-					instanceMock.AddMockMethod("testNilESDT", func() *contextmock.InstanceMock {
+				WithMethods(func(instanceMock *mock.InstanceMock, config interface{}) {
+					instanceMock.AddMockMethod("testNilESDT", func() *mock.InstanceMock {
 						host := instanceMock.Host
 						managedTypes := host.ManagedTypes()
 						hooks := vmhooks.NewVMHooksImpl(host)
@@ -1541,7 +1541,7 @@ func TestHost_BUG285_ManagedGetCodeMetadata_MissingAccount(t *testing.T) {
 	for _, flagEnabled := range []bool{false, true} {
 		flagEnabled := flagEnabled
 		t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
-			stubBlockchainHook := &contextmock.BlockchainHookStub{
+			stubBlockchainHook := &mock.BlockchainHookStub{
 				GetUserAccountCalled: func(address []byte) (vmcommon.UserAccountHandler, error) {
 					return nil, nil // account is nil, err is nil
 				},
@@ -1589,7 +1589,7 @@ func TestHost_BUG240_CryptoEI_AddEC_InvalidHandle_NoPanic(t *testing.T) {
 	t.Parallel()
 
 	host := testcommon.NewTestHostBuilder(t).
-		WithBlockchainHook(&contextmock.BlockchainHookStub{}).
+		WithBlockchainHook(&mock.BlockchainHookStub{}).
 		Build()
 	defer host.Reset()
 
@@ -1624,8 +1624,8 @@ func TestHost_BUG242_CryptoEI_ManagedUnmarshalEC_InvalidDataHandle(t *testing.T)
 		WithContracts(
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(100000).
-				WithMethods(func(instanceMock *contextmock.InstanceMock, config interface{}) {
-					instanceMock.AddMockMethod("testUnmarshalEC", func() *contextmock.InstanceMock {
+				WithMethods(func(instanceMock *mock.InstanceMock, config interface{}) {
+					instanceMock.AddMockMethod("testUnmarshalEC", func() *mock.InstanceMock {
 						host := instanceMock.Host
 						managedTypes := host.ManagedTypes()
 						hooks := vmhooks.NewVMHooksImpl(host)
@@ -1666,8 +1666,8 @@ func TestHost_BUG297_BigInt_GetArgument_OutOfBounds(t *testing.T) {
 				WithContracts(
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100000).
-						WithMethods(func(instanceMock *contextmock.InstanceMock, config interface{}) {
-							instanceMock.AddMockMethod("testGetArg", func() *contextmock.InstanceMock {
+						WithMethods(func(instanceMock *mock.InstanceMock, config interface{}) {
+							instanceMock.AddMockMethod("testGetArg", func() *mock.InstanceMock {
 								host := instanceMock.Host
 								managedTypes := host.ManagedTypes()
 								hooks := vmhooks.NewVMHooksImpl(host)
@@ -1710,7 +1710,7 @@ func TestHost_ESDT_NilTokenData_Guards(t *testing.T) {
 	t.Parallel()
 
 	newTestHost := func() (vmhost.VMHost, *vmhooks.VMHooksImpl) {
-		stubHook := &contextmock.BlockchainHookStub{
+		stubHook := &mock.BlockchainHookStub{
 			GetESDTTokenCalled: func(address []byte, tokenID []byte, nonce uint64) (*esdt.ESDigitalToken, error) {
 				return nil, nil // esdtToken is nil, error is nil
 			},
@@ -1829,7 +1829,7 @@ func TestHost_BigFloatFloorCeil_RoundingNearZero(t *testing.T) {
 				},
 			}
 			host := testcommon.NewTestHostBuilder(t).
-				WithBlockchainHook(&contextmock.BlockchainHookStub{}).
+				WithBlockchainHook(&mock.BlockchainHookStub{}).
 				WithEnableEpochsHandler(enableEpochsHandler).
 				Build()
 			defer host.Reset()
@@ -1890,7 +1890,7 @@ func TestHost_BigFloatPow_NegativeExponent(t *testing.T) {
 				},
 			}
 			host := testcommon.NewTestHostBuilder(t).
-				WithBlockchainHook(&contextmock.BlockchainHookStub{}).
+				WithBlockchainHook(&mock.BlockchainHookStub{}).
 				WithEnableEpochsHandler(enableEpochsHandler).
 				Build()
 			defer host.Reset()
@@ -1931,8 +1931,8 @@ func TestHost_IsReservedFunctionName_ExtraGasUsage(t *testing.T) {
 				WithContracts(
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100000).
-						WithMethods(func(instanceMock *contextmock.InstanceMock, config interface{}) {
-							instanceMock.AddMockMethod("test", func() *contextmock.InstanceMock {
+						WithMethods(func(instanceMock *mock.InstanceMock, config interface{}) {
+							instanceMock.AddMockMethod("test", func() *mock.InstanceMock {
 								host := instanceMock.Host
 								managedTypes := host.ManagedTypes()
 								hooks := vmhooks.NewVMHooksImpl(host)
@@ -1956,7 +1956,7 @@ func TestHost_IsReservedFunctionName_ExtraGasUsage(t *testing.T) {
 									require.Equal(t, baseCost, gasUsed)
 								}
 
-								return contextmock.GetMockInstance(host)
+								return mock.GetMockInstance(host)
 							})
 						})).
 				WithInput(testcommon.CreateTestContractCallInputBuilder().
@@ -1994,8 +1994,8 @@ func TestHost_ManagedIsESDTLimitedTransfer_ExtraGasUsage(t *testing.T) {
 				WithContracts(
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(100000).
-						WithMethods(func(instanceMock *contextmock.InstanceMock, config interface{}) {
-							instanceMock.AddMockMethod("test", func() *contextmock.InstanceMock {
+						WithMethods(func(instanceMock *mock.InstanceMock, config interface{}) {
+							instanceMock.AddMockMethod("test", func() *mock.InstanceMock {
 								host := instanceMock.Host
 								managedTypes := host.ManagedTypes()
 								hooks := vmhooks.NewVMHooksImpl(host)
@@ -2019,7 +2019,7 @@ func TestHost_ManagedIsESDTLimitedTransfer_ExtraGasUsage(t *testing.T) {
 									require.Equal(t, baseCost, gasUsed)
 								}
 
-								return contextmock.GetMockInstance(host)
+								return mock.GetMockInstance(host)
 							})
 						})).
 				WithInput(testcommon.CreateTestContractCallInputBuilder().

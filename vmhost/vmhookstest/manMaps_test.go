@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 	"github.com/stretchr/testify/assert"
@@ -18,8 +18,8 @@ func TestManagedMap(t *testing.T) {
 		WithContracts(
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(1000).
-				WithMethods(func(instance *contextmock.InstanceMock, config interface{}) {
-					instance.AddMockMethod("testFunction", func() *contextmock.InstanceMock {
+				WithMethods(func(instance *mock.InstanceMock, config interface{}) {
+					instance.AddMockMethod("testFunction", func() *mock.InstanceMock {
 						host := instance.Host
 						managedType := host.ManagedTypes()
 						mMap := managedType.NewManagedMap()

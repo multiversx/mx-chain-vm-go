@@ -7,7 +7,7 @@ import (
 	"github.com/multiversx/mx-chain-core-go/data/vm"
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 	"github.com/stretchr/testify/require"
@@ -29,8 +29,8 @@ func TestHost_DestinationAddressMutationResistance(t *testing.T) {
 		WithContracts(
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(parentBalance).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("attack", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("attack", func() *mock.InstanceMock {
 						host := parentInstance.Host
 						managedTypes := host.ManagedTypes()
 						hooks := vmhooks.NewVMHooksImpl(host)
@@ -82,8 +82,8 @@ func TestHost_DestinationAddressMutationResistance(t *testing.T) {
 				}),
 			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(childBalance).
-				WithMethods(func(childInstance *contextmock.InstanceMock, config interface{}) {
-					childInstance.AddMockMethod("doDebitTransfer", func() *contextmock.InstanceMock {
+				WithMethods(func(childInstance *mock.InstanceMock, config interface{}) {
+					childInstance.AddMockMethod("doDebitTransfer", func() *mock.InstanceMock {
 						host := childInstance.Host
 
 						// Child transfers 10,000 EGLD to attackerRecipient
@@ -103,7 +103,7 @@ func TestHost_DestinationAddressMutationResistance(t *testing.T) {
 
 						return childInstance
 					})
-					childInstance.AddMockMethod("dummy", func() *contextmock.InstanceMock {
+					childInstance.AddMockMethod("dummy", func() *mock.InstanceMock {
 						return childInstance
 					})
 				}),
@@ -153,8 +153,8 @@ func TestHost_StorageOverwriteResistance(t *testing.T) {
 		WithContracts(
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(parentBalance).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("attackStorage", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("attackStorage", func() *mock.InstanceMock {
 						host := parentInstance.Host
 						managedTypes := host.ManagedTypes()
 						hooks := vmhooks.NewVMHooksImpl(host)
@@ -200,8 +200,8 @@ func TestHost_StorageOverwriteResistance(t *testing.T) {
 				}),
 			testcommon.CreateMockContract(testcommon.ChildAddress).
 				WithBalance(childBalance).
-				WithMethods(func(childInstance *contextmock.InstanceMock, config interface{}) {
-					childInstance.AddMockMethod("doStorageWrite", func() *contextmock.InstanceMock {
+				WithMethods(func(childInstance *mock.InstanceMock, config interface{}) {
+					childInstance.AddMockMethod("doStorageWrite", func() *mock.InstanceMock {
 						host := childInstance.Host
 
 						// Child writes to storage
@@ -210,7 +210,7 @@ func TestHost_StorageOverwriteResistance(t *testing.T) {
 
 						return childInstance
 					})
-					childInstance.AddMockMethod("dummy", func() *contextmock.InstanceMock {
+					childInstance.AddMockMethod("dummy", func() *mock.InstanceMock {
 						return childInstance
 					})
 				}),

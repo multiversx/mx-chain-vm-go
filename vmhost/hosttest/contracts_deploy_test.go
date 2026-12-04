@@ -6,7 +6,7 @@ import (
 
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/mock/contracts"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
@@ -407,7 +407,7 @@ func runUpdateFromSourceTest(t *testing.T, testConfig *testcommon.TestConfig, as
 			WithMethods(contracts.InitMockMethod)
 	}
 
-	methods := []func(*contextmock.InstanceMock, interface{}){contracts.UpdateContractFromSourceMock}
+	methods := []func(*mock.InstanceMock, interface{}){contracts.UpdateContractFromSourceMock}
 	if testConfig.HasCallback {
 		methods = append(methods, contracts.CallbackMockMethodThatCouldFail)
 	}

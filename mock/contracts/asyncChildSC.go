@@ -5,17 +5,17 @@ import (
 	"math/big"
 
 	"github.com/multiversx/mx-chain-core-go/data/vm"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 )
 
 // TransferToAsyncParentOnCallbackChildMock -
-func TransferToAsyncParentOnCallbackChildMock(instanceMock *contextmock.InstanceMock, config interface{}) {
+func TransferToAsyncParentOnCallbackChildMock(instanceMock *mock.InstanceMock, config interface{}) {
 	testConfig := config.(*testcommon.TestConfig)
-	instanceMock.AddMockMethod("transferToThirdParty", func() *contextmock.InstanceMock {
+	instanceMock.AddMockMethod("transferToThirdParty", func() *mock.InstanceMock {
 		host := instanceMock.Host
-		instance := contextmock.GetMockInstance(host)
+		instance := mock.GetMockInstance(host)
 
 		_ = host.Metering().UseGasBounded(testConfig.GasUsedByChild)
 
@@ -42,11 +42,11 @@ func TransferToAsyncParentOnCallbackChildMock(instanceMock *contextmock.Instance
 }
 
 // TransferToThirdPartyAsyncChildMock is an exposed mock contract method
-func TransferToThirdPartyAsyncChildMock(instanceMock *contextmock.InstanceMock, config interface{}) {
-	instanceMock.AddMockMethod("transferToThirdParty", func() *contextmock.InstanceMock {
+func TransferToThirdPartyAsyncChildMock(instanceMock *mock.InstanceMock, config interface{}) {
+	instanceMock.AddMockMethod("transferToThirdParty", func() *mock.InstanceMock {
 		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
-		instance := contextmock.GetMockInstance(host)
+		instance := mock.GetMockInstance(host)
 
 		metering := host.Metering()
 		err := metering.UseGasBounded(testConfig.GasUsedByChild)
@@ -116,10 +116,10 @@ func TransferToThirdPartyAsyncChildMock(instanceMock *contextmock.InstanceMock, 
 }
 
 // ExecutedOnSameContextByCallback is an exposed mock contract method
-func ExecutedOnSameContextByCallback(instanceMock *contextmock.InstanceMock, _ interface{}) {
-	instanceMock.AddMockMethod("executedOnSameContextByCallback", func() *contextmock.InstanceMock {
+func ExecutedOnSameContextByCallback(instanceMock *mock.InstanceMock, _ interface{}) {
+	instanceMock.AddMockMethod("executedOnSameContextByCallback", func() *mock.InstanceMock {
 		host := instanceMock.Host
-		instance := contextmock.GetMockInstance(host)
+		instance := mock.GetMockInstance(host)
 		_, _ = host.Storage().SetStorage(testcommon.ParentKeyB, testcommon.ParentDataA)
 		return instance
 	})

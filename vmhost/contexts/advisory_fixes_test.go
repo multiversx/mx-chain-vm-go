@@ -14,7 +14,7 @@ import (
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	"github.com/multiversx/mx-chain-vm-common-go/parsers"
 	"github.com/multiversx/mx-chain-vm-go/config"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/stretchr/testify/require"
 )
@@ -55,7 +55,7 @@ func TestRuntimeContext_VerifyCode_PopSetActiveState(t *testing.T) {
 			runtimeCtx := makeDefaultRuntimeContext(t, host)
 			defer runtimeCtx.ClearWarmInstanceCache()
 			runtimeCtx.InitState()
-			runtimeCtx.iTracker.instance = contextmock.NewInstanceMock(nil)
+			runtimeCtx.iTracker.instance = mock.NewInstanceMock(nil)
 
 			runtimeCtx.MustVerifyNextContractCode()
 			runtimeCtx.PushState()
@@ -85,12 +85,12 @@ func TestStorageContext_ExtraKeyGasOnCachedAccess(t *testing.T) {
 
 			addr := bytes.Repeat([]byte{1}, vmhost.AddressLen)
 			acc := NewVMOutputAccount(addr)
-			stubOutput := &contextmock.OutputContextStub{
+			stubOutput := &mock.OutputContextStub{
 				GetOutputAccountCalled: func(address []byte) (*vmcommon.OutputAccount, bool) {
 					return acc, false
 				},
 			}
-			mockMetering := &contextmock.MeteringContextMock{}
+			mockMetering := &mock.MeteringContextMock{}
 			mockMetering.SetGasSchedule(config.MakeGasMapForTests())
 			mockMetering.GasSchedule().BaseOperationCost.DataCopyPerByte = dataCopyCost
 			mockMetering.GasSchedule().BaseOperationCost.PersistPerByte = 0
@@ -98,15 +98,15 @@ func TestStorageContext_ExtraKeyGasOnCachedAccess(t *testing.T) {
 			mockMetering.BlockGasLimitMock = 1_000_000
 			mockMetering.GasLeftMock = 1_000_000
 
-			host := &contextmock.VMHostMock{
+			host := &mock.VMHostMock{
 				OutputContext:   stubOutput,
 				MeteringContext: mockMetering,
-				RuntimeContext: &contextmock.RuntimeContextMock{
+				RuntimeContext: &mock.RuntimeContextMock{
 					FixRawHooksCopyGasLimitsFunc: func() bool { return flagEnabled },
 				},
 				EnableEpochsHandlerField: &worldmock.EnableEpochsHandlerStub{},
 			}
-			bcHook := &contextmock.BlockchainHookStub{}
+			bcHook := &mock.BlockchainHookStub{}
 			storageCtx, err := NewStorageContext(host, bcHook, reservedTestPrefix)
 			require.NoError(t, err)
 			storageCtx.SetAddress(addr)
@@ -167,14 +167,14 @@ func TestOutputContext_PushState_HeaderCopyGas(t *testing.T) {
 		t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
 			t.Parallel()
 
-			metering := &contextmock.MeteringContextMock{
+			metering := &mock.MeteringContextMock{
 				GasCost: &config.GasCost{
 					BaseOperationCost: config.BaseOperationCost{DataCopyPerByte: dataCopyCost},
 				},
 				GasLeftMock: 1_000_000,
 			}
-			host := &contextmock.VMHostMock{
-				RuntimeContext: &contextmock.RuntimeContextMock{
+			host := &mock.VMHostMock{
+				RuntimeContext: &mock.RuntimeContextMock{
 					VMInput:                      &vmcommon.ContractCallInput{},
 					FixRawHooksCopyGasLimitsFunc: func() bool { return flagEnabled },
 				},
@@ -222,8 +222,8 @@ func TestBlockchainContext_GetBalanceBigInt_ShortAddressDoesNotPolluteOutput(t *
 		t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
 			t.Parallel()
 
-			host := &contextmock.VMHostMock{
-				RuntimeContext: &contextmock.RuntimeContextMock{
+			host := &mock.VMHostMock{
+				RuntimeContext: &mock.RuntimeContextMock{
 					SCAddress:                    validCtxAddr,
 					FixRawHooksCopyGasLimitsFunc: func() bool { return flagEnabled },
 				},
@@ -255,9 +255,9 @@ func TestOutputContext_WriteLog_SuppressesBuiltinSpoofing(t *testing.T) {
 		t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
 			t.Parallel()
 
-			host := &contextmock.VMHostStub{
+			host := &mock.VMHostStub{
 				RuntimeCalled: func() vmhost.RuntimeContext {
-					return &contextmock.RuntimeContextMock{
+					return &mock.RuntimeContextMock{
 						CallFunction:                 core.BuiltInFunctionESDTTransfer,
 						FixRawHooksCopyGasLimitsFunc: func() bool { return flagEnabled },
 					}
@@ -305,9 +305,9 @@ func TestOutputContext_WriteLog_SuppressesProtectedIdentifiers(t *testing.T) {
 			for _, tc := range testCases {
 				tc := tc
 				t.Run(tc.name, func(t *testing.T) {
-					host := &contextmock.VMHostStub{
+					host := &mock.VMHostStub{
 						RuntimeCalled: func() vmhost.RuntimeContext {
-							return &contextmock.RuntimeContextMock{
+							return &mock.RuntimeContextMock{
 								CallFunction:                 tc.funcName,
 								FixRawHooksCopyGasLimitsFunc: func() bool { return flagEnabled },
 							}
@@ -344,9 +344,9 @@ func TestOutputContext_WriteLog_SuppressesProtectedIdentifiers(t *testing.T) {
 func TestOutputContext_NumLogs_PersistsAcrossCensorAndResetsOnInit(t *testing.T) {
 	t.Parallel()
 
-	host := &contextmock.VMHostStub{
+	host := &mock.VMHostStub{
 		RuntimeCalled: func() vmhost.RuntimeContext {
-			return &contextmock.RuntimeContextMock{}
+			return &mock.RuntimeContextMock{}
 		},
 	}
 	out, err := NewOutputContext(host)
@@ -387,8 +387,8 @@ func TestOutputContext_Transfer_ReadOnlyNoOpDoesNotAppendOutputTransfer(t *testi
 				Address: sender,
 				Balance: big.NewInt(100),
 			})
-			host := &contextmock.VMHostMock{
-				RuntimeContext: &contextmock.RuntimeContextMock{
+			host := &mock.VMHostMock{
+				RuntimeContext: &mock.RuntimeContextMock{
 					SCAddress:                    sender,
 					ReadOnlyFlag:                 true,
 					VMInput:                      &vmcommon.ContractCallInput{},
@@ -425,8 +425,8 @@ func TestManagedTypesContext_PopBackTransferIfAsyncCallBack_MoveSemantics(t *tes
 		t.Run("flag="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
 			t.Parallel()
 
-			host := &contextmock.VMHostMock{
-				RuntimeContext: &contextmock.RuntimeContextMock{
+			host := &mock.VMHostMock{
+				RuntimeContext: &mock.RuntimeContextMock{
 					FixRawHooksCopyGasLimitsFunc: func() bool { return flagEnabled },
 				},
 				EnableEpochsHandlerField: &worldmock.EnableEpochsHandlerStub{},
@@ -469,23 +469,23 @@ func TestOutputContext_PushState_OutOfGasFailsExecution(t *testing.T) {
 	t.Parallel()
 
 	const dataCopyCost = uint64(2)
-	metering := &contextmock.MeteringContextMock{
+	metering := &mock.MeteringContextMock{
 		GasCost: &config.GasCost{
 			BaseOperationCost: config.BaseOperationCost{DataCopyPerByte: dataCopyCost},
 		},
 		GasLeftMock: 10,
 	}
 	var failErr error
-	var rt vmhost.RuntimeContext = &contextmock.RuntimeContextMock{
+	var rt vmhost.RuntimeContext = &mock.RuntimeContextMock{
 		VMInput:                      &vmcommon.ContractCallInput{},
 		FixRawHooksCopyGasLimitsFunc: func() bool { return true },
 	}
-	runtimeWrapper := contextmock.NewRuntimeContextWrapper(&rt)
+	runtimeWrapper := mock.NewRuntimeContextWrapper(&rt)
 	runtimeWrapper.FailExecutionFunc = func(err error) {
 		failErr = err
 	}
 
-	host := &contextmock.VMHostMock{
+	host := &mock.VMHostMock{
 		RuntimeContext:  runtimeWrapper,
 		MeteringContext: metering,
 	}
@@ -524,13 +524,13 @@ func TestOutputContext_Transfer_ReadOnlyRejectsAsyncEmptyTransfer(t *testing.T) 
 		Balance: big.NewInt(0),
 	})
 
-	rt := &contextmock.RuntimeContextMock{
+	rt := &mock.RuntimeContextMock{
 		ReadOnlyFlag:                       true,
 		FixCorrectSmallIntAndGasLimitsFunc: func() bool { return true },
 		FixRawHooksCopyGasLimitsFunc:       func() bool { return true },
 		VMInput:                            &vmcommon.ContractCallInput{},
 	}
-	host := &contextmock.VMHostMock{
+	host := &mock.VMHostMock{
 		RuntimeContext:           rt,
 		EnableEpochsHandlerField: &worldmock.EnableEpochsHandlerStub{},
 	}
@@ -619,7 +619,7 @@ func TestAsyncContext_RegisterLegacyAsyncCall_PersistGas(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			rt := &contextmock.RuntimeContextMock{
+			rt := &mock.RuntimeContextMock{
 				SCAddress: sender,
 				VMInput: &vmcommon.ContractCallInput{
 					VMInput: vmcommon.VMInput{
@@ -630,7 +630,7 @@ func TestAsyncContext_RegisterLegacyAsyncCall_PersistGas(t *testing.T) {
 				FixRawHooksCopyGasLimitsFunc: func() bool { return tc.flagOn },
 			}
 			world := worldmock.NewMockWorld()
-			host := &contextmock.VMHostStub{
+			host := &mock.VMHostStub{
 				RuntimeCalled: func() vmhost.RuntimeContext { return rt },
 				EnableEpochsHandlerCalled: func() vmhost.EnableEpochsHandler {
 					return &worldmock.EnableEpochsHandlerStub{
@@ -834,19 +834,19 @@ func TestOutputContext_TransferESDT_CallDataPersistGas(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			metering := &contextmock.MeteringContextMock{
+			metering := &mock.MeteringContextMock{
 				GasCost: &config.GasCost{
 					BaseOperationCost: config.BaseOperationCost{PersistPerByte: persistCost},
 				},
 				GasLeftMock: tc.initialGas,
 			}
-			rt := &contextmock.RuntimeContextMock{
+			rt := &mock.RuntimeContextMock{
 				SCAddress:                    senderSC,
 				VMInput:                      &vmcommon.ContractCallInput{VMInput: vmcommon.VMInput{CallerAddr: bytes.Repeat([]byte{0x99}, vmhost.AddressLen)}},
 				FixRawHooksCopyGasLimitsFunc: func() bool { return tc.flagOn },
 			}
 			world := worldmock.NewMockWorld()
-			host := &contextmock.VMHostStub{
+			host := &mock.VMHostStub{
 				RuntimeCalled:  func() vmhost.RuntimeContext { return rt },
 				MeteringCalled: func() vmhost.MeteringContext { return metering },
 				AreInSameShardCalled: func(_, _ []byte) bool {

@@ -9,7 +9,7 @@ import (
 	"github.com/multiversx/mx-chain-vm-go/config"
 	"github.com/multiversx/mx-chain-vm-go/executor"
 	vmMath "github.com/multiversx/mx-chain-vm-go/math"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	twos "github.com/multiversx/mx-components-big-int/twos-complement"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -146,7 +146,7 @@ func TestBaseOps_GetArgumentsFromMemory_TruncationGated(t *testing.T) {
 		t.Run("FixCorrectSmallIntAndGasLimits="+strconv.FormatBool(flagEnabled), func(t *testing.T) {
 			t.Parallel()
 
-			mem := &contextmock.MemoryMock{
+			mem := &mock.MemoryMock{
 				Pages:    1,
 				PageSize: 100,
 				Contents: make([]byte, 100),
@@ -156,17 +156,17 @@ func TestBaseOps_GetArgumentsFromMemory_TruncationGated(t *testing.T) {
 			// Write 3 bytes of argument data at offset 10
 			copy(mem.Contents[10:13], []byte{0xaa, 0xbb, 0xcc})
 
-			instanceMock := contextmock.NewInstanceMock(nil)
+			instanceMock := mock.NewInstanceMock(nil)
 			instanceMock.Memory = mem
 
-			runtimeMock := &contextmock.RuntimeContextMock{
+			runtimeMock := &mock.RuntimeContextMock{
 				Instance: instanceMock,
 				FixCorrectSmallIntAndGasLimitsFunc: func() bool {
 					return flagEnabled
 				},
 			}
 
-			meteringMock := &contextmock.MeteringContextMock{
+			meteringMock := &mock.MeteringContextMock{
 				GasLeftMock: 1000000,
 				GasCost: &config.GasCost{
 					BaseOperationCost: config.BaseOperationCost{
@@ -175,7 +175,7 @@ func TestBaseOps_GetArgumentsFromMemory_TruncationGated(t *testing.T) {
 				},
 			}
 
-			hostMock := &contextmock.VMHostMock{
+			hostMock := &mock.VMHostMock{
 				RuntimeContext:  runtimeMock,
 				MeteringContext: meteringMock,
 			}

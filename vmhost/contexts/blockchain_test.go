@@ -9,7 +9,7 @@ import (
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	"github.com/multiversx/mx-chain-vm-go/config"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/stretchr/testify/require"
 )
@@ -28,7 +28,7 @@ var testAccounts = []*worldmock.Account{
 func TestNewBlockchainContext(t *testing.T) {
 	t.Parallel()
 
-	host := &contextmock.VMHostStub{}
+	host := &mock.VMHostStub{}
 	mockWorld := worldmock.NewMockWorld()
 
 	blockchainContext, err := NewBlockchainContext(host, mockWorld)
@@ -39,7 +39,7 @@ func TestNewBlockchainContext(t *testing.T) {
 func TestBlockchainContext_AccountExists(t *testing.T) {
 	t.Parallel()
 
-	host := &contextmock.VMHostStub{}
+	host := &mock.VMHostStub{}
 	mockWorld := worldmock.NewMockWorld()
 	mockWorld.AcctMap.PutAccounts(testAccounts)
 
@@ -58,8 +58,8 @@ func TestBlockchainContext_GetBalance(t *testing.T) {
 
 	mockWorld := worldmock.NewMockWorld()
 	mockWorld.AcctMap.PutAccounts(testAccounts)
-	mockOutput := &contextmock.OutputContextMock{}
-	host := &contextmock.VMHostMock{
+	mockOutput := &mock.OutputContextMock{}
+	host := &mock.VMHostMock{
 		EnableEpochsHandlerField: &worldmock.EnableEpochsHandlerStub{},
 	}
 	host.OutputContext = mockOutput
@@ -110,8 +110,8 @@ func TestBlockchainContext_GetBalance_Updates(t *testing.T) {
 
 	mockWorld := worldmock.NewMockWorld()
 	mockWorld.AcctMap.PutAccounts(testAccounts)
-	mockOutput := &contextmock.OutputContextMock{}
-	host := &contextmock.VMHostMock{
+	mockOutput := &mock.OutputContextMock{}
+	host := &mock.VMHostMock{
 		EnableEpochsHandlerField: &worldmock.EnableEpochsHandlerStub{},
 	}
 	host.OutputContext = mockOutput
@@ -143,9 +143,9 @@ func TestBlockchainContext_GetNonceAndIncrease(t *testing.T) {
 		Nonce: 3,
 	}
 
-	host := &contextmock.VMHostMock{}
+	host := &mock.VMHostMock{}
 
-	mockOutput := &contextmock.OutputContextMock{}
+	mockOutput := &mock.OutputContextMock{}
 	host.OutputContext = mockOutput
 
 	mockWorld := worldmock.NewMockWorld()
@@ -194,14 +194,14 @@ func TestBlockchainContext_GetNonceAndIncrease(t *testing.T) {
 func TestBlockchainContext_GetCodeHashAndSize(t *testing.T) {
 	t.Parallel()
 
-	mockCrypto := &contextmock.CryptoHookMock{}
+	mockCrypto := &mock.CryptoHookMock{}
 
 	mockWorld := worldmock.NewMockWorld()
 	mockWorld.AcctMap.PutAccounts(testAccounts)
 
-	outputContext := &contextmock.OutputContextMock{}
+	outputContext := &mock.OutputContextMock{}
 
-	host := &contextmock.VMHostMock{}
+	host := &mock.VMHostMock{}
 	host.CryptoHook = mockCrypto
 	host.OutputContext = outputContext
 
@@ -263,15 +263,15 @@ func TestBlockchainContext_GetCodeHashAndSize(t *testing.T) {
 func TestBlockchainContext_NewAddress(t *testing.T) {
 	t.Parallel()
 
-	mockOutput := &contextmock.OutputContextMock{}
+	mockOutput := &mock.OutputContextMock{}
 
 	mockWorld := worldmock.NewMockWorld()
 	mockWorld.AcctMap.PutAccounts(testAccounts)
 
-	mockRuntime := &contextmock.RuntimeContextMock{}
+	mockRuntime := &mock.RuntimeContextMock{}
 	mockRuntime.VMType = []byte{0xF, 0xF}
 
-	host := &contextmock.VMHostMock{
+	host := &mock.VMHostMock{
 		OutputContext:  mockOutput,
 		RuntimeContext: mockRuntime,
 	}
@@ -299,7 +299,7 @@ func TestBlockchainContext_NewAddress(t *testing.T) {
 	mockOutput.OutputAccountIsNew = true
 
 	expectedCreatorAddres := creatorAddress
-	stubBlockchain := &contextmock.BlockchainHookStub{
+	stubBlockchain := &mock.BlockchainHookStub{
 		GetUserAccountCalled: mockWorld.GetUserAccount,
 		NewAddressCalled: func(creatorAddress []byte, creatorNonce uint64, vmType []byte) ([]byte, error) {
 			require.Equal(t, expectedCreatorAddres, creatorAddress)
@@ -322,7 +322,7 @@ func TestBlockchainContext_NewAddress(t *testing.T) {
 	mockOutput.OutputAccountIsNew = false
 
 	expectedCreatorAddres = creatorAddress
-	stubBlockchain = &contextmock.BlockchainHookStub{
+	stubBlockchain = &mock.BlockchainHookStub{
 		GetUserAccountCalled: mockWorld.GetUserAccount,
 		NewAddressCalled: func(creatorAddress []byte, creatorNonce uint64, vmType []byte) ([]byte, error) {
 			require.Equal(t, expectedCreatorAddres, creatorAddress)
@@ -345,7 +345,7 @@ func TestBlockchainContext_NewAddress(t *testing.T) {
 	mockOutput.OutputAccountIsNew = false
 
 	expectedCreatorAddres = creatorAddress
-	stubBlockchain = &contextmock.BlockchainHookStub{
+	stubBlockchain = &mock.BlockchainHookStub{
 		GetUserAccountCalled: mockWorld.GetUserAccount,
 		NewAddressCalled: func(creatorAddress []byte, creatorNonce uint64, vmType []byte) ([]byte, error) {
 			require.Equal(t, expectedCreatorAddres, creatorAddress)
@@ -365,7 +365,7 @@ func TestBlockchainContext_BlockHash(t *testing.T) {
 	t.Parallel()
 
 	// TODO rewrite this test to use absolute block nonces
-	host := &contextmock.VMHostMock{}
+	host := &mock.VMHostMock{}
 	mockWorld := worldmock.NewMockWorld()
 	blockchainContext, _ := NewBlockchainContext(host, mockWorld)
 
@@ -390,7 +390,7 @@ func TestBlockchainContext_BlockHash(t *testing.T) {
 func TestBlockchainContext_IsPayable(t *testing.T) {
 	t.Parallel()
 
-	host := &contextmock.VMHostMock{}
+	host := &mock.VMHostMock{}
 	mockWorld := worldmock.NewMockWorld()
 	accounts := []*worldmock.Account{
 		{Address: []byte("test"), CodeMetadata: []byte{0, vmcommon.MetadataPayable}},
@@ -407,7 +407,7 @@ func TestBlockchainContext_IsPayable(t *testing.T) {
 func TestBlockchainContext_Getters(t *testing.T) {
 	t.Parallel()
 
-	host := &contextmock.VMHostMock{}
+	host := &mock.VMHostMock{}
 	var randomSeed1 [48]byte
 	copy(randomSeed1[:], "last random seed                                ")
 	var randomSeed2 [48]byte
@@ -454,13 +454,13 @@ func TestBlockchainContext_StateStack_PushPopDiscardAndClear(t *testing.T) {
 	t.Parallel()
 
 	currentSnapshot := 10
-	hookStub := &contextmock.BlockchainHookStub{
+	hookStub := &mock.BlockchainHookStub{
 		GetSnapshotCalled: func() int {
 			currentSnapshot += 10
 			return currentSnapshot
 		},
 	}
-	host := &contextmock.VMHostMock{}
+	host := &mock.VMHostMock{}
 	bc, err := NewBlockchainContext(host, hookStub)
 	require.Nil(t, err)
 
@@ -487,13 +487,13 @@ func TestBlockchainContext_PopSetActiveState_EmptyStackShouldNotPanic(t *testing
 	t.Parallel()
 
 	revertCalled := false
-	hookStub := &contextmock.BlockchainHookStub{
+	hookStub := &mock.BlockchainHookStub{
 		RevertToSnapshotCalled: func(snapshot int) error {
 			revertCalled = true
 			return nil
 		},
 	}
-	host := &contextmock.VMHostMock{}
+	host := &mock.VMHostMock{}
 	bc, err := NewBlockchainContext(host, hookStub)
 	require.Nil(t, err)
 
@@ -506,7 +506,7 @@ func TestBlockchainContext_PopSetActiveState_Success(t *testing.T) {
 	t.Parallel()
 
 	revertedSnapshot := -1
-	hookStub := &contextmock.BlockchainHookStub{
+	hookStub := &mock.BlockchainHookStub{
 		GetSnapshotCalled: func() int {
 			return 42
 		},
@@ -515,7 +515,7 @@ func TestBlockchainContext_PopSetActiveState_Success(t *testing.T) {
 			return nil
 		},
 	}
-	host := &contextmock.VMHostMock{}
+	host := &mock.VMHostMock{}
 	bc, err := NewBlockchainContext(host, hookStub)
 	require.Nil(t, err)
 
@@ -532,7 +532,7 @@ func TestBlockchainContext_PopSetActiveState_RevertErrorStillPopsStack(t *testin
 
 	var revertedSnapshots []int
 	errRevertFailed := errors.New("revert to snapshot failed")
-	hookStub := &contextmock.BlockchainHookStub{
+	hookStub := &mock.BlockchainHookStub{
 		RevertToSnapshotCalled: func(snapshot int) error {
 			revertedSnapshots = append(revertedSnapshots, snapshot)
 			if snapshot == 200 {
@@ -542,9 +542,9 @@ func TestBlockchainContext_PopSetActiveState_RevertErrorStillPopsStack(t *testin
 		},
 	}
 
-	runtimeMock := &contextmock.RuntimeContextMock{}
-	meteringMock := &contextmock.MeteringContextMock{}
-	host := &contextmock.VMHostMock{
+	runtimeMock := &mock.RuntimeContextMock{}
+	meteringMock := &mock.MeteringContextMock{}
+	host := &mock.VMHostMock{
 		RuntimeContext:  runtimeMock,
 		MeteringContext: meteringMock,
 	}
@@ -588,21 +588,21 @@ func TestBlockchainContext_GetESDTToken_MetadataGasUnderFlag(t *testing.T) {
 	t.Run("flag disabled charges 0 metadata gas", func(t *testing.T) {
 		t.Parallel()
 
-		hookStub := &contextmock.BlockchainHookStub{
+		hookStub := &mock.BlockchainHookStub{
 			GetESDTTokenCalled: func(address []byte, tokenID []byte, nonce uint64) (*esdt.ESDigitalToken, error) {
 				return nftToken, nil
 			},
 		}
-		meteringMock := &contextmock.MeteringContextMock{
+		meteringMock := &mock.MeteringContextMock{
 			GasCost: &config.GasCost{
 				BaseOperationCost: config.BaseOperationCost{DataCopyPerByte: dataCopyPerByte},
 			},
 			GasLeftMock: 1_000_000,
 		}
-		runtimeMock := &contextmock.RuntimeContextMock{
+		runtimeMock := &mock.RuntimeContextMock{
 			FixRawHooksCopyGasLimitsFunc: func() bool { return false },
 		}
-		host := &contextmock.VMHostMock{
+		host := &mock.VMHostMock{
 			RuntimeContext:  runtimeMock,
 			MeteringContext: meteringMock,
 		}
@@ -618,21 +618,21 @@ func TestBlockchainContext_GetESDTToken_MetadataGasUnderFlag(t *testing.T) {
 	t.Run("flag enabled charges DataCopyPerByte over all NFT metadata fields", func(t *testing.T) {
 		t.Parallel()
 
-		hookStub := &contextmock.BlockchainHookStub{
+		hookStub := &mock.BlockchainHookStub{
 			GetESDTTokenCalled: func(address []byte, tokenID []byte, nonce uint64) (*esdt.ESDigitalToken, error) {
 				return nftToken, nil
 			},
 		}
-		meteringMock := &contextmock.MeteringContextMock{
+		meteringMock := &mock.MeteringContextMock{
 			GasCost: &config.GasCost{
 				BaseOperationCost: config.BaseOperationCost{DataCopyPerByte: dataCopyPerByte},
 			},
 			GasLeftMock: 1_000_000,
 		}
-		runtimeMock := &contextmock.RuntimeContextMock{
+		runtimeMock := &mock.RuntimeContextMock{
 			FixRawHooksCopyGasLimitsFunc: func() bool { return true },
 		}
-		host := &contextmock.VMHostMock{
+		host := &mock.VMHostMock{
 			RuntimeContext:  runtimeMock,
 			MeteringContext: meteringMock,
 		}
@@ -648,21 +648,21 @@ func TestBlockchainContext_GetESDTToken_MetadataGasUnderFlag(t *testing.T) {
 	t.Run("flag enabled charges 0 extra gas for fungible ESDT without metadata", func(t *testing.T) {
 		t.Parallel()
 
-		hookStub := &contextmock.BlockchainHookStub{
+		hookStub := &mock.BlockchainHookStub{
 			GetESDTTokenCalled: func(address []byte, tokenID []byte, nonce uint64) (*esdt.ESDigitalToken, error) {
 				return &esdt.ESDigitalToken{Value: big.NewInt(500)}, nil
 			},
 		}
-		meteringMock := &contextmock.MeteringContextMock{
+		meteringMock := &mock.MeteringContextMock{
 			GasCost: &config.GasCost{
 				BaseOperationCost: config.BaseOperationCost{DataCopyPerByte: dataCopyPerByte},
 			},
 			GasLeftMock: 1_000_000,
 		}
-		runtimeMock := &contextmock.RuntimeContextMock{
+		runtimeMock := &mock.RuntimeContextMock{
 			FixRawHooksCopyGasLimitsFunc: func() bool { return true },
 		}
-		host := &contextmock.VMHostMock{
+		host := &mock.VMHostMock{
 			RuntimeContext:  runtimeMock,
 			MeteringContext: meteringMock,
 		}
@@ -678,21 +678,21 @@ func TestBlockchainContext_GetESDTToken_MetadataGasUnderFlag(t *testing.T) {
 	t.Run("flag enabled returns ErrNotEnoughGas when metadata exceeds gas left", func(t *testing.T) {
 		t.Parallel()
 
-		hookStub := &contextmock.BlockchainHookStub{
+		hookStub := &mock.BlockchainHookStub{
 			GetESDTTokenCalled: func(address []byte, tokenID []byte, nonce uint64) (*esdt.ESDigitalToken, error) {
 				return nftToken, nil
 			},
 		}
-		meteringMock := &contextmock.MeteringContextMock{
+		meteringMock := &mock.MeteringContextMock{
 			GasCost: &config.GasCost{
 				BaseOperationCost: config.BaseOperationCost{DataCopyPerByte: dataCopyPerByte},
 			},
 			GasLeftMock: 10_000, // needs 50,000
 		}
-		runtimeMock := &contextmock.RuntimeContextMock{
+		runtimeMock := &mock.RuntimeContextMock{
 			FixRawHooksCopyGasLimitsFunc: func() bool { return true },
 		}
-		host := &contextmock.VMHostMock{
+		host := &mock.VMHostMock{
 			RuntimeContext:  runtimeMock,
 			MeteringContext: meteringMock,
 		}

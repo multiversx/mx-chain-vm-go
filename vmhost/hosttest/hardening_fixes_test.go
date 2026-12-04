@@ -8,7 +8,7 @@ import (
 	"github.com/multiversx/mx-chain-core-go/core"
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	"github.com/multiversx/mx-chain-vm-go/executor"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
@@ -26,8 +26,8 @@ func TestHost_ExecuteOnDestContextWithErrorReturn_CallsCounterCleanup(t *testing
 				WithContracts(
 					testcommon.CreateMockContract(testcommon.ParentAddress).
 						WithBalance(1000000).
-						WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-							parentInstance.AddMockMethod("testCallFailingChild", func() *contextmock.InstanceMock {
+						WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+							parentInstance.AddMockMethod("testCallFailingChild", func() *mock.InstanceMock {
 								host := parentInstance.Host
 								initialIsComplete := host.Async().IsComplete()
 								require.True(t, initialIsComplete)
@@ -88,8 +88,8 @@ func TestHost_VerifyCustomSecp256k1_MemoryBoundaryGracefulFailure(t *testing.T) 
 		WithContracts(
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(1000000).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testSecpBoundary", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testSecpBoundary", func() *mock.InstanceMock {
 						host := parentInstance.Host
 						hooks := vmhooks.NewVMHooksImpl(host)
 
@@ -145,8 +145,8 @@ func TestHost_CallFunctionOnOtherVM_ReadOnly(t *testing.T) {
 		WithContracts(
 			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(1000000).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testOtherVMReadOnly", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testOtherVMReadOnly", func() *mock.InstanceMock {
 						host := parentInstance.Host
 						host.Runtime().SetReadOnly(true)
 
