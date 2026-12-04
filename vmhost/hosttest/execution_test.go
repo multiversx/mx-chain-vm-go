@@ -18,7 +18,6 @@ import (
 	executorwrapper "github.com/multiversx/mx-chain-vm-go/executor/wrapper"
 	vmMath "github.com/multiversx/mx-chain-vm-go/math"
 	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
-	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/mock/contracts"
 	test "github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/testcommon/testexecutor"
@@ -1957,8 +1956,8 @@ func TestExecution_ExecuteOnDestContext_NoFailExecution_WithReturnData(t *testin
 			test.CreateMockContract(test.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("callChild", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("callChild", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						bufHandle := host.ManagedTypes().NewManagedBuffer()
@@ -1986,8 +1985,8 @@ func TestExecution_ExecuteOnDestContext_NoFailExecution_WithReturnData(t *testin
 			test.CreateMockContract(test.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("childFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("childFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						host.Output().Finish([]byte("child ok"))
@@ -2020,8 +2019,8 @@ func TestExecution_ExecuteOnDestContext_NoFailExecution_WithError(t *testing.T) 
 			test.CreateMockContract(test.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("callChild", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("callChild", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						returnVal := vmhooks.ManagedExecuteOnDestContextWithErrorReturnWithHost(
@@ -2042,8 +2041,8 @@ func TestExecution_ExecuteOnDestContext_NoFailExecution_WithError(t *testing.T) 
 			test.CreateMockContract(test.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("childFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("childFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						host.Runtime().FailExecution(errors.New("child failed"))
@@ -2077,8 +2076,8 @@ func TestExecution_TransferESTDNFTExecute_NoFailExecution_WithReturnData(t *test
 			test.CreateMockContract(test.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("callChild", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("callChild", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						returnVal := vmhooks.TransferESDTNFTExecuteWithTypedArgsWithFailure(
@@ -2106,8 +2105,8 @@ func TestExecution_TransferESTDNFTExecute_NoFailExecution_WithReturnData(t *test
 			test.CreateMockContract(test.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("childFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("childFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						host.Output().Finish([]byte("child ok"))
@@ -2142,8 +2141,8 @@ func TestExecution_TransferESTDNFTExecute_NoFailExecution_WithError(t *testing.T
 			test.CreateMockContract(test.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("callChild", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("callChild", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						returnVal := vmhooks.TransferESDTNFTExecuteWithTypedArgsWithFailure(
@@ -2164,8 +2163,8 @@ func TestExecution_TransferESTDNFTExecute_NoFailExecution_WithError(t *testing.T
 			test.CreateMockContract(test.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("childFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("childFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						host.Runtime().FailExecution(errors.New("child failed"))
@@ -2198,8 +2197,8 @@ func TestExecution_TransferESDTNFTExecute_RollbackOnFailure(t *testing.T) {
 			test.CreateMockContract(test.ParentAddress).
 				WithBalance(testConfig.ParentBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("callChild", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("callChild", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						returnVal := vmhooks.TransferESDTNFTExecuteWithTypedArgsWithFailure(
@@ -2220,8 +2219,8 @@ func TestExecution_TransferESDTNFTExecute_RollbackOnFailure(t *testing.T) {
 			test.CreateMockContract(test.ChildAddress).
 				WithBalance(testConfig.ChildBalance).
 				WithConfig(testConfig).
-				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("childFunction", func() *mock.InstanceMock {
+				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("childFunction", func() *contextmock.InstanceMock {
 						host := parentInstance.Host
 
 						host.Runtime().FailExecution(errors.New("child failed"))

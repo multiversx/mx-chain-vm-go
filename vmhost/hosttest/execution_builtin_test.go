@@ -17,7 +17,6 @@ import (
 	"github.com/multiversx/mx-chain-vm-go/executor"
 	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/stretchr/testify/require"
 )
@@ -28,14 +27,14 @@ func TestExecution_ExecuteOnDestContext_ESDTTransferWithoutExecute(t *testing.T)
 	gasSchedule := config.MakeGasMapForTests()
 
 	world := worldmock.NewMockWorld()
-	host := test.NewTestHostBuilder(t).
+	host := testcommon.NewTestHostBuilder(t).
 		WithBlockchainHook(world).
 		WithBuiltinFunctions().
 		WithGasSchedule(gasSchedule).
 		Build()
 
-	code := test.GetTestSCCodeModule("exec-dest-ctx-esdt/basic", "basic", "../../")
-	parentAccount := world.AcctMap.CreateSmartContractAccount(test.UserAddress, test.ParentAddress, code, world)
+	code := testcommon.GetTestSCCodeModule("exec-dest-ctx-esdt/basic", "basic", "../../")
+	parentAccount := world.AcctMap.CreateSmartContractAccount(testcommon.UserAddress, testcommon.ParentAddress, code, world)
 	parentAccount.Balance = big.NewInt(1000)
 
 	defer func() {
@@ -43,8 +42,8 @@ func TestExecution_ExecuteOnDestContext_ESDTTransferWithoutExecute(t *testing.T)
 	}()
 
 	err := world.BuiltinFuncs.SetTokenData(
-		test.ParentAddress,
-		test.ESDTTestTokenName,
+		testcommon.ParentAddress,
+		testcommon.ESDTTestTokenName,
 		0,
 		&esdt.ESDigitalToken{
 			Value: big.NewInt(100),
@@ -54,20 +53,20 @@ func TestExecution_ExecuteOnDestContext_ESDTTransferWithoutExecute(t *testing.T)
 
 	esdtTokensToTransfer := int64(16)
 
-	input := test.DefaultTestContractCallInput()
+	input := testcommon.DefaultTestContractCallInput()
 	input.Function = "basic_transfer"
 	input.GasProvided = 100000
 	input.ESDTTransfers = make([]*vmcommon.ESDTTransfer, 1)
 	input.ESDTTransfers[0] = &vmcommon.ESDTTransfer{}
 	input.ESDTTransfers[0].ESDTValue = big.NewInt(esdtTokensToTransfer)
-	input.ESDTTransfers[0].ESDTTokenName = test.ESDTTestTokenName
+	input.ESDTTransfers[0].ESDTTokenName = testcommon.ESDTTestTokenName
 
 	expectedTransfer := txDataBuilder.NewBuilder()
-	expectedTransfer.TransferESDT(string(test.ESDTTestTokenName), esdtTokensToTransfer)
+	expectedTransfer.TransferESDT(string(testcommon.ESDTTestTokenName), esdtTokensToTransfer)
 
 	expectedTransfers := make([]testcommon.TransferEntry, 0)
 	expectedTransfers = append(expectedTransfers,
-		test.CreateTransferEntry(test.ParentAddress, test.ParentAddress, 1).
+		testcommon.CreateTransferEntry(testcommon.ParentAddress, testcommon.ParentAddress, 1).
 			WithData(expectedTransfer.ToBytes()).
 			WithGasLimit(0).
 			WithGasLocked(0).
@@ -76,85 +75,85 @@ func TestExecution_ExecuteOnDestContext_ESDTTransferWithoutExecute(t *testing.T)
 
 	vmOutput, err := host.RunSmartContractCall(input)
 
-	verify := test.NewVMOutputVerifier(t, vmOutput, err)
+	verify := testcommon.NewVMOutputVerifier(t, vmOutput, err)
 	verify.Ok().
 		Transfers(expectedTransfers...)
 }
 
 func TestExecution_ExecuteOnDestContext_MockBuiltinFunctions_Claim(t *testing.T) {
 	parentGasUsed := uint64(1973)
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("exec-dest-ctx-builtin", "../../")).
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("exec-dest-ctx-builtin", "../../")).
 				WithBalance(1000)).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
-			WithGasProvided(test.GasProvided).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
+			WithGasProvided(testcommon.GasProvided).
 			WithFunction("callBuiltinClaim").
 			Build()).
 		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
 			stubBlockchainHook.ProcessBuiltInFunctionCalled = dummyProcessBuiltInFunction
 			host.SetBuiltInFunctionsContainer(getDummyBuiltinFunctionsContainer())
 		}).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			expectedGas := parentGasUsed
 			if host.Runtime().FixRawHooksCopyGasLimits() {
 				expectedGas += 12
 			}
 			verify.Ok().
-				BalanceDelta(test.ParentAddress, 42).
-				GasUsed(test.ParentAddress, expectedGas).
-				GasRemaining(test.GasProvided - expectedGas).
+				BalanceDelta(testcommon.ParentAddress, 42).
+				GasUsed(testcommon.ParentAddress, expectedGas).
+				GasRemaining(testcommon.GasProvided - expectedGas).
 				ReturnData([]byte("succ"))
 		})
 }
 
 func TestExecution_ExecuteOnDestContext_MockBuiltinFunctions_DoSomething(t *testing.T) {
 	parentGasUsed := uint64(1977)
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("exec-dest-ctx-builtin", "../../")).
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("exec-dest-ctx-builtin", "../../")).
 				WithBalance(1000)).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
-			WithGasProvided(test.GasProvided).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
+			WithGasProvided(testcommon.GasProvided).
 			WithFunction("callBuiltinDoSomething").
 			Build()).
 		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
 			stubBlockchainHook.ProcessBuiltInFunctionCalled = dummyProcessBuiltInFunction
 			host.SetBuiltInFunctionsContainer(getDummyBuiltinFunctionsContainer())
 		}).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			expectedGas := parentGasUsed
 			if host.Runtime().FixRawHooksCopyGasLimits() {
 				expectedGas += 18
 			}
 			verify.Ok().
-				BalanceDelta(test.ParentAddress, big.NewInt(0).Sub(vmhost.One, vmhost.One).Int64()).
-				GasUsed(test.ParentAddress, expectedGas).
-				GasRemaining(test.GasProvided - expectedGas).
+				BalanceDelta(testcommon.ParentAddress, big.NewInt(0).Sub(vmhost.One, vmhost.One).Int64()).
+				GasUsed(testcommon.ParentAddress, expectedGas).
+				GasRemaining(testcommon.GasProvided - expectedGas).
 				ReturnData([]byte("succ"))
 		})
 }
 
 func TestExecution_ExecuteOnDestContext_MockBuiltinFunctions_Nonexistent(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("exec-dest-ctx-builtin", "../../")).
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("exec-dest-ctx-builtin", "../../")).
 				WithBalance(1000)).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
-			WithGasProvided(test.GasProvided).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
+			WithGasProvided(testcommon.GasProvided).
 			WithFunction("callNonexistingBuiltin").
 			Build()).
 		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
 			stubBlockchainHook.ProcessBuiltInFunctionCalled = dummyProcessBuiltInFunction
 			host.SetBuiltInFunctionsContainer(getDummyBuiltinFunctionsContainer())
 		}).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ExecutionFailed().
 				ReturnMessage(executor.ErrFuncNotFound.Error()).
 				GasRemaining(0)
@@ -162,21 +161,21 @@ func TestExecution_ExecuteOnDestContext_MockBuiltinFunctions_Nonexistent(t *test
 }
 
 func TestExecution_ExecuteOnDestContext_MockBuiltinFunctions_Fail(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("exec-dest-ctx-builtin", "../../")).
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("exec-dest-ctx-builtin", "../../")).
 				WithBalance(1000)).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
-			WithGasProvided(test.GasProvided).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
+			WithGasProvided(testcommon.GasProvided).
 			WithFunction("callBuiltinFail").
 			Build()).
 		WithSetup(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub) {
 			stubBlockchainHook.ProcessBuiltInFunctionCalled = dummyProcessBuiltInFunction
 			host.SetBuiltInFunctionsContainer(getDummyBuiltinFunctionsContainer())
 		}).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.ExecutionFailed().
 				ReturnMessage("whatdidyoudo").
 				GasRemaining(0)
@@ -184,14 +183,14 @@ func TestExecution_ExecuteOnDestContext_MockBuiltinFunctions_Fail(t *testing.T) 
 }
 
 func TestExecution_AsyncCall_MockBuiltinFails(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("async-call-builtin", "../../")).
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("async-call-builtin", "../../")).
 				WithBalance(1000)).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
-			WithGasProvided(test.GasProvided).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
+			WithGasProvided(testcommon.GasProvided).
 			WithFunction("performAsyncCallToBuiltin").
 			WithArguments([]byte{1}).
 			Build()).
@@ -199,21 +198,21 @@ func TestExecution_AsyncCall_MockBuiltinFails(t *testing.T) {
 			stubBlockchainHook.ProcessBuiltInFunctionCalled = dummyProcessBuiltInFunction
 			host.SetBuiltInFunctionsContainer(getDummyBuiltinFunctionsContainer())
 		}).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				ReturnData([]byte("hello"), []byte{10})
 		})
 }
 
 func TestESDT_GettersAPI(t *testing.T) {
-	test.BuildInstanceCallTest(t).
+	testcommon.BuildInstanceCallTest(t).
 		WithContracts(
-			test.CreateInstanceContract(test.ParentAddress).
-				WithCode(test.GetTestSCCode("exchange", "../../")).
+			testcommon.CreateInstanceContract(testcommon.ParentAddress).
+				WithCode(testcommon.GetTestSCCode("exchange", "../../")).
 				WithBalance(1000)).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
-			WithGasProvided(test.GasProvided).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
+			WithGasProvided(testcommon.GasProvided).
 			WithFunction("validateGetters").
 			WithESDTValue(big.NewInt(5)).
 			WithESDTTokenName([]byte("TT")).
@@ -222,14 +221,14 @@ func TestESDT_GettersAPI(t *testing.T) {
 			stubBlockchainHook.ProcessBuiltInFunctionCalled = dummyProcessBuiltInFunction
 			host.SetBuiltInFunctionsContainer(getDummyBuiltinFunctionsContainer())
 		}).
-		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			verify.Ok()
 		})
 }
 
 func TestESDT_GettersAPI_ExecuteAfterBuiltinCall(t *testing.T) {
 	world := worldmock.NewMockWorld()
-	host := test.NewTestHostBuilder(t).
+	host := testcommon.NewTestHostBuilder(t).
 		WithBlockchainHook(world).
 		WithBuiltinFunctions().
 		Build()
@@ -242,20 +241,20 @@ func TestESDT_GettersAPI_ExecuteAfterBuiltinCall(t *testing.T) {
 	// Deploy the "parent" contract, which will call the exchange; the actual
 	// code of the contract is not important, because the exchange will be called
 	// by the "parent" using a manual call to host.ExecuteOnDestContext().
-	dummyCode := test.GetTestSCCode("init-simple", "../../")
+	dummyCode := testcommon.GetTestSCCode("init-simple", "../../")
 	testToken := []byte("TT")
-	parentAccount := world.AcctMap.CreateSmartContractAccount(test.UserAddress, test.ParentAddress, dummyCode, world)
+	parentAccount := world.AcctMap.CreateSmartContractAccount(testcommon.UserAddress, testcommon.ParentAddress, dummyCode, world)
 	_ = parentAccount.SetTokenBalanceUint64(testToken, 0, initialESDTTokenBalance)
 
 	// Deploy the exchange contract, which will receive ESDT and verify that it
 	// can see the received token amount and token name.
-	exchangeAddress := test.MakeTestSCAddress("exchange")
-	exchangeCode := test.GetTestSCCode("exchange", "../../")
-	exchange := world.AcctMap.CreateSmartContractAccount(test.UserAddress, exchangeAddress, exchangeCode, world)
+	exchangeAddress := testcommon.MakeTestSCAddress("exchange")
+	exchangeCode := testcommon.GetTestSCCode("exchange", "../../")
+	exchange := world.AcctMap.CreateSmartContractAccount(testcommon.UserAddress, exchangeAddress, exchangeCode, world)
 	exchange.Balance = big.NewInt(1000)
 
 	// Prepare VM to appear as if the parent contract is being executed
-	input := test.DefaultTestContractCallInput()
+	input := testcommon.DefaultTestContractCallInput()
 	host.Runtime().InitStateFromContractCallInput(input)
 	_ = host.Runtime().StartWasmerInstance(dummyCode, input.GasProvided, true)
 	err := host.Output().TransferValueOnly(input.RecipientAddr, input.CallerAddr, input.CallValue, false)
@@ -263,7 +262,7 @@ func TestESDT_GettersAPI_ExecuteAfterBuiltinCall(t *testing.T) {
 
 	// Transfer ESDT to the exchange and call its "validateGetters" method
 	esdtValue := int64(5)
-	input.CallerAddr = test.ParentAddress
+	input.CallerAddr = testcommon.ParentAddress
 	input.RecipientAddr = exchangeAddress
 	input.Function = core.BuiltInFunctionESDTTransfer
 	input.GasProvided = 10000
@@ -278,11 +277,11 @@ func TestESDT_GettersAPI_ExecuteAfterBuiltinCall(t *testing.T) {
 	}
 
 	expectedTransfer := txDataBuilder.NewBuilder()
-	expectedTransfer.TransferESDT(string(test.ESDTTestTokenName), esdtValue)
+	expectedTransfer.TransferESDT(string(testcommon.ESDTTestTokenName), esdtValue)
 
 	expectedTransfers := make([]testcommon.TransferEntry, 0)
 	expectedTransfers = append(expectedTransfers,
-		test.CreateTransferEntry(test.ParentAddress, exchangeAddress, 1).
+		testcommon.CreateTransferEntry(testcommon.ParentAddress, exchangeAddress, 1).
 			WithData(expectedTransfer.ToBytes()).
 			WithGasLimit(0).
 			WithGasLocked(0).
@@ -291,7 +290,7 @@ func TestESDT_GettersAPI_ExecuteAfterBuiltinCall(t *testing.T) {
 
 	vmOutput, _, err := host.ExecuteOnDestContext(input)
 
-	verify := test.NewVMOutputVerifier(t, vmOutput, err)
+	verify := testcommon.NewVMOutputVerifier(t, vmOutput, err)
 	verify.Ok().
 		Transfers(expectedTransfers...)
 
@@ -301,19 +300,19 @@ func TestESDT_GettersAPI_ExecuteAfterBuiltinCall(t *testing.T) {
 
 func dummyProcessBuiltInFunction(input *vmcommon.ContractCallInput) (*vmcommon.VMOutput, error) {
 	outputAccounts := make(map[string]*vmcommon.OutputAccount)
-	outputAccounts[string(test.ParentAddress)] = &vmcommon.OutputAccount{
+	outputAccounts[string(testcommon.ParentAddress)] = &vmcommon.OutputAccount{
 		BalanceDelta: big.NewInt(0),
-		Address:      test.ParentAddress}
+		Address:      testcommon.ParentAddress}
 
 	if input.Function == "builtinClaim" {
-		outputAccounts[string(test.ParentAddress)].BalanceDelta = big.NewInt(42)
+		outputAccounts[string(testcommon.ParentAddress)].BalanceDelta = big.NewInt(42)
 		return &vmcommon.VMOutput{
 			GasRemaining:   400 + input.GasLocked,
 			OutputAccounts: outputAccounts,
 			Logs: []*vmcommon.LogEntry{
 				{
 					Identifier: []byte(core.BuiltInFunctionClaimDeveloperRewards),
-					Address:    test.ParentAddress,
+					Address:    testcommon.ParentAddress,
 					Topics:     [][]byte{big.NewInt(42).Bytes()},
 				},
 			},
@@ -339,7 +338,7 @@ func dummyProcessBuiltInFunction(input *vmcommon.ContractCallInput) (*vmcommon.V
 		}
 		outTransfer := vmcommon.OutputTransfer{
 			Value:         big.NewInt(0),
-			GasLimit:      input.GasProvided - test.ESDTTransferGasCost + input.GasLocked,
+			GasLimit:      input.GasProvided - testcommon.ESDTTransferGasCost + input.GasLocked,
 			Data:          []byte(esdtTransferTxData),
 			CallType:      vm.AsynchronousCall,
 			SenderAddress: input.CallerAddr,
@@ -359,10 +358,10 @@ func dummyProcessBuiltInFunction(input *vmcommon.ContractCallInput) (*vmcommon.V
 
 func getDummyBuiltinFunctionsContainer() vmcommon.BuiltInFunctionContainer {
 	builtInContainer := builtInFunctions.NewBuiltInFunctionContainer()
-	_ = builtInContainer.Add("builtinClaim", &test.MockBuiltin{})
-	_ = builtInContainer.Add("builtinDoSomething", &test.MockBuiltin{})
-	_ = builtInContainer.Add("builtinFail", &test.MockBuiltin{})
-	_ = builtInContainer.Add(core.BuiltInFunctionESDTTransfer, &test.MockBuiltin{})
+	_ = builtInContainer.Add("builtinClaim", &testcommon.MockBuiltin{})
+	_ = builtInContainer.Add("builtinDoSomething", &testcommon.MockBuiltin{})
+	_ = builtInContainer.Add("builtinFail", &testcommon.MockBuiltin{})
+	_ = builtInContainer.Add(core.BuiltInFunctionESDTTransfer, &testcommon.MockBuiltin{})
 
 	return builtInContainer
 }

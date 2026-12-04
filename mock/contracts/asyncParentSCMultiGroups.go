@@ -6,7 +6,6 @@ import (
 	"github.com/multiversx/mx-chain-vm-common-go/txDataBuilder"
 	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/stretchr/testify/require"
 )
@@ -19,7 +18,7 @@ var AsyncGroupsConfig = [][]string{
 // ForwardAsyncCallMultiGroupsMock is an exposed mock contract method
 func ForwardAsyncCallMultiGroupsMock(instanceMock *mock.InstanceMock, config interface{}) {
 	instanceMock.AddMockMethod("forwardMultiGroupAsyncCall", func() *mock.InstanceMock {
-		testConfig := config.(*test.TestConfig)
+		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
 		instance := mock.GetMockInstance(host)
 		t := instance.T
@@ -68,26 +67,26 @@ func ForwardAsyncCallMultiGroupsMock(instanceMock *mock.InstanceMock, config int
 
 // CallBackMultiGroupsMock is an exposed mock contract method
 func CallBackMultiGroupsMock(instanceMock *mock.InstanceMock, config interface{}) {
-	testConfig := config.(*test.TestConfig)
+	testConfig := config.(*testcommon.TestConfig)
 	for _, groupConfig := range AsyncGroupsConfig {
 		groupName := groupConfig[0]
 		for g := 1; g < len(groupConfig); g++ {
 			functionName := groupConfig[g]
 			instanceMock.AddMockMethod(testcommon.TestCallbackPrefix+functionName,
-				test.WasteGasWithReturnDataMockMethod(
+				testcommon.WasteGasWithReturnDataMockMethod(
 					instanceMock,
 					testConfig.GasUsedByCallback,
 					[]byte(testcommon.TestCallbackPrefix+functionName+testcommon.TestReturnDataSuffix)))
 		}
 
 		instanceMock.AddMockMethod(testcommon.TestCallbackPrefix+groupName,
-			test.WasteGasWithReturnDataMockMethod(
+			testcommon.WasteGasWithReturnDataMockMethod(
 				instanceMock,
 				testConfig.GasUsedByCallback,
 				[]byte(testcommon.TestCallbackPrefix+groupName+testcommon.TestReturnDataSuffix)))
 
 		instanceMock.AddMockMethod(testcommon.TestContextCallbackFunction,
-			test.WasteGasWithReturnDataMockMethod(
+			testcommon.WasteGasWithReturnDataMockMethod(
 				instanceMock,
 				testConfig.GasUsedByCallback,
 				[]byte(testcommon.TestContextCallbackFunction+testcommon.TestReturnDataSuffix)))
