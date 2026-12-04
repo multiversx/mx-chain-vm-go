@@ -28,7 +28,7 @@ const exportedNamesWatTemplate = `(module
 func exportsOf(names ...string) string {
 	var exports strings.Builder
 	for _, name := range names {
-		exports.WriteString(fmt.Sprintf("(export \"%s\" (func $f))\n  ", name))
+		_, _ = fmt.Fprintf(&exports, "(export \"%s\" (func $f))\n  ", name)
 	}
 	return exports.String()
 }

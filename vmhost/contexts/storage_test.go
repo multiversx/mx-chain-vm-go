@@ -734,4 +734,3 @@ func TestStorageContext_GetVmProtectedPrefix_NoBackingArrayAliasing(t *testing.T
 	p3 := storageContext.GetVmProtectedPrefix("C")
 	require.NotEqual(t, byte(0xFF), p3[0])
 }
-

@@ -126,7 +126,7 @@ func BackTransfer_ChildCallback(instanceMock *mock.InstanceMock, config interfac
 			nil,
 			nil)
 		if ret != 0 {
-			host.Runtime().FailExecution(fmt.Errorf("Transfer ESDT failed"))
+			host.Runtime().FailExecution(fmt.Errorf("transfer ESDT failed"))
 		}
 
 		return instance

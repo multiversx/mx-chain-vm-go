@@ -506,4 +506,3 @@ func TestInstanceTracker_AttributeExtraGasUsageFlag_Gating(t *testing.T) {
 	err = iTrackerEnabled.SetNewInstance(rejectedInst, Bytecode)
 	require.Equal(t, errTooManyInstances, err)
 }
-
