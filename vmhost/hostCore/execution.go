@@ -12,7 +12,7 @@ import (
 	"github.com/multiversx/mx-chain-core-go/data/vm"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	"github.com/multiversx/mx-chain-vm-go/executor"
-	"github.com/multiversx/mx-chain-vm-go/math"
+	vmMath "github.com/multiversx/mx-chain-vm-go/math"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/contexts"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
@@ -1113,10 +1113,10 @@ func (host *vmHost) ExecuteESDTTransfer(transfersArgs *vmhost.ESDTTransfersArgs,
 
 	host.addESDTTransferToVMOutputSCIntraShardCall(esdtTransferInput, vmOutput)
 
-	gasConsumed := math.SubUint64(esdtTransferInput.GasProvided, vmOutput.GasRemaining)
+	gasConsumed := vmMath.SubUint64(esdtTransferInput.GasProvided, vmOutput.GasRemaining)
 	for _, outAcc := range vmOutput.OutputAccounts {
 		for _, transfer := range outAcc.OutputTransfers {
-			gasConsumed = math.SubUint64(gasConsumed, transfer.GasLimit)
+			gasConsumed = vmMath.SubUint64(gasConsumed, transfer.GasLimit)
 		}
 	}
 	if callType != vm.AsynchronousCallBack {

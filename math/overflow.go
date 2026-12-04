@@ -1,7 +1,7 @@
 package math
 
 import (
-	builtinMath "math"
+	"math"
 
 	logger "github.com/multiversx/mx-chain-logger-go"
 )
@@ -13,7 +13,7 @@ func AddUint64(a, b uint64) uint64 {
 	res, err := AddUint64WithErr(a, b)
 	if err != nil {
 		log.Trace("AddUint64 overflow", "a", a, "b", b)
-		return builtinMath.MaxUint64
+		return math.MaxUint64
 	}
 
 	return res
@@ -26,7 +26,7 @@ func AddUint64WithErr(a, b uint64) (uint64, error) {
 		return s, nil
 	}
 
-	return builtinMath.MaxUint64, ErrAdditionOverflow
+	return math.MaxUint64, ErrAdditionOverflow
 }
 
 // SubUint64 performs subtraction on uint64, in case of underflow returns 0
@@ -53,7 +53,7 @@ func MulUint64(a, b uint64) uint64 {
 	res, err := MulUint64WithErr(a, b)
 	if err != nil {
 		log.Trace("MulUint64 overflow", "a", a, "b", b)
-		return builtinMath.MaxUint64
+		return math.MaxUint64
 	}
 
 	return res
@@ -66,7 +66,7 @@ func MulUint64WithErr(a, b uint64) (uint64, error) {
 		return res, nil
 	}
 
-	return builtinMath.MaxUint64, ErrMultiplicationOverflow
+	return math.MaxUint64, ErrMultiplicationOverflow
 }
 
 // AddInt32 performs addition on int32 and logs an error if the addition overflows
@@ -74,7 +74,7 @@ func AddInt32(a, b int32) int32 {
 	res, err := AddInt32WithErr(a, b)
 	if err != nil {
 		log.Trace("AddInt32 overflow", "a", a, "b", b)
-		return builtinMath.MaxInt32
+		return math.MaxInt32
 	}
 
 	return res
@@ -87,7 +87,7 @@ func AddInt32WithErr(a, b int32) (int32, error) {
 		return s, nil
 	}
 
-	return builtinMath.MaxInt32, ErrAdditionOverflow
+	return math.MaxInt32, ErrAdditionOverflow
 }
 
 // SubInt performs subtraction on int and logs an error if the subtraction overflows
@@ -98,7 +98,7 @@ func SubInt(a, b int) int {
 	}
 
 	log.Trace("SubInt underflow", "a", a, "b", b)
-	return builtinMath.MinInt64
+	return math.MinInt64
 }
 
 // MulInt32 performs multiplication on int32 and logs an error if the multiplication overflows
@@ -106,7 +106,7 @@ func MulInt32(a, b int32) int32 {
 	res, err := MulInt32WithErr(a, b)
 	if err != nil {
 		log.Trace("MulInt32 overflow", "a", a, "b", b)
-		return builtinMath.MaxInt32
+		return math.MaxInt32
 	}
 
 	return res
@@ -115,8 +115,8 @@ func MulInt32(a, b int32) int32 {
 // MulInt32WithErr performs multiplication on int32 and returns an error if the multiplication overflows
 func MulInt32WithErr(a, b int32) (int32, error) {
 	wide := int64(a) * int64(b)
-	if wide > builtinMath.MaxInt32 || wide < builtinMath.MinInt32 {
-		return builtinMath.MaxInt32, ErrMultiplicationOverflow
+	if wide > math.MaxInt32 || wide < math.MinInt32 {
+		return math.MaxInt32, ErrMultiplicationOverflow
 	}
 	return int32(wide), nil
 }
@@ -134,11 +134,11 @@ func SubInt32(a, b int32) int32 {
 // SubInt32WithErr performs subtraction on int32 and returns an error if the subtraction underflows or overflows
 func SubInt32WithErr(a, b int32) (int32, error) {
 	diff := int64(a) - int64(b)
-	if diff < builtinMath.MinInt32 {
-		return builtinMath.MinInt32, ErrSubtractionUnderflow
+	if diff < math.MinInt32 {
+		return math.MinInt32, ErrSubtractionUnderflow
 	}
-	if diff > builtinMath.MaxInt32 {
-		return builtinMath.MaxInt32, ErrSubtractionUnderflow
+	if diff > math.MaxInt32 {
+		return math.MaxInt32, ErrSubtractionUnderflow
 	}
 
 	return int32(diff), nil

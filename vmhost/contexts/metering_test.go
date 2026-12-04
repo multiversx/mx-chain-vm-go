@@ -8,7 +8,7 @@ import (
 	"github.com/multiversx/mx-chain-core-go/data/vm"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	"github.com/multiversx/mx-chain-vm-go/config"
-	"github.com/multiversx/mx-chain-vm-go/math"
+	vmMath "github.com/multiversx/mx-chain-vm-go/math"
 	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/stretchr/testify/require"
@@ -465,7 +465,7 @@ func TestMeteringContext_GasUsed_StackOneLevel(t *testing.T) {
 	gasUsed = vmOutput.OutputAccounts["child"].GasUsed
 	require.Equal(t, childExecutionGas+childUsedGas, gasUsed)
 
-	gasRemaining = math.SubUint64(parentInput.GasProvided, gasSpentByContract)
+	gasRemaining = vmMath.SubUint64(parentInput.GasProvided, gasSpentByContract)
 	// calculate gas remaining
 
 	require.Equal(t, gasRemaining, metering.GasLeft())
@@ -521,7 +521,7 @@ func TestMeteringContext_UpdateGasStateOnFailure_StackOneLevel(t *testing.T) {
 	gasUsed = output.outputState.OutputAccounts["child"].GasUsed
 	require.Equal(t, childInput.GasProvided, gasUsed)
 
-	gasRemaining = math.SubUint64(parentInput.GasProvided, gasSpentByContract)
+	gasRemaining = vmMath.SubUint64(parentInput.GasProvided, gasSpentByContract)
 	// calculate gas remaining
 
 	require.Equal(t, int(gasRemaining), int(metering.GasLeft()))

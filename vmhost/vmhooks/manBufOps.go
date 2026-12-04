@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/multiversx/mx-chain-vm-go/executor"
-	"github.com/multiversx/mx-chain-vm-go/math"
+	vmMath "github.com/multiversx/mx-chain-vm-go/math"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	twos "github.com/multiversx/mx-components-big-int/twos-complement"
 )
@@ -173,7 +173,7 @@ func (context *VMHooksImpl) MBufferGetByteSlice(
 		return 1
 	}
 
-	err = math.CheckBoundsInt32(startingPosition, sliceLength, len(sourceBytes))
+	err = vmMath.CheckBoundsInt32(startingPosition, sliceLength, len(sourceBytes))
 	if err != nil {
 		// does not fail execution if slice exceeds bounds
 		return 1
@@ -220,7 +220,7 @@ func ManagedBufferCopyByteSliceWithHost(host vmhost.VMHost, sourceHandle int32, 
 		return 1
 	}
 
-	err = math.CheckBoundsInt32(startingPosition, sliceLength, len(sourceBytes))
+	err = vmMath.CheckBoundsInt32(startingPosition, sliceLength, len(sourceBytes))
 	if err != nil {
 		// does not fail execution if slice exceeds bounds
 		return 1
@@ -229,7 +229,7 @@ func ManagedBufferCopyByteSliceWithHost(host vmhost.VMHost, sourceHandle int32, 
 	slice := sourceBytes[startingPosition : startingPosition+sliceLength]
 	managedType.SetBytes(destinationHandle, slice)
 
-	gasToUse = math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(len(slice)))
+	gasToUse = vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(len(slice)))
 	err = metering.UseGasBounded(gasToUse)
 	if err != nil {
 		FailExecution(host, err)
@@ -378,7 +378,7 @@ func ManagedBufferSetByteSliceWithTypedArgs(host vmhost.VMHost, mBufferHandle in
 		}
 	}
 
-	err = math.CheckBoundsInt32(startingPosition, dataLength, len(bufferBytes))
+	err = vmMath.CheckBoundsInt32(startingPosition, dataLength, len(bufferBytes))
 	if err != nil {
 		// does not fail execution if slice exceeds bounds
 		return 1
@@ -462,7 +462,7 @@ func (context *VMHooksImpl) MBufferAppendBytes(accumulatorHandle int32, dataOffs
 		return 1
 	}
 
-	gasToUse = math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(len(data)))
+	gasToUse = vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(len(data)))
 	err = metering.UseGasBounded(gasToUse)
 	if err != nil {
 		context.FailExecution(err)
@@ -493,7 +493,7 @@ func (context *VMHooksImpl) MBufferToBigIntUnsigned(mBufferHandle int32, bigIntH
 	}
 
 	if enableEpochsHandler.IsFlagEnabled(vmhost.BarnardOpcodesFlag) {
-		gasToUse = math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(len(managedBuffer)))
+		gasToUse = vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(len(managedBuffer)))
 		err = metering.UseGasBounded(gasToUse)
 		if err != nil {
 			context.FailExecution(err)
@@ -528,7 +528,7 @@ func (context *VMHooksImpl) MBufferToBigIntSigned(mBufferHandle int32, bigIntHan
 	}
 
 	if enableEpochsHandler.IsFlagEnabled(vmhost.BarnardOpcodesFlag) {
-		gasToUse = math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(len(managedBuffer)))
+		gasToUse = vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(len(managedBuffer)))
 		err = metering.UseGasBounded(gasToUse)
 		if err != nil {
 			context.FailExecution(err)
@@ -622,7 +622,7 @@ func (context *VMHooksImpl) MBufferToSmallIntUnsigned(mBufferHandle int32) int64
 		return 1
 	}
 
-	gasToUse = math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(len(data)))
+	gasToUse = vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(len(data)))
 	err = metering.UseGasBounded(gasToUse)
 	if err != nil {
 		context.FailExecution(err)
@@ -656,7 +656,7 @@ func (context *VMHooksImpl) MBufferToSmallIntSigned(mBufferHandle int32) int64 {
 		return 1
 	}
 
-	gasToUse = math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(len(data)))
+	gasToUse = vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(len(data)))
 	err = metering.UseGasBounded(gasToUse)
 	if err != nil {
 		context.FailExecution(err)
@@ -999,7 +999,7 @@ func (context *VMHooksImpl) MBufferFinish(sourceHandle int32) int32 {
 		return 1
 	}
 
-	gasToUse = math.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, uint64(len(sourceBytes)))
+	gasToUse = vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, uint64(len(sourceBytes)))
 	err = metering.UseGasBounded(gasToUse)
 	if err != nil {
 		context.FailExecution(err)
@@ -1022,8 +1022,8 @@ func (context *VMHooksImpl) MBufferSetRandom(destinationHandle int32, length int
 	}
 
 	baseGasToUse := metering.GasSchedule().ManagedBufferAPICost.MBufferSetRandom
-	lengthDependentGasToUse := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(length))
-	gasToUse := math.AddUint64(baseGasToUse, lengthDependentGasToUse)
+	lengthDependentGasToUse := vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(length))
+	gasToUse := vmMath.AddUint64(baseGasToUse, lengthDependentGasToUse)
 	err := metering.UseGasBoundedAndAddTracedGas(mBufferSetRandomName, gasToUse)
 	if err != nil {
 		context.FailExecution(err)

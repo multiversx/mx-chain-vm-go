@@ -8,7 +8,7 @@ import (
 	"github.com/multiversx/mx-chain-core-go/core/check"
 	"github.com/multiversx/mx-chain-core-go/data/vm"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
-	"github.com/multiversx/mx-chain-vm-go/math"
+	vmMath "github.com/multiversx/mx-chain-vm-go/math"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 )
 
@@ -386,12 +386,12 @@ func ReturnCodeToBytes(returnCode vmcommon.ReturnCode) []byte {
 
 func (context *asyncContext) computeGasLimitForCallback(asyncCall *vmhost.AsyncCall, vmOutput *vmcommon.VMOutput, dataLength int) (uint64, error) {
 	metering := context.host.Metering()
-	gasLimit := math.AddUint64(vmOutput.GasRemaining, asyncCall.GetGasLocked())
+	gasLimit := vmMath.AddUint64(vmOutput.GasRemaining, asyncCall.GetGasLocked())
 
 	gasToUse := metering.GasSchedule().BaseOpsAPICost.AsyncCallStep
 	copyPerByte := metering.GasSchedule().BaseOperationCost.DataCopyPerByte
-	gas := math.MulUint64(copyPerByte, uint64(dataLength))
-	gasToUse = math.AddUint64(gasToUse, gas)
+	gas := vmMath.MulUint64(copyPerByte, uint64(dataLength))
+	gasToUse = vmMath.AddUint64(gasToUse, gas)
 	if gasLimit <= gasToUse {
 		return 0, vmhost.ErrNotEnoughGas
 	}

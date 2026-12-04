@@ -4,7 +4,7 @@ import (
 	"github.com/multiversx/mx-chain-core-go/core/check"
 	"github.com/multiversx/mx-chain-vm-go/crypto"
 	"github.com/multiversx/mx-chain-vm-go/executor"
-	"github.com/multiversx/mx-chain-vm-go/math"
+	vmMath "github.com/multiversx/mx-chain-vm-go/math"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 )
 
@@ -95,7 +95,7 @@ func (context *VMHooksImpl) consumeDataCopyGas(numBytes uint64) error {
 	if metering == nil {
 		return vmhost.ErrNilVMHost
 	}
-	gasToUse := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, numBytes)
+	gasToUse := vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, numBytes)
 	return metering.UseGasBounded(gasToUse)
 }
 

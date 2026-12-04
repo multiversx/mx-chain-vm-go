@@ -10,7 +10,7 @@ import (
 	"github.com/multiversx/mx-chain-core-go/marshal"
 	logger "github.com/multiversx/mx-chain-logger-go"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
-	"github.com/multiversx/mx-chain-vm-go/math"
+	vmMath "github.com/multiversx/mx-chain-vm-go/math"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 )
 
@@ -241,7 +241,7 @@ func (context *asyncContext) PopSetActiveState() {
 	context.childResults = prevState.childResults
 	context.callsCounter = prevState.callsCounter
 	context.totalCallsCounter = prevState.totalCallsCounter
-	context.gasAccumulated = math.AddUint64(context.gasAccumulated, prevState.gasAccumulated)
+	context.gasAccumulated = vmMath.AddUint64(context.gasAccumulated, prevState.gasAccumulated)
 }
 
 // Clone creates a clone of the given context
@@ -357,7 +357,7 @@ func (context *asyncContext) SetContextCallback(callbackName string, data []byte
 	}
 
 	metering := context.host.Metering()
-	gasToLock := math.AddUint64(gas, metering.ComputeExtraGasLockedForAsync())
+	gasToLock := vmMath.AddUint64(gas, metering.ComputeExtraGasLockedForAsync())
 	err = metering.UseGasBounded(gasToLock)
 	if err != nil {
 		return err
@@ -521,7 +521,7 @@ func (context *asyncContext) RegisterAsyncCall(groupID string, call *vmhost.Asyn
 	}
 
 	if shouldLockGas {
-		call.GasLocked = math.AddUint64(call.GasLocked, metering.ComputeExtraGasLockedForAsync())
+		call.GasLocked = vmMath.AddUint64(call.GasLocked, metering.ComputeExtraGasLockedForAsync())
 	}
 
 	err := metering.UseGasForAsyncStep()
@@ -560,7 +560,7 @@ func (context *asyncContext) RegisterLegacyAsyncCall(address []byte, data []byte
 
 	if isFixRawHooksCopyGasLimitsEnabled(context.host) && uint64(len(data)) > maxFreeLegacyAsyncCallDataBytes {
 		extraBytes := uint64(len(data)) - maxFreeLegacyAsyncCallDataBytes
-		persistGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, extraBytes)
+		persistGas := vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, extraBytes)
 		err := metering.UseGasBounded(persistGas)
 		if err != nil {
 			return err
@@ -837,7 +837,7 @@ func (context *asyncContext) computeGasLockForLegacyAsyncCall() (uint64, error) 
 }
 
 func (context *asyncContext) computeGasLimitForLegacyAsyncCall(gasToLock uint64) (uint64, error) {
-	gasLimit := math.SubUint64(context.host.Metering().GasLeft(), gasToLock)
+	gasLimit := vmMath.SubUint64(context.host.Metering().GasLeft(), gasToLock)
 	return gasLimit, nil
 }
 
@@ -1009,16 +1009,16 @@ func computeDataLengthFromArguments(function string, arguments [][]byte) int {
 	hexSize := uint64(2)
 	dataLength := uint64(len(function))
 	for _, argument := range arguments {
-		dataLength = math.AddUint64(dataLength, separator)
-		encodedArgumentLength := math.MulUint64(uint64(len(argument)), hexSize)
-		dataLength = math.AddUint64(dataLength, encodedArgumentLength)
+		dataLength = vmMath.AddUint64(dataLength, separator)
+		encodedArgumentLength := vmMath.MulUint64(uint64(len(argument)), hexSize)
+		dataLength = vmMath.AddUint64(dataLength, encodedArgumentLength)
 	}
 
 	return int(dataLength)
 }
 
 func (context *asyncContext) accumulateGas(gas uint64) {
-	context.gasAccumulated = math.AddUint64(context.gasAccumulated, gas)
+	context.gasAccumulated = vmMath.AddUint64(context.gasAccumulated, gas)
 	logAsync.Trace("async gas accumulated", "gas", context.gasAccumulated)
 }
 

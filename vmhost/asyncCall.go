@@ -2,7 +2,7 @@ package vmhost
 
 import (
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
-	"github.com/multiversx/mx-chain-vm-go/math"
+	vmMath "github.com/multiversx/mx-chain-vm-go/math"
 )
 
 // AsyncCall holds the information about an individual async call
@@ -74,7 +74,7 @@ func (ac *AsyncCall) GetGasLocked() uint64 {
 
 // GetTotalGas returns the sum of the gas limit and gas locked
 func (ac *AsyncCall) GetTotalGas() uint64 {
-	return math.AddUint64(ac.GasLimit, ac.GasLocked)
+	return vmMath.AddUint64(ac.GasLimit, ac.GasLocked)
 }
 
 // GetValue returns the byte representation of the value of the async call

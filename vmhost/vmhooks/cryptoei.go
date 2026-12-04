@@ -6,7 +6,7 @@ import (
 
 	"github.com/multiversx/mx-chain-vm-go/crypto/signing/secp256"
 	"github.com/multiversx/mx-chain-vm-go/executor"
-	"github.com/multiversx/mx-chain-vm-go/math"
+	vmMath "github.com/multiversx/mx-chain-vm-go/math"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 )
 
@@ -57,8 +57,8 @@ func (context *VMHooksImpl) Sha256(
 	enableEpochsHandler := context.host.EnableEpochsHandler()
 	metering := context.GetMeteringContext()
 
-	memLoadGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(length))
-	gasToUse := math.AddUint64(metering.GasSchedule().CryptoAPICost.SHA256, memLoadGas)
+	memLoadGas := vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(length))
+	gasToUse := vmMath.AddUint64(metering.GasSchedule().CryptoAPICost.SHA256, memLoadGas)
 	err := metering.UseGasBoundedAndAddTracedGas(sha256Name, gasToUse)
 	if err != nil {
 		context.FailExecution(err)
@@ -161,8 +161,8 @@ func (context *VMHooksImpl) Keccak256(dataOffset executor.MemPtr, length executo
 	enableEpochsHandler := context.host.EnableEpochsHandler()
 	metering := context.GetMeteringContext()
 
-	memLoadGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(length))
-	gasToUse := math.AddUint64(metering.GasSchedule().CryptoAPICost.Keccak256, memLoadGas)
+	memLoadGas := vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(length))
+	gasToUse := vmMath.AddUint64(metering.GasSchedule().CryptoAPICost.Keccak256, memLoadGas)
 	err := metering.UseGasBoundedAndAddTracedGas(keccak256Name, gasToUse)
 	if err != nil {
 		context.FailExecution(err)
@@ -236,8 +236,8 @@ func (context *VMHooksImpl) Ripemd160(dataOffset executor.MemPtr, length executo
 	enableEpochsHandler := context.host.EnableEpochsHandler()
 	metering := context.GetMeteringContext()
 
-	memLoadGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(length))
-	gasToUse := math.AddUint64(metering.GasSchedule().CryptoAPICost.Ripemd160, memLoadGas)
+	memLoadGas := vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(length))
+	gasToUse := vmMath.AddUint64(metering.GasSchedule().CryptoAPICost.Ripemd160, memLoadGas)
 	err := metering.UseGasBoundedAndAddTracedGas(ripemd160Name, gasToUse)
 	if err != nil {
 		context.FailExecution(err)
@@ -336,7 +336,7 @@ func (context *VMHooksImpl) VerifyBLS(
 		return 1
 	}
 
-	gasToUse = math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(messageLength))
+	gasToUse = vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(messageLength))
 	err = metering.UseGasBounded(gasToUse)
 	if err != nil {
 		context.FailExecution(err)
@@ -462,7 +462,7 @@ func ManagedVerifyBLSWithHost(
 				if perSignerCost == 0 {
 					perSignerCost = metering.GasSchedule().CryptoAPICost.VerifyBLS
 				}
-				cryptoGasToUse := math.MulUint64(perSignerCost, additionalSigners)
+				cryptoGasToUse := vmMath.MulUint64(perSignerCost, additionalSigners)
 				err = metering.UseGasBounded(cryptoGasToUse)
 				if err != nil {
 					FailExecution(host, err)
@@ -512,7 +512,7 @@ func (context *VMHooksImpl) VerifyEd25519(
 		return 1
 	}
 
-	gasToUse = math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(messageLength))
+	gasToUse = vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(messageLength))
 	err = metering.UseGasBounded(gasToUse)
 	if err != nil {
 		context.FailExecution(err)
@@ -623,7 +623,7 @@ func (context *VMHooksImpl) VerifyCustomSecp256k1(
 		return 1
 	}
 
-	gasToUse = math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(messageLength))
+	gasToUse = vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(messageLength))
 	err = metering.UseGasBounded(gasToUse)
 	if err != nil {
 		context.FailExecution(err)

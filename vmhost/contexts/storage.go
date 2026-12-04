@@ -10,7 +10,7 @@ import (
 	logger "github.com/multiversx/mx-chain-logger-go"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	"github.com/multiversx/mx-chain-vm-go/config"
-	"github.com/multiversx/mx-chain-vm-go/math"
+	vmMath "github.com/multiversx/mx-chain-vm-go/math"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 )
 
@@ -150,7 +150,7 @@ func (context *storageContext) useGasForValueIfNeeded(value []byte, usedCache bo
 	metering := context.host.Metering()
 	if !usedCache {
 		costPerByte := metering.GasSchedule().BaseOperationCost.DataCopyPerByte
-		gasToUse := math.MulUint64(costPerByte, uint64(len(value)))
+		gasToUse := vmMath.MulUint64(costPerByte, uint64(len(value)))
 		return metering.UseGasBounded(gasToUse)
 	}
 
@@ -165,7 +165,7 @@ func (context *storageContext) useExtraGasForKeyIfNeeded(key []byte, usedCache b
 	}
 
 	if !usedCache || isFixRawHooksCopyGasLimitsEnabled(context.host) {
-		gasToUse := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(extraBytes))
+		gasToUse := vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(extraBytes))
 		return metering.UseGasBounded(gasToUse)
 	}
 
@@ -365,7 +365,7 @@ func (context *storageContext) setStorageToAddress(address []byte, key []byte, v
 		return context.storageDeleted(lengthOldValue, key)
 	}
 
-	newValueExtraLength := math.SubInt(length, lengthOldValue)
+	newValueExtraLength := vmMath.SubInt(length, lengthOldValue)
 
 	var gasToUseForValue, gasToFreeForValue uint64
 	switch {
@@ -420,9 +420,9 @@ func (context *storageContext) checkReservedAndProtection(key []byte) error {
 func (context *storageContext) addDeltaBytes(deltaBytes int) {
 	account, _ := context.host.Output().GetOutputAccount(context.address)
 	if deltaBytes > 0 {
-		account.BytesAddedToStorage = math.AddUint64(account.BytesAddedToStorage, uint64(deltaBytes))
+		account.BytesAddedToStorage = vmMath.AddUint64(account.BytesAddedToStorage, uint64(deltaBytes))
 	} else {
-		account.BytesDeletedFromStorage = math.AddUint64(account.BytesDeletedFromStorage, uint64(-deltaBytes))
+		account.BytesDeletedFromStorage = vmMath.AddUint64(account.BytesDeletedFromStorage, uint64(-deltaBytes))
 	}
 }
 
@@ -440,22 +440,22 @@ func (context *storageContext) changeStorageUpdate(key []byte, value []byte, sto
 func (context *storageContext) computeGasForSmallerValues(newValueExtraLength int, length int) (uint64, uint64) {
 	metering := context.host.Metering()
 	newValueExtraLength = -newValueExtraLength
-	useGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, uint64(length))
-	freeGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.ReleasePerByte, uint64(newValueExtraLength))
+	useGas := vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, uint64(length))
+	freeGas := vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.ReleasePerByte, uint64(newValueExtraLength))
 	return useGas, freeGas
 }
 
 func (context *storageContext) computeGasForBiggerValues(lengthOldValue int, newValueExtraLength int) (uint64, uint64) {
 	metering := context.host.Metering()
-	useGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, uint64(lengthOldValue))
-	newValStoreUseGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.StorePerByte, uint64(newValueExtraLength))
-	useGas = math.AddUint64(useGas, newValStoreUseGas)
+	useGas := vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.PersistPerByte, uint64(lengthOldValue))
+	newValStoreUseGas := vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.StorePerByte, uint64(newValueExtraLength))
+	useGas = vmMath.AddUint64(useGas, newValStoreUseGas)
 	return useGas, 0
 }
 
 func (context *storageContext) storageAdded(length int, key []byte, value []byte) (vmhost.StorageStatus, error) {
 	metering := context.host.Metering()
-	useGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.StorePerByte, uint64(length))
+	useGas := vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.StorePerByte, uint64(length))
 	err := metering.UseGasBounded(useGas)
 	if err != nil {
 		return vmhost.StorageUnchanged, err
@@ -467,7 +467,7 @@ func (context *storageContext) storageAdded(length int, key []byte, value []byte
 
 func (context *storageContext) storageDeleted(lengthOldValue int, key []byte) (vmhost.StorageStatus, error) {
 	metering := context.host.Metering()
-	freeGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.ReleasePerByte, uint64(lengthOldValue))
+	freeGas := vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.ReleasePerByte, uint64(lengthOldValue))
 	metering.FreeGas(freeGas)
 
 	logStorage.Trace("storage deleted", "key", key)
@@ -489,7 +489,7 @@ func (context *storageContext) computeGasForUnchangedValue(length int, usedCache
 	metering := context.host.Metering()
 	useGas := uint64(0)
 	if !usedCache {
-		useGas = math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(length))
+		useGas = vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(length))
 	}
 	return useGas
 }
@@ -522,7 +522,7 @@ func (context *storageContext) computeGasForKey(key []byte, usedCache bool) uint
 	extraBytes := len(key) - vmhost.AddressLen
 	extraKeyLenGas := uint64(0)
 	if extraBytes > 0 && (!usedCache || isFixRawHooksCopyGasLimitsEnabled(context.host)) {
-		extraKeyLenGas = math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(extraBytes))
+		extraKeyLenGas = vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(extraBytes))
 	}
 	return extraKeyLenGas
 }
@@ -565,7 +565,7 @@ func (context *storageContext) GetStorageLoadCost(trieDepth int64, staticGasCost
 }
 
 func computeGasForStorageLoadBasedOnTrieDepth(trieDepth int64, coefficients config.DynamicStorageLoadCostCoefficients, staticGasCost uint64) (uint64, error) {
-	overflowHandler := math.NewOverflowHandler()
+	overflowHandler := vmMath.NewOverflowHandler()
 
 	squaredTrieDepth := overflowHandler.MulInt64(trieDepth, trieDepth)                  // squaredTrieDepth = trieDepth * trieDepth
 	quadraticTerm := overflowHandler.MulInt64(coefficients.Quadratic, squaredTrieDepth) // quadraticTerm = coefficients.Quadratic * trieDepth * trieDepth

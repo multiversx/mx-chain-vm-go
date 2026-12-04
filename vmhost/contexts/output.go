@@ -12,7 +12,7 @@ import (
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
 	"github.com/multiversx/mx-chain-vm-common-go/parsers"
 	"github.com/multiversx/mx-chain-vm-go/executor"
-	"github.com/multiversx/mx-chain-vm-go/math"
+	vmMath "github.com/multiversx/mx-chain-vm-go/math"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 )
 
@@ -98,17 +98,17 @@ func (context *outputContext) chargeHeaderCopyGasOnPushState() error {
 
 	extraHeadersBytes := uint64(0)
 	if len(context.outputState.ReturnData) > maxFreeHeadersOnPushState {
-		extraHeadersBytes = math.AddUint64(extraHeadersBytes, math.MulUint64(uint64(len(context.outputState.ReturnData)-maxFreeHeadersOnPushState), 24))
+		extraHeadersBytes = vmMath.AddUint64(extraHeadersBytes, vmMath.MulUint64(uint64(len(context.outputState.ReturnData)-maxFreeHeadersOnPushState), 24))
 	}
 	if len(context.outputState.Logs) > maxFreeHeadersOnPushState {
-		extraHeadersBytes = math.AddUint64(extraHeadersBytes, math.MulUint64(uint64(len(context.outputState.Logs)-maxFreeHeadersOnPushState), 8))
+		extraHeadersBytes = vmMath.AddUint64(extraHeadersBytes, vmMath.MulUint64(uint64(len(context.outputState.Logs)-maxFreeHeadersOnPushState), 8))
 	}
 	if extraHeadersBytes == 0 {
 		return nil
 	}
 
 	metering := context.host.Metering()
-	copyGas := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, extraHeadersBytes)
+	copyGas := vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, extraHeadersBytes)
 	return metering.UseGasBounded(copyGas)
 }
 
@@ -531,8 +531,8 @@ func encodedCallDataLength(function string, arguments [][]byte) uint64 {
 	}
 	length := uint64(len(function))
 	for _, arg := range arguments {
-		length = math.AddUint64(length, 1) // '@' separator
-		length = math.AddUint64(length, math.MulUint64(uint64(len(arg)), 2))
+		length = vmMath.AddUint64(length, 1) // '@' separator
+		length = vmMath.AddUint64(length, vmMath.MulUint64(uint64(len(arg)), 2))
 	}
 	return length
 }
@@ -574,7 +574,7 @@ func (context *outputContext) TransferESDT(
 		callType != vm.AsynchronousCallBack {
 		callDataLen := encodedCallDataLength(transfersArgs.Function, transfersArgs.Arguments)
 		if callDataLen > maxFreeESDTCallDataBytes {
-			persistGas := math.MulUint64(
+			persistGas := vmMath.MulUint64(
 				context.host.Metering().GasSchedule().BaseOperationCost.PersistPerByte,
 				callDataLen-maxFreeESDTCallDataBytes,
 			)
@@ -633,7 +633,7 @@ func AppendOutputTransfers(account *vmcommon.OutputAccount, existingTransfers []
 	account.OutputTransfers = append(existingTransfers, transfers...)
 	for _, transfer := range transfers {
 		account.BytesConsumedByTxAsNetworking =
-			math.AddUint64(account.BytesConsumedByTxAsNetworking, uint64(len(transfer.Data)))
+			vmMath.AddUint64(account.BytesConsumedByTxAsNetworking, uint64(len(transfer.Data)))
 	}
 }
 

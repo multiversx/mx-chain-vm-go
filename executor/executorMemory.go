@@ -3,7 +3,7 @@ package executor
 import (
 	"fmt"
 
-	"github.com/multiversx/mx-chain-vm-go/math"
+	vmMath "github.com/multiversx/mx-chain-vm-go/math"
 )
 
 // MemPtr indicates that an argument refers to a location in WASM memory.
@@ -14,7 +14,7 @@ type MemLength = int32
 
 // Offset adds to a pointer to WASM memory.
 func (memPtr MemPtr) Offset(offset int32) MemPtr {
-	return MemPtr(math.AddInt32(int32(memPtr), offset))
+	return MemPtr(vmMath.AddInt32(int32(memPtr), offset))
 }
 
 // Memory defines the functionality of the memory of a Wasmer instance.
