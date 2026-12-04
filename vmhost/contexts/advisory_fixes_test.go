@@ -330,7 +330,7 @@ func TestOutputContext_WriteLog_SuppressesProtectedIdentifiers(t *testing.T) {
 					// WriteLogWithIdentifier bypasses WriteLog filtering so internal protocol events (e.g. SCDeploy/SCUpgrade) still record.
 					out.WriteLogWithIdentifier([]byte("sc"), [][]byte{[]byte("t")}, [][]byte{[]byte("d")}, []byte(tc.funcName))
 					expectedLen := 1
-					if !(flagEnabled && tc.expectSuppressed) {
+					if !flagEnabled || !tc.expectSuppressed {
 						expectedLen = 2
 					}
 					require.Len(t, out.outputState.Logs, expectedLen)

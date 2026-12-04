@@ -79,11 +79,12 @@ func (pfe *fuzzDelegationExecutor) unStake(delegatorIndex int, stake *big.Int) e
 	if err != nil {
 		return err
 	}
-	if output.ReturnCode == vmcommon.Ok {
+	switch output.ReturnCode {
+	case vmcommon.Ok:
 		pfe.log("unStake, delegator: %d", delegatorIndex)
-	} else if output.ReturnCode == vmcommon.OutOfGas {
+	case vmcommon.OutOfGas:
 		panic(fmt.Sprintf("unStake, delegator: %d, out of gas, message: %s", delegatorIndex, output.ReturnMessage))
-	} else {
+	default:
 		pfe.log("unStake, delegator: %d, fail, %s", delegatorIndex, output.ReturnMessage)
 	}
 

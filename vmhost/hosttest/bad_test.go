@@ -2,7 +2,6 @@ package hostCoretest
 
 import (
 	"context"
-	"runtime"
 	"testing"
 	"time"
 
@@ -220,10 +219,6 @@ func TestBadContract_NoPanic_BadGetBlockHash3(t *testing.T) {
 }
 
 func TestBadContract_NoPanic_BadRecursive(t *testing.T) {
-	if runtime.GOOS == "darwin" {
-		t.Skip("skipping test on darwin")
-	}
-
 	test.BuildInstanceCallTest(t).
 		WithContracts(
 			test.CreateInstanceContract(test.ParentAddress).
@@ -238,7 +233,7 @@ func TestBadContract_NoPanic_BadRecursive(t *testing.T) {
 		AndAssertResults(func(host vmhost.VMHost, stubBlockchainHook *contextmock.BlockchainHookStub, verify *test.VMOutputVerifier) {
 			verify.
 				ExecutionFailed().
-				HasRuntimeErrors(vmhost.ErrExecutionFailed.Error())
+				HasRuntimeErrors(vmhost.ErrStackLimit.Error())
 		})
 }
 

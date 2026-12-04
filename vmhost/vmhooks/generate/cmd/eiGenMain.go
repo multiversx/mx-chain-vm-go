@@ -298,17 +298,21 @@ func copyFile(from, to string) {
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer original.Close()
+	defer func() {
+		_ = original.Close()
+	}()
 
 	// Create new file
-	new, err := os.Create(to)
+	copied, err := os.Create(to)
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer new.Close()
 
-	//This will copy
-	_, err = io.Copy(new, original)
+	_, err = io.Copy(copied, original)
+	if err != nil {
+		log.Fatal(err)
+	}
+	err = copied.Close()
 	if err != nil {
 		log.Fatal(err)
 	}

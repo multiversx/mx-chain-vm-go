@@ -569,7 +569,7 @@ func (context *outputContext) TransferESDT(
 
 	if isFixRawHooksCopyGasLimitsEnabled(context.host) &&
 		context.host.Metering() != nil &&
-		!(sameShard && isSmartContract) &&
+		(!sameShard || !isSmartContract) &&
 		!transfersArgs.ReturnAfterError &&
 		callType != vm.AsynchronousCallBack {
 		callDataLen := encodedCallDataLength(transfersArgs.Function, transfersArgs.Arguments)

@@ -64,7 +64,8 @@ func (context *asyncContext) complete() error {
 	}
 
 	currentCallID := context.GetCallID()
-	if context.callType == vm.AsynchronousCall {
+	switch context.callType {
+	case vm.AsynchronousCall:
 		vmOutput := context.childResults
 		isCallbackComplete, _, err := context.callCallback(currentCallID, vmOutput, nil)
 		if err != nil {
@@ -73,7 +74,7 @@ func (context *asyncContext) complete() error {
 		if isCallbackComplete {
 			return context.NotifyChildIsComplete(currentCallID, 0)
 		}
-	} else if context.callType == vm.AsynchronousCallBack {
+	case vm.AsynchronousCallBack:
 		err = context.LoadParentContext()
 		if err != nil {
 			return err
@@ -81,7 +82,7 @@ func (context *asyncContext) complete() error {
 
 		currentCallID := context.GetCallerCallID()
 		return context.NotifyChildIsComplete(currentCallID, context.gasAccumulated)
-	} else if context.callType == vm.DirectCall {
+	case vm.DirectCall:
 		err = context.LoadParentContext()
 		if err != nil {
 			return err

@@ -320,7 +320,7 @@ func esdtTransferToParentMock(instanceMock *mock.InstanceMock, config interface{
 				nil,
 				nil)
 			if ret != 0 {
-				host.Runtime().FailExecution(fmt.Errorf("Transfer ESDT failed"))
+				host.Runtime().FailExecution(fmt.Errorf("transfer ESDT failed"))
 			}
 
 		}

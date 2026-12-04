@@ -1,4 +1,4 @@
-.PHONY: test test-wasmer2-amd64 test-short build vmserver clean
+.PHONY: test test-short build vmserver clean
 
 VM_VERSION := $(shell git describe --tags --long --dirty --always)
 
@@ -18,16 +18,6 @@ endif
 test:
 	go clean -cache -testcache
 	VMEXECUTOR="wasmer2" go test ./...
-	$(MAKE) test-wasmer2-amd64
-
-# TODO(advisory): remove this target, and its call in `test`, when the advisory is published and CI runs again
-# with the patched wasmer fork. The amd64 Singlepass bug (i32.clz/i32.ctz stale upper half) is only in the
-# amd64 library, so on Apple Silicon this runs that test with the amd64 library under Rosetta. Elsewhere
-# `go test ./...` above already runs it natively, or it can't tell (arm64).
-test-wasmer2-amd64:
-ifeq ($(shell uname -s)-$(shell uname -m),Darwin-arm64)
-	CGO_ENABLED=1 GOARCH=amd64 VMEXECUTOR="wasmer2" go test -run ClzCtz -count=1 ./wasmer2
-endif
 
 test-w2: clean
 	VMEXECUTOR="wasmer2" go test ./...

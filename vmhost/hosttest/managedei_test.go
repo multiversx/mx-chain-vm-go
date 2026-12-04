@@ -2403,5 +2403,3 @@ func Test_ManagedMultiTransferESDTNFTExecuteByUser_DisabledFlagFails(t *testing.
 		})
 	assert.Nil(t, err)
 }
-
-
