@@ -9,9 +9,9 @@ type InstanceConfig struct {
 	// OpcodeVersion is the set of opcodes allowed in contracts.
 	OpcodeVersion OpcodeVersion
 
-	// OpcodeCost is the gas cost of each allowed opcode. Required: an absent table would
+	// OperatorCostTable is the gas cost of each allowed opcode. Required: an absent table would
 	// meter every opcode at zero.
-	OpcodeCost *OpcodeCost
+	OperatorCostTable *OperatorCostTable
 
 	// MeterLocalsPerFunction makes the executor meter the declared locals of a function as one
 	// count: the function is charged (LocalAllocate each) for its locals beyond UnmeteredLocals,

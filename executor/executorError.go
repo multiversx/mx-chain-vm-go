@@ -14,12 +14,12 @@ var ErrFunctionNonvoidSignature = fmt.Errorf("%w (nonvoid signature)", ErrInvali
 // ErrFuncNotFound signals that the the function does not exist
 var ErrFuncNotFound = fmt.Errorf("%w (not found)", ErrInvalidFunction)
 
-// ErrNilOpcodeCost signals that an executor was configured without opcode costs.
+// ErrNilOperatorCostTable signals that an executor was configured without opcode costs.
 //
 // Rejected rather than defaulted, because an absent table is indistinguishable from one in
 // which every opcode costs zero, and that is a contract running for free. OpcodeVersion needs
 // no such check: its zero value is OpcodeVersionV1_0, a real choice.
-var ErrNilOpcodeCost = errors.New("nil opcode cost")
+var ErrNilOperatorCostTable = errors.New("nil operator cost table")
 
 // ErrMemoryBadBounds signals that a certain variable is out of bounds
 var ErrMemoryBadBounds = errors.New("bad bounds")

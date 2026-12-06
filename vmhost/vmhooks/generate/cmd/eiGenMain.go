@@ -64,13 +64,13 @@ func main() {
 	fmt.Printf("Generated code for %d executor callback methods.\n", len(eiMetadata.AllFunctions))
 
 	writeExecutorOpcodeCosts()
-	writeOpcodeCost()
+	writeOperatorCostTable()
 	writeWASMOpcodeCostFuncHelpers()
 	writeWASMOpcodeCostConfigHelpers()
-	writeRustOpcodeCost()
-	writeRustCapiOpcodeCost()
-	writeRustWasmerOpcodeCost()
-	writeRustWasmerExperimentalOpcodeCost()
+	writeRustOperatorCostTable()
+	writeRustCapiOperatorCostTable()
+	writeRustWasmerOperatorCost()
+	writeRustWasmerExperimentalOperatorCost()
 	writeRustStackModelVersions()
 	writeRustWasmerStackEffects()
 
@@ -194,34 +194,34 @@ func writeWASMOpcodeCostConfigHelpers() {
 	eapigen.WriteWASMOpcodeCostConfigHelpers(out)
 }
 
-func writeOpcodeCost() {
-	out := eapigen.NewEIGenWriter(pathToApiPackage, "../../executor/executorOpcodeCost.go")
+func writeOperatorCostTable() {
+	out := eapigen.NewEIGenWriter(pathToApiPackage, "../../executor/executorOperatorCostTable.go")
 	defer out.Close()
-	eapigen.WriteOpcodeCost(out)
+	eapigen.WriteOperatorCostTable(out)
 }
 
-func writeRustOpcodeCost() {
-	out := eapigen.NewEIGenWriter(pathToApiPackage, "generate/cmd/output/opcode_cost.rs")
+func writeRustOperatorCostTable() {
+	out := eapigen.NewEIGenWriter(pathToApiPackage, "generate/cmd/output/operator_cost_table.rs")
 	defer out.Close()
-	eapigen.WriteRustOpcodeCost(out)
+	eapigen.WriteRustOperatorCostTable(out)
 }
 
-func writeRustCapiOpcodeCost() {
-	out := eapigen.NewEIGenWriter(pathToApiPackage, "generate/cmd/output/capi_opcode_cost.rs")
+func writeRustCapiOperatorCostTable() {
+	out := eapigen.NewEIGenWriter(pathToApiPackage, "generate/cmd/output/capi_operator_cost_table.rs")
 	defer out.Close()
-	eapigen.WriteRustCapiOpcodeCost(out)
+	eapigen.WriteRustCapiOperatorCostTable(out)
 }
 
-func writeRustWasmerOpcodeCost() {
-	out := eapigen.NewEIGenWriter(pathToApiPackage, "generate/cmd/output/wasmer_opcode_cost.rs")
+func writeRustWasmerOperatorCost() {
+	out := eapigen.NewEIGenWriter(pathToApiPackage, "generate/cmd/output/wasmer_operator_cost.rs")
 	defer out.Close()
-	eapigen.WriteRustWasmerOpcodeCost(out)
+	eapigen.WriteRustWasmerOperatorCost(out)
 }
 
-func writeRustWasmerExperimentalOpcodeCost() {
-	out := eapigen.NewEIGenWriter(pathToApiPackage, "generate/cmd/output/we_opcode_cost.rs")
+func writeRustWasmerExperimentalOperatorCost() {
+	out := eapigen.NewEIGenWriter(pathToApiPackage, "generate/cmd/output/we_operator_cost.rs")
 	defer out.Close()
-	eapigen.WriteRustWasmerExperimentalOpcodeCost(out)
+	eapigen.WriteRustWasmerExperimentalOperatorCost(out)
 }
 
 func writeRustStackModelVersions() {
@@ -260,12 +260,12 @@ func tryCopyFilesToRustExecutorRepo() {
 		filepath.Join(rustExecutorPath, "vm-executor/src/new_traits/vm_hooks_legacy_adapter.rs"),
 	)
 	copyFile(
-		filepath.Join(pathToApiPackage, "generate/cmd/output/opcode_cost.rs"),
-		filepath.Join(rustExecutorPath, "vm-executor/src/opcode_cost.rs"),
+		filepath.Join(pathToApiPackage, "generate/cmd/output/operator_cost_table.rs"),
+		filepath.Join(rustExecutorPath, "vm-executor/src/operator_cost_table.rs"),
 	)
 	copyFile(
-		filepath.Join(pathToApiPackage, "generate/cmd/output/capi_opcode_cost.rs"),
-		filepath.Join(rustExecutorPath, "c-api/src/capi_opcode_cost.rs"),
+		filepath.Join(pathToApiPackage, "generate/cmd/output/capi_operator_cost_table.rs"),
+		filepath.Join(rustExecutorPath, "c-api/src/capi_operator_cost_table.rs"),
 	)
 	copyFile(
 		filepath.Join(pathToApiPackage, "generate/cmd/output/capi_vm_hook.rs"),
@@ -284,12 +284,12 @@ func tryCopyFilesToRustExecutorRepo() {
 		filepath.Join(rustExecutorPath, "vm-executor-experimental/src/we_imports.rs"),
 	)
 	copyFile(
-		filepath.Join(pathToApiPackage, "generate/cmd/output/wasmer_opcode_cost.rs"),
-		filepath.Join(rustExecutorPath, "vm-executor-wasmer/src/wasmer_opcode_cost.rs"),
+		filepath.Join(pathToApiPackage, "generate/cmd/output/wasmer_operator_cost.rs"),
+		filepath.Join(rustExecutorPath, "vm-executor-wasmer/src/wasmer_operator_cost.rs"),
 	)
 	copyFile(
-		filepath.Join(pathToApiPackage, "generate/cmd/output/we_opcode_cost.rs"),
-		filepath.Join(rustExecutorPath, "vm-executor-experimental/src/middlewares/we_opcode_cost.rs"),
+		filepath.Join(pathToApiPackage, "generate/cmd/output/we_operator_cost.rs"),
+		filepath.Join(rustExecutorPath, "vm-executor-experimental/src/middlewares/we_operator_cost.rs"),
 	)
 	copyFile(
 		filepath.Join(pathToApiPackage, "generate/cmd/output/stack_model_versions.rs"),

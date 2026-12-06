@@ -23,8 +23,8 @@ func ExecutorFactory() *Wasmer2ExecutorFactory {
 // table does not fail, it meters every opcode at zero, and the contracts it runs are free.
 // A caller with no schedule of its own passes config.MakeGasMapForTests.
 func (wef *Wasmer2ExecutorFactory) CreateExecutor(args executor.ExecutorFactoryArgs) (executor.Executor, error) {
-	if args.InstanceConfig.OpcodeCost == nil {
-		return nil, executor.ErrNilOpcodeCost
+	if args.InstanceConfig.OperatorCostTable == nil {
+		return nil, executor.ErrNilOperatorCostTable
 	}
 
 	signal.Reset()

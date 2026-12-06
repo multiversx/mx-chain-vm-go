@@ -123,7 +123,7 @@ func TestVMHost_ApplyInstanceConfig(t *testing.T) {
 		require.True(t, exec.config.MeterLocalsPerFunction)
 		require.True(t, exec.config.CentralizedErrors)
 		require.Equal(t, executor.StackModelV1_0, exec.config.StackModelVersion)
-		require.NotNil(t, exec.config.OpcodeCost)
+		require.NotNil(t, exec.config.OperatorCostTable)
 		require.True(t, host.vmHardeningV1)
 		require.Equal(t, schedule, host.gasSchedule)
 		require.Equal(t, schedule, metering.schedule)

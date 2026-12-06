@@ -74,8 +74,8 @@ func initializeVMAndWasmerAsyncContextWithBuiltIn(tb testing.TB, isBuiltinFunc b
 	exec, err := execFactory.CreateExecutor(executor.ExecutorFactoryArgs{
 		VMHooks: vmhooks.NewVMHooksImpl(host),
 		InstanceConfig: executor.InstanceConfig{
-			OpcodeVersion: executor.OpcodeVersionV1_1,
-			OpcodeCost:    executor.NewOpcodeCost(gasCostConfig.WASMOpcodeCost),
+			OpcodeVersion:     executor.OpcodeVersionV1_1,
+			OperatorCostTable: executor.NewOperatorCostTable(gasCostConfig.WASMOpcodeCost),
 		},
 	})
 	require.Nil(tb, err)
