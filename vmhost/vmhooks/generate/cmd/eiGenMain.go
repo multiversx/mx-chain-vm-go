@@ -70,6 +70,7 @@ func main() {
 	writeRustOpcodeCost()
 	writeRustCapiOpcodeCost()
 	writeRustWasmerOpcodeCost()
+	writeRustWasmerExperimentalOpcodeCost()
 	writeRustStackModelVersions()
 	writeRustWasmerStackEffects()
 
@@ -217,6 +218,12 @@ func writeRustWasmerOpcodeCost() {
 	eapigen.WriteRustWasmerOpcodeCost(out)
 }
 
+func writeRustWasmerExperimentalOpcodeCost() {
+	out := eapigen.NewEIGenWriter(pathToApiPackage, "generate/cmd/output/we_opcode_cost.rs")
+	defer out.Close()
+	eapigen.WriteRustWasmerExperimentalOpcodeCost(out)
+}
+
 func writeRustStackModelVersions() {
 	out := eapigen.NewEIGenWriter(pathToApiPackage, "generate/cmd/output/stack_model_versions.rs")
 	defer out.Close()
@@ -279,6 +286,10 @@ func tryCopyFilesToRustExecutorRepo() {
 	copyFile(
 		filepath.Join(pathToApiPackage, "generate/cmd/output/wasmer_opcode_cost.rs"),
 		filepath.Join(rustExecutorPath, "vm-executor-wasmer/src/wasmer_opcode_cost.rs"),
+	)
+	copyFile(
+		filepath.Join(pathToApiPackage, "generate/cmd/output/we_opcode_cost.rs"),
+		filepath.Join(rustExecutorPath, "vm-executor-experimental/src/middlewares/we_opcode_cost.rs"),
 	)
 	copyFile(
 		filepath.Join(pathToApiPackage, "generate/cmd/output/stack_model_versions.rs"),
