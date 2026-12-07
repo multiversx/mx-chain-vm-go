@@ -1,10 +1,10 @@
 repo: https://github.com/multiversx/mx-vm-executor-rs
 branch: wasmer7
-commit: 8fbc71b5371b4458350a9eaca96b03582fb32592
-commit-message: OperatorCost/OperatorCostTable rename in fields and functions
+commit: 44fcb1c752fcf60dc5823f245634db746b237e55
+commit-message: deleted the old error types: UnknownBreakpointValueError, ServiceError, ExecutorError
 dirty: no
 wasmer-fork-commit: 7fb092d070b30b6428c20322120aace06f710445
 wasmer-fork-patch: 
-wasmer-fork-patch-commit: 8fbc71b5371b4458350a9eaca96b03582fb32592
-wasmer-fork-patch-commit-message: OperatorCost/OperatorCostTable rename in fields and functions
+wasmer-fork-patch-commit: 44fcb1c752fcf60dc5823f245634db746b237e55
+wasmer-fork-patch-commit-message: deleted the old error types: UnknownBreakpointValueError, ServiceError, ExecutorError
 wasmer-fork-patch-dirty: no
