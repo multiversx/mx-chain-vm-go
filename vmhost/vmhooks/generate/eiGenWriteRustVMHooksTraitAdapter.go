@@ -42,6 +42,7 @@ impl<R: ExecutorRuntime, S: InstanceState + Clone> fmt::Debug for VMHooksLegacyA
 }
 
 impl<R: ExecutorRuntime, S: InstanceState + Clone> VMHooksLegacyAdapter<R, S> {
+    /// The hooks of one instance, whose state is ` + "`" + `instance_state` + "`" + `, served by ` + "`" + `runtime` + "`" + `.
     pub fn new(runtime: R, instance_state: S) -> Self {
         VMHooksLegacyAdapter {
             runtime,

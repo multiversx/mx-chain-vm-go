@@ -32,6 +32,7 @@ func writeOperatorCostBody(out *eiGenWriter, allowUnwind bool) {
 
 	out.WriteString(`use wasmer::wasmparser::Operator;
 
+/// What one occurrence of ` + "`" + `op` + "`" + ` costs, under the opcode version and costs in ` + "`" + `instance_config` + "`" + `.
 pub fn get_operator_cost(op: &Operator, instance_config: &InstanceConfig) -> OperatorCost {
     match instance_config.opcode_version {
         OpcodeVersion::V1_0 => get_operator_cost_v1_0(op, &instance_config.operator_cost_table),
