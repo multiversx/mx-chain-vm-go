@@ -4,7 +4,7 @@ import (
 	"math/big"
 
 	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
+	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 )
 
@@ -15,7 +15,7 @@ func GasMismatchAsyncCallParentMock(instanceMock *mock.InstanceMock, _ interface
 		managedTypes := host.ManagedTypes()
 		instance := mock.GetMockInstance(host)
 
-		destHandle := managedTypes.NewManagedBufferFromBytes(test.ChildAddress)
+		destHandle := managedTypes.NewManagedBufferFromBytes(testcommon.ChildAddress)
 		valueHandle := managedTypes.NewBigIntFromInt64(0)
 		functionHandle := managedTypes.NewManagedBufferFromBytes([]byte("gasMismatchChild"))
 		argumentsHandle := managedTypes.NewManagedBuffer()

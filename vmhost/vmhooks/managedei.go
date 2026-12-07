@@ -11,7 +11,7 @@ import (
 	"github.com/multiversx/mx-chain-vm-common-go/builtInFunctions"
 
 	"github.com/multiversx/mx-chain-vm-go/executor"
-	"github.com/multiversx/mx-chain-vm-go/math"
+	vmMath "github.com/multiversx/mx-chain-vm-go/math"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 )
 
@@ -228,10 +228,10 @@ func (context *VMHooksImpl) ManagedWriteLog(
 	if runtime.FixRawHooksCopyGasLimits() {
 		gasToUse = computeLogGas(metering, output.NumLogs(), topics, dataByteLen)
 	} else {
-		gasForData := math.MulUint64(
+		gasForData := vmMath.MulUint64(
 			metering.GasSchedule().BaseOperationCost.DataCopyPerByte,
 			sumOfTopicByteLengths+dataByteLen)
-		gasToUse = math.AddUint64(metering.GasSchedule().BaseOpsAPICost.Log, gasForData)
+		gasToUse = vmMath.AddUint64(metering.GasSchedule().BaseOpsAPICost.Log, gasForData)
 	}
 	err = metering.UseGasBounded(gasToUse)
 	if err != nil {
@@ -688,7 +688,7 @@ func ManagedAsyncCallWithHost(
 		return
 	}
 
-	gasToUse = math.MulUint64(gasSchedule.BaseOperationCost.DataCopyPerByte, uint64(len(data)))
+	gasToUse = vmMath.MulUint64(gasSchedule.BaseOperationCost.DataCopyPerByte, uint64(len(data)))
 	err = metering.UseGasBounded(gasToUse)
 	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
 		FailExecution(host, err)
@@ -1080,7 +1080,7 @@ func (context *VMHooksImpl) ManagedCreateContract(
 		return 1
 	}
 
-	gasToUse = math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, actualLen)
+	gasToUse = vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, actualLen)
 	err = metering.UseGasBounded(gasToUse)
 	if err != nil && runtime.UseGasBoundedShouldFailExecution() {
 		context.FailExecution(err)
@@ -1747,7 +1747,7 @@ func chargeGasForExtraLength(lenAttribute int, host vmhost.VMHost) error {
 	}
 
 	metering := host.Metering()
-	gasToUse := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(lenAttribute))
+	gasToUse := vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(lenAttribute))
 	return metering.UseGasBounded(gasToUse)
 }
 
@@ -1757,6 +1757,6 @@ func chargeGasForExtraLengthUnderFlag(lenAttribute int, host vmhost.VMHost) erro
 	}
 
 	metering := host.Metering()
-	gasToUse := math.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(lenAttribute))
+	gasToUse := vmMath.MulUint64(metering.GasSchedule().BaseOperationCost.DataCopyPerByte, uint64(lenAttribute))
 	return metering.UseGasBounded(gasToUse)
 }

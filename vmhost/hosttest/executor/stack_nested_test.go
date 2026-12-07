@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 )
@@ -73,7 +73,7 @@ func callNested(
 			WithGasProvided(1000000000).
 			WithArguments([]byte{topLevel}).
 			Build()).
-		AndAssertResults(func(_ vmhost.VMHost, _ *contextmock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
+		AndAssertResults(func(_ vmhost.VMHost, _ *mock.BlockchainHookStub, verify *testcommon.VMOutputVerifier) {
 			assert(verify)
 		})
 }

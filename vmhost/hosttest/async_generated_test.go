@@ -11,7 +11,6 @@ import (
 	"testing"
 
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
 )
 
 func TestGraph_Generated(t *testing.T) {
@@ -63,7 +62,7 @@ func TestGraph_Generated(t *testing.T) {
 		if lineNo%lineSetCount == 2+includeLogLine {
 			callGraph :=
 				createGraphFromScenario(traceStepsMap, traceStepsIndex, usedGasMap, accumulatedGas, finalRemainingGas)
-			test.MakeGraphAndImage(callGraph)
+			testcommon.MakeGraphAndImage(callGraph)
 			RunGraphCallTestTemplate(t, callGraph)
 		}
 	}

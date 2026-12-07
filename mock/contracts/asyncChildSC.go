@@ -6,13 +6,13 @@ import (
 
 	"github.com/multiversx/mx-chain-core-go/data/vm"
 	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
+	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 )
 
 // TransferToAsyncParentOnCallbackChildMock -
 func TransferToAsyncParentOnCallbackChildMock(instanceMock *mock.InstanceMock, config interface{}) {
-	testConfig := config.(*test.TestConfig)
+	testConfig := config.(*testcommon.TestConfig)
 	instanceMock.AddMockMethod("transferToThirdParty", func() *mock.InstanceMock {
 		host := instanceMock.Host
 		instance := mock.GetMockInstance(host)
@@ -44,7 +44,7 @@ func TransferToAsyncParentOnCallbackChildMock(instanceMock *mock.InstanceMock, c
 // TransferToThirdPartyAsyncChildMock is an exposed mock contract method
 func TransferToThirdPartyAsyncChildMock(instanceMock *mock.InstanceMock, config interface{}) {
 	instanceMock.AddMockMethod("transferToThirdParty", func() *mock.InstanceMock {
-		testConfig := config.(*test.TestConfig)
+		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
 		instance := mock.GetMockInstance(host)
 
@@ -58,7 +58,7 @@ func TransferToThirdPartyAsyncChildMock(instanceMock *mock.InstanceMock, config 
 		arguments := host.Runtime().Arguments()
 		outputContext := host.Output()
 
-		_, _ = host.Storage().SetStorage(test.OriginalCallerChild, host.Runtime().GetOriginalCallerAddress())
+		_, _ = host.Storage().SetStorage(testcommon.OriginalCallerChild, host.Runtime().GetOriginalCallerAddress())
 
 		if len(arguments) != 3 {
 			host.Runtime().SignalUserError("wrong num of arguments")
@@ -109,7 +109,7 @@ func TransferToThirdPartyAsyncChildMock(instanceMock *mock.InstanceMock, config 
 
 		outputContext.Finish([]byte("vault"))
 
-		_, _ = host.Storage().SetStorage(test.ChildKey, test.ChildData)
+		_, _ = host.Storage().SetStorage(testcommon.ChildKey, testcommon.ChildData)
 
 		return instance
 	})
@@ -120,7 +120,7 @@ func ExecutedOnSameContextByCallback(instanceMock *mock.InstanceMock, _ interfac
 	instanceMock.AddMockMethod("executedOnSameContextByCallback", func() *mock.InstanceMock {
 		host := instanceMock.Host
 		instance := mock.GetMockInstance(host)
-		_, _ = host.Storage().SetStorage(test.ParentKeyB, test.ParentDataA)
+		_, _ = host.Storage().SetStorage(testcommon.ParentKeyB, testcommon.ParentDataA)
 		return instance
 	})
 }

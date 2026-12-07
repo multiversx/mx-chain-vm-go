@@ -8,7 +8,7 @@ import (
 	"github.com/multiversx/mx-chain-vm-common-go/txDataBuilder"
 	"github.com/multiversx/mx-chain-vm-go/executor"
 	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
+	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 )
@@ -16,7 +16,7 @@ import (
 // ExecESDTTransferAndCallChild is an exposed mock contract method
 func ExecESDTTransferAndCallChild(instanceMock *mock.InstanceMock, config interface{}) {
 	instanceMock.AddMockMethod("execESDTTransferAndCall", func() *mock.InstanceMock {
-		testConfig := config.(*test.TestConfig)
+		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
 		instance := mock.GetMockInstance(host)
 		err := host.Metering().UseGasBounded(testConfig.GasUsedByParent)
@@ -31,11 +31,11 @@ func ExecESDTTransferAndCallChild(instanceMock *mock.InstanceMock, config interf
 			return instance
 		}
 
-		input := test.DefaultTestContractCallInput()
+		input := testcommon.DefaultTestContractCallInput()
 		input.CallerAddr = host.Runtime().GetContextAddress()
 		input.GasProvided = testConfig.GasProvidedToChild
 		input.Arguments = [][]byte{
-			test.ESDTTestTokenName,
+			testcommon.ESDTTestTokenName,
 			big.NewInt(int64(testConfig.ESDTTokensToTransfer)).Bytes(),
 		}
 		input.Arguments = append(input.Arguments, arguments[2:]...)
@@ -54,7 +54,7 @@ func ExecESDTTransferAndCallChild(instanceMock *mock.InstanceMock, config interf
 // ExecESDTTransferWithAPICall is an exposed mock contract method
 func ExecESDTTransferWithAPICall(instanceMock *mock.InstanceMock, config interface{}) {
 	instanceMock.AddMockMethod("execESDTTransferWithAPICall", func() *mock.InstanceMock {
-		testConfig := config.(*test.TestConfig)
+		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
 		instance := mock.GetMockInstance(host)
 		err := host.Metering().UseGasBounded(testConfig.GasUsedByParent)
@@ -69,11 +69,11 @@ func ExecESDTTransferWithAPICall(instanceMock *mock.InstanceMock, config interfa
 			return instance
 		}
 
-		input := test.DefaultTestContractCallInput()
+		input := testcommon.DefaultTestContractCallInput()
 		input.CallerAddr = host.Runtime().GetContextAddress()
 		input.GasProvided = testConfig.GasProvidedToChild
 		input.Arguments = [][]byte{
-			test.ESDTTestTokenName,
+			testcommon.ESDTTestTokenName,
 			big.NewInt(int64(testConfig.ESDTTokensToTransfer)).Bytes(),
 			arguments[2],
 		}
@@ -84,7 +84,7 @@ func ExecESDTTransferWithAPICall(instanceMock *mock.InstanceMock, config interfa
 
 		transfer := &vmcommon.ESDTTransfer{
 			ESDTValue:      big.NewInt(int64(testConfig.ESDTTokensToTransfer)),
-			ESDTTokenName:  test.ESDTTestTokenName,
+			ESDTTokenName:  testcommon.ESDTTestTokenName,
 			ESDTTokenType:  0,
 			ESDTTokenNonce: 0,
 		}
@@ -104,7 +104,7 @@ func ExecESDTTransferWithAPICall(instanceMock *mock.InstanceMock, config interfa
 // ExecESDTTransferAndAsyncCallChild is an exposed mock contract method
 func ExecESDTTransferAndAsyncCallChild(instanceMock *mock.InstanceMock, config interface{}) {
 	instanceMock.AddMockMethod("execESDTTransferAndAsyncCall", func() *mock.InstanceMock {
-		testConfig := config.(*test.TestConfig)
+		testConfig := config.(*testcommon.TestConfig)
 		host := instanceMock.Host
 		instance := mock.GetMockInstance(host)
 		err := host.Metering().UseGasBounded(testConfig.GasUsedByParent)
@@ -131,7 +131,7 @@ func ExecESDTTransferAndAsyncCallChild(instanceMock *mock.InstanceMock, config i
 		callData := txDataBuilder.NewBuilder()
 		// function to be called on child
 		callData.Func(string(builtInFunction))
-		callData.Bytes(test.ESDTTestTokenName)
+		callData.Bytes(testcommon.ESDTTestTokenName)
 		callData.Bytes(big.NewInt(int64(testConfig.ESDTTokensToTransfer)).Bytes())
 		callData.Bytes(functionToCallOnChild)
 		callData.Bytes(numberOfBackTransfers)

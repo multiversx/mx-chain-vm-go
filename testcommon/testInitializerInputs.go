@@ -14,7 +14,7 @@ import (
 	"github.com/multiversx/mx-chain-core-go/hashing/blake2b"
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
 )
 
 var defaultHasher = blake2b.NewBlake2b()
@@ -110,11 +110,11 @@ func GetTestSCCodeModule(scName string, moduleName string, prefixToTestSCs strin
 }
 
 // BlockchainHookStubForCallSigSegv -
-func BlockchainHookStubForCallSigSegv(code []byte, balance *big.Int) *contextmock.BlockchainHookStub {
-	stubBlockchainHook := &contextmock.BlockchainHookStub{}
+func BlockchainHookStubForCallSigSegv(code []byte, balance *big.Int) *mock.BlockchainHookStub {
+	stubBlockchainHook := &mock.BlockchainHookStub{}
 	stubBlockchainHook.GetUserAccountCalled = func(scAddress []byte) (vmcommon.UserAccountHandler, error) {
 		if bytes.Equal(scAddress, ParentAddress) {
-			return &contextmock.StubAccount{
+			return &mock.StubAccount{
 				Balance: balance,
 			}, nil
 		}
@@ -127,11 +127,11 @@ func BlockchainHookStubForCallSigSegv(code []byte, balance *big.Int) *contextmoc
 }
 
 // BlockchainHookStubForCall creates a BlockchainHookStub
-func BlockchainHookStubForCall(code []byte, balance *big.Int) *contextmock.BlockchainHookStub {
-	stubBlockchainHook := &contextmock.BlockchainHookStub{}
+func BlockchainHookStubForCall(code []byte, balance *big.Int) *mock.BlockchainHookStub {
+	stubBlockchainHook := &mock.BlockchainHookStub{}
 	stubBlockchainHook.GetUserAccountCalled = func(scAddress []byte) (vmcommon.UserAccountHandler, error) {
 		if bytes.Equal(scAddress, ParentAddress) {
-			return &contextmock.StubAccount{
+			return &mock.StubAccount{
 				Balance: balance,
 			}, nil
 		}
@@ -150,8 +150,8 @@ func BlockchainHookStubForTwoSCs(
 	childCode []byte,
 	parentSCBalance *big.Int,
 	childSCBalance *big.Int,
-) *contextmock.BlockchainHookStub {
-	stubBlockchainHook := &contextmock.BlockchainHookStub{}
+) *mock.BlockchainHookStub {
+	stubBlockchainHook := &mock.BlockchainHookStub{}
 
 	if parentSCBalance == nil {
 		parentSCBalance = big.NewInt(1000)
@@ -163,13 +163,13 @@ func BlockchainHookStubForTwoSCs(
 
 	stubBlockchainHook.GetUserAccountCalled = func(scAddress []byte) (vmcommon.UserAccountHandler, error) {
 		if bytes.Equal(scAddress, ParentAddress) {
-			return &contextmock.StubAccount{
+			return &mock.StubAccount{
 				Address: ParentAddress,
 				Balance: parentSCBalance,
 			}, nil
 		}
 		if bytes.Equal(scAddress, ChildAddress) {
-			return &contextmock.StubAccount{
+			return &mock.StubAccount{
 				Address: ChildAddress,
 				Balance: childSCBalance,
 			}, nil
@@ -193,16 +193,16 @@ func BlockchainHookStubForTwoSCs(
 // BlockchainHookStubForContracts -
 func BlockchainHookStubForContracts(
 	contracts []*InstanceTestSmartContract,
-) *contextmock.BlockchainHookStub {
+) *mock.BlockchainHookStub {
 
-	stubBlockchainHook := &contextmock.BlockchainHookStub{}
+	stubBlockchainHook := &mock.BlockchainHookStub{}
 
-	contractsMap := make(map[string]*contextmock.StubAccount)
+	contractsMap := make(map[string]*mock.StubAccount)
 	codeMap := make(map[string]*[]byte)
 
 	for _, contract := range contracts {
 		codeHash := defaultHasher.Compute(string(contract.code))
-		contractsMap[string(contract.address)] = &contextmock.StubAccount{
+		contractsMap[string(contract.address)] = &mock.StubAccount{
 			Address:      contract.address,
 			Balance:      big.NewInt(contract.balance),
 			CodeHash:     codeHash,

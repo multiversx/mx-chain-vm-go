@@ -10,14 +10,14 @@ import (
 	"github.com/multiversx/mx-chain-vm-common-go/builtInFunctions"
 	"github.com/multiversx/mx-chain-vm-common-go/parsers"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
-	"github.com/multiversx/mx-chain-vm-go/vmhost/mock"
+	hostmock "github.com/multiversx/mx-chain-vm-go/vmhost/mock"
 	"github.com/stretchr/testify/require"
 )
 
 func TestNewVMHost(t *testing.T) {
 	blockchainHook := worldmock.NewMockWorld()
 	bfc := builtInFunctions.NewBuiltInFunctionContainer()
-	epochNotifier := &mock.EpochNotifierStub{}
+	epochNotifier := &hostmock.EpochNotifierStub{}
 	epochsHandler := &worldmock.EnableEpochsHandlerStub{}
 	vmType := []byte("vmType")
 	esdtTransferParser, err := parsers.NewESDTTransferParser(worldmock.WorldMarshalizer)

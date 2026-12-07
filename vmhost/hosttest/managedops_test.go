@@ -5,7 +5,7 @@ import (
 
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
+	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 	"github.com/stretchr/testify/assert"
@@ -17,9 +17,9 @@ func TestManaged_SetByteSlice(t *testing.T) {
 	slice := "EFGHIJKLMN"
 	suffix := "OPR"
 	data := prefix + slice + suffix
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(1000).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
 					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
@@ -41,12 +41,12 @@ func TestManaged_SetByteSlice(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(1000).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				// |....ABCDEFGHIJ...|
 				ReturnData(append(make([]byte, len(prefix)),
@@ -62,9 +62,9 @@ func TestManaged_CopyByteSlice_DifferentBuffer(t *testing.T) {
 	suffix := "OPR"
 	sourceData := prefix + slice + suffix
 	destinationData := "01234567890123456789"
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(1000).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
 					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
@@ -88,12 +88,12 @@ func TestManaged_CopyByteSlice_DifferentBuffer(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(1000).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			verify.Ok().
 				ReturnData([]byte(slice))
 		})
@@ -106,9 +106,9 @@ func TestManaged_CopyByteSlice_SameBuffer(t *testing.T) {
 	suffix := "OPR"
 	sourceData := prefix + slice + suffix
 	deltaForSlice := int32(2)
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(1000).
 				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
 					parentInstance.AddMockMethod("testFunction", func() *mock.InstanceMock {
@@ -130,12 +130,12 @@ func TestManaged_CopyByteSlice_SameBuffer(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(1000).
 			WithFunction("testFunction").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			prefixLen := int32(len(prefix))
 			sliceLen := int32(len(slice))
 			verify.Ok().

@@ -5,11 +5,11 @@ import (
 	"math/big"
 	"testing"
 
-	vm "github.com/multiversx/mx-chain-core-go/data/vm"
+	"github.com/multiversx/mx-chain-core-go/data/vm"
 	"github.com/multiversx/mx-chain-scenario-go/worldmock"
 	vmcommon "github.com/multiversx/mx-chain-vm-common-go"
-	contextmock "github.com/multiversx/mx-chain-vm-go/mock/context"
-	test "github.com/multiversx/mx-chain-vm-go/testcommon"
+	mock "github.com/multiversx/mx-chain-vm-go/mock/context"
+	"github.com/multiversx/mx-chain-vm-go/testcommon"
 	"github.com/multiversx/mx-chain-vm-go/vmhost/vmhooks"
 	"github.com/stretchr/testify/require"
 )
@@ -24,12 +24,12 @@ func TestDefensiveCopy_StorageUpdateKeyMutation(t *testing.T) {
 
 	var capturedOutput *vmcommon.VMOutput
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(parentBalance).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testStorage", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testStorage", func() *mock.InstanceMock {
 						host := parentInstance.Host
 						managedTypes := host.ManagedTypes()
 						hooks := vmhooks.NewVMHooksImpl(host)
@@ -47,19 +47,19 @@ func TestDefensiveCopy_StorageUpdateKeyMutation(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(gasProvided).
 			WithFunction("testStorage").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			capturedOutput = verify.VmOutput
 		})
 
 	require.Nil(t, err)
 	require.NotNil(t, capturedOutput)
 
-	parentAcc, hasAcc := capturedOutput.OutputAccounts[string(test.ParentAddress)]
+	parentAcc, hasAcc := capturedOutput.OutputAccounts[string(testcommon.ParentAddress)]
 	require.True(t, hasAcc)
 
 	update, hasUpdate := parentAcc.StorageUpdates[string(originalKey)]
@@ -79,12 +79,12 @@ func TestDefensiveCopy_WriteLogTopicAndDataMutation(t *testing.T) {
 
 	var capturedOutput *vmcommon.VMOutput
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(parentBalance).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testLog", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testLog", func() *mock.InstanceMock {
 						host := parentInstance.Host
 						managedTypes := host.ManagedTypes()
 						hooks := vmhooks.NewVMHooksImpl(host)
@@ -108,12 +108,12 @@ func TestDefensiveCopy_WriteLogTopicAndDataMutation(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(gasProvided).
 			WithFunction("testLog").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			capturedOutput = verify.VmOutput
 		})
 
@@ -140,12 +140,12 @@ func TestDefensiveCopy_FinishReturnDataMutation(t *testing.T) {
 
 	var capturedOutput *vmcommon.VMOutput
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(parentBalance).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testFinish", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testFinish", func() *mock.InstanceMock {
 						host := parentInstance.Host
 						managedTypes := host.ManagedTypes()
 						hooks := vmhooks.NewVMHooksImpl(host)
@@ -161,12 +161,12 @@ func TestDefensiveCopy_FinishReturnDataMutation(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(gasProvided).
 			WithFunction("testFinish").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			capturedOutput = verify.VmOutput
 		})
 
@@ -183,8 +183,8 @@ func TestDefensiveCopy_TransferMutation(t *testing.T) {
 	gasProvided := uint64(5000000)
 
 	recipient := []byte("recipient_address_12345678901234")
-	sender := make([]byte, len(test.ParentAddress))
-	copy(sender, test.ParentAddress)
+	sender := make([]byte, len(testcommon.ParentAddress))
+	copy(sender, testcommon.ParentAddress)
 
 	originalInput := []byte("transfer_call_data_input")
 	originalAsync := []byte("async_data_payload_info")
@@ -200,12 +200,12 @@ func TestDefensiveCopy_TransferMutation(t *testing.T) {
 
 	var capturedOutput *vmcommon.VMOutput
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(parentBalance).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testTransfer", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testTransfer", func() *mock.InstanceMock {
 						host := parentInstance.Host
 
 						err := host.Output().Transfer(
@@ -229,12 +229,12 @@ func TestDefensiveCopy_TransferMutation(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(gasProvided).
 			WithFunction("testTransfer").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {
 			capturedOutput = verify.VmOutput
 		})
 
@@ -259,12 +259,12 @@ func TestDefensiveCopy_ReadManagedVec(t *testing.T) {
 	originalData2 := []byte("buffer_data_2")
 	mutatedData := []byte("mutated_buf__")
 
-	_, err := test.BuildMockInstanceCallTest(t).
+	_, err := testcommon.BuildMockInstanceCallTest(t).
 		WithContracts(
-			test.CreateMockContract(test.ParentAddress).
+			testcommon.CreateMockContract(testcommon.ParentAddress).
 				WithBalance(parentBalance).
-				WithMethods(func(parentInstance *contextmock.InstanceMock, config interface{}) {
-					parentInstance.AddMockMethod("testReadVec", func() *contextmock.InstanceMock {
+				WithMethods(func(parentInstance *mock.InstanceMock, config interface{}) {
+					parentInstance.AddMockMethod("testReadVec", func() *mock.InstanceMock {
 						host := parentInstance.Host
 						managedTypes := host.ManagedTypes()
 
@@ -294,12 +294,12 @@ func TestDefensiveCopy_ReadManagedVec(t *testing.T) {
 					})
 				}),
 		).
-		WithInput(test.CreateTestContractCallInputBuilder().
-			WithRecipientAddr(test.ParentAddress).
+		WithInput(testcommon.CreateTestContractCallInputBuilder().
+			WithRecipientAddr(testcommon.ParentAddress).
 			WithGasProvided(gasProvided).
 			WithFunction("testReadVec").
 			Build()).
-		AndAssertResults(func(world *worldmock.MockWorld, verify *test.VMOutputVerifier) {})
+		AndAssertResults(func(world *worldmock.MockWorld, verify *testcommon.VMOutputVerifier) {})
 
 	require.Nil(t, err)
 }
