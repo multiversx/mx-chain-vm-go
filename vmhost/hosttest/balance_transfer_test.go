@@ -66,7 +66,7 @@ func TestHost_DestinationAddressMutationResistance(t *testing.T) {
 						// rekeying the debited account under victimAddress!
 						dummyFnBuf := managedTypes.NewManagedBufferFromBytes([]byte("dummy"))
 						dummyAddrBuf := managedTypes.NewManagedBufferFromBytes(test.ChildAddress)
-						res = hooks.ManagedExecuteOnDestContext(
+						_ = hooks.ManagedExecuteOnDestContext(
 							20000,
 							dummyAddrBuf,
 							valBuf,
@@ -184,7 +184,7 @@ func TestHost_StorageOverwriteResistance(t *testing.T) {
 						// 5. Trigger a second nested execution to rekey via PopMergeActiveState
 						dummyFnBuf := managedTypes.NewManagedBufferFromBytes([]byte("dummy"))
 						dummyAddrBuf := managedTypes.NewManagedBufferFromBytes(test.ChildAddress)
-						res = hooks.ManagedExecuteOnDestContext(
+						_ = hooks.ManagedExecuteOnDestContext(
 							20000,
 							dummyAddrBuf,
 							valBuf,

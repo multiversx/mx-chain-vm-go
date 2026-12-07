@@ -346,14 +346,13 @@ func computeReturnDataForTestFramework(crtFunctionCalled string, host vmhost.VMH
 	async := host.Async()
 	LogGraph.Trace("End of ", crtFunctionCalled, " on ", string(host.Runtime().GetContextAddress()))
 
-	/*
-		fmt.Println(
-			"CallFinishDataItem -> callID", async.GetCallID(),
-			"CallbackAsyncInitiatorCallID", async.GetCallbackAsyncInitiatorCallID(),
-			"IsCrossShard", async.IsCrossShard(),
-			"For contract ", string(runtime.GetSCAddress()), "/ "+crtFunctionCalled+"\t",
-			"Gas provided", fmt.Sprintf("%d\t", runtime.GetVMInput().GasProvided),
-			"Gas remaining", fmt.Sprintf("%d\t", metering.GasLeft()))*/
+	// fmt.Println(
+	// 	"CallFinishDataItem -> callID", async.GetCallID(),
+	// 	"CallbackAsyncInitiatorCallID", async.GetCallbackAsyncInitiatorCallID(),
+	// 	"IsCrossShard", async.IsCrossShard(),
+	// 	"For contract ", string(runtime.GetSCAddress()), "/ "+crtFunctionCalled+"\t",
+	// 	"Gas provided", fmt.Sprintf("%d\t", runtime.GetVMInput().GasProvided),
+	// 	"Gas remaining", fmt.Sprintf("%d\t", metering.GasLeft()))
 
 	var gasLeft uint64
 	if err != nil {
@@ -381,13 +380,14 @@ func readRuntimeConfigFromArguments(host vmhost.VMHost, runtimeConfigsForCalls m
 	arguments := host.Runtime().Arguments()
 	callType := host.Runtime().GetVMInput().CallType
 
-	if callType == vm.DirectCall {
+	switch callType {
+	case vm.DirectCall:
 		argIndexes = syncCallArgIndexes
-	} else if callType == vm.AsynchronousCall {
+	case vm.AsynchronousCall:
 		argIndexes = asyncCallArgIndexes
 		runtimeConfig.gasUsedByCallback = big.NewInt(0).SetBytes(arguments[argIndexes.gasUsedByCallbackIdx]).Uint64()
 		runtimeConfig.willCallbackFail = big.NewInt(0).SetBytes(arguments[argIndexes.callbackFailureIdx]).Int64() == 1
-	} else if callType == vm.AsynchronousCallBack {
+	case vm.AsynchronousCallBack:
 		// for callbacks, first argument is return code
 		returnCode := big.NewInt(0).SetBytes(arguments[0]).Int64()
 		argIndexes = callbackCallArgIndexes
@@ -397,11 +397,12 @@ func readRuntimeConfigFromArguments(host vmhost.VMHost, runtimeConfigsForCalls m
 				panic("runtimeConfig loaded is nil")
 			}
 
-			if runtimeConfig.edgeType == Async {
+			switch runtimeConfig.edgeType {
+			case Async:
 				runtimeConfig.edgeType = Callback
-			} else if runtimeConfig.edgeType == AsyncCrossShard {
+			case AsyncCrossShard:
 				runtimeConfig.edgeType = CallbackCrossShard
-			} else {
+			default:
 				panic("this should not happen!")
 			}
 			runtimeConfig.gasUsed = runtimeConfig.gasUsedByCallback

@@ -417,9 +417,7 @@ type AsyncContext interface {
 		gasAccumulated uint64,
 		err error) (bool, *vmcommon.VMOutput)
 
-	/*
-		for tests / test framework usage
-	*/
+	// for tests / test framework usage
 	SetCallID(callID []byte)
 	SetCallIDForCallInGroup(groupIndex int, callIndex int, callID []byte)
 }

@@ -84,7 +84,7 @@ func TestSecp256_VerifySecp256r1(t *testing.T) {
 
 	sk, _ := GenPrivateKeyR1()
 
-	key := elliptic.MarshalCompressed(elliptic.P256(), sk.PublicKey.X, sk.PublicKey.Y)
+	key := compressedPublicKey(t, &sk.PublicKey)
 	sig, _ := SignMessage(msg, sk)
 
 	err := verifier.VerifySecp256r1(nil, nil, nil)
@@ -118,6 +118,17 @@ func TestSecp256_VerifySecp256r1_MalformedCoordinates(t *testing.T) {
 		err := verifier.VerifySecp256r1(malformedKey, msg, sig)
 		assert.Equal(t, errInvalidPublicKey, err)
 	})
+}
+
+// compressedPublicKey encodes a P-256 public key in the SEC 1 compressed form: the parity of Y, then X.
+func compressedPublicKey(t *testing.T, pk *ecdsa.PublicKey) []byte {
+	uncompressed, err := pk.Bytes() // 0x04 || X || Y
+	require.Nil(t, err)
+	coordLen := (len(uncompressed) - 1) / 2
+	compressed := make([]byte, 1+coordLen)
+	compressed[0] = 0x02 | uncompressed[len(uncompressed)-1]&1
+	copy(compressed[1:], uncompressed[1:1+coordLen])
+	return compressed
 }
 
 func GenPrivateKeyR1() (*ecdsa.PrivateKey, error) {

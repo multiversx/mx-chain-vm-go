@@ -771,4 +771,3 @@ func TestOutputContext_MergeVMOutputsConditionally_DeduplicatesDeletedAccounts(t
 	require.Equal(t, addr1, left.DeletedAccounts[0])
 	require.Equal(t, addr2, left.DeletedAccounts[1])
 }
-

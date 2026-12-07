@@ -1476,12 +1476,10 @@ func testGasUsedESDTTransferThenExecuteAsyncCallSuccess(t *testing.T, isLegacy b
 	assert.Nil(t, err)
 }
 
-/*
-ParentAddress.execESDTTransferAndAsyncCall -> ChildAddress.wasteGasOnNephew (with async with ESDTTransfer)
-ChildAddress.wasteGasOnNephew -> NephewAddress.wasteGas
--> ParentAddress.callBack
-ParentAddress.callBack -> ChildAddress.wasteGas
-*/
+// ParentAddress.execESDTTransferAndAsyncCall -> ChildAddress.wasteGasOnNephew (with async with ESDTTransfer)
+// ChildAddress.wasteGasOnNephew -> NephewAddress.wasteGas
+// -> ParentAddress.callBack
+// ParentAddress.callBack -> ChildAddress.wasteGas
 func TestGasUsed_ESDTTransfer_ThenExecuteAsyncCall_ThenExecuteOnDest(t *testing.T) {
 	var parentAccount *worldmock.Account
 	initialESDTTokenBalance := uint64(100)

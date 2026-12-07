@@ -20,7 +20,7 @@ func snakeCase(camelCase string) string {
 	// because they are given in all-caps, which makes it impossible to detect their boundaries
 	// e.g. "createESDTNFT" becomes "createEsdtNft" in this step, so that the underscores can inserted properly
 	for _, knownAcronym := range knownAcronyms {
-		camelCase = strings.Replace(camelCase, strings.ToUpper(knownAcronym), upperInitial(knownAcronym), -1)
+		camelCase = strings.ReplaceAll(camelCase, strings.ToUpper(knownAcronym), upperInitial(knownAcronym))
 	}
 
 	// abcDef -> abc_def

@@ -86,10 +86,8 @@ type TestCallNode struct {
 
 	ShardID uint32
 
-	/*
-		for some processes we don't have a tree traversal, but just an execution order,
-		so we need this info copied from the incoming edge
-	*/
+	// for some processes we don't have a tree traversal, but just an execution order,
+	// so we need this info copied from the incoming edge
 	// a failed edge points to this node
 	Fail bool
 	// error of the failed edge

@@ -290,67 +290,67 @@ func CreateTestContractCallInputBuilder() *ContractCallInputBuilder {
 
 // WithRecipientAddr provides the recepient address of ContractCallInputBuilder
 func (contractInput *ContractCallInputBuilder) WithRecipientAddr(address []byte) *ContractCallInputBuilder {
-	contractInput.ContractCallInput.RecipientAddr = address
+	contractInput.RecipientAddr = address
 	return contractInput
 }
 
 // WithCallerAddr provides the caller address of ContractCallInputBuilder
 func (contractInput *ContractCallInputBuilder) WithCallerAddr(address []byte) *ContractCallInputBuilder {
-	contractInput.ContractCallInput.CallerAddr = address
+	contractInput.CallerAddr = address
 	return contractInput
 }
 
 // WithCallValue provides the value transferred to the called contract
 func (contractInput *ContractCallInputBuilder) WithCallValue(value int64) *ContractCallInputBuilder {
-	contractInput.ContractCallInput.CallValue = big.NewInt(value)
+	contractInput.CallValue = big.NewInt(value)
 	return contractInput
 }
 
 // WithGasProvided provides the gas of ContractCallInputBuilder
 func (contractInput *ContractCallInputBuilder) WithGasProvided(gas uint64) *ContractCallInputBuilder {
-	contractInput.ContractCallInput.VMInput.GasProvided = gas
+	contractInput.GasProvided = gas
 	return contractInput
 }
 
 // WithGasLocked provides the locked gas of ContractCallInputBuilder
 func (contractInput *ContractCallInputBuilder) WithGasLocked(gas uint64) *ContractCallInputBuilder {
-	contractInput.ContractCallInput.VMInput.GasLocked = gas
+	contractInput.GasLocked = gas
 	return contractInput
 }
 
 // WithFunction provides the function to be called for ContractCallInputBuilder
 func (contractInput *ContractCallInputBuilder) WithFunction(function string) *ContractCallInputBuilder {
-	contractInput.ContractCallInput.Function = function
+	contractInput.Function = function
 	return contractInput
 }
 
 // WithArguments provides the arguments to be called for ContractCallInputBuilder
 func (contractInput *ContractCallInputBuilder) WithArguments(arguments ...[]byte) *ContractCallInputBuilder {
-	contractInput.ContractCallInput.VMInput.Arguments = arguments
+	contractInput.Arguments = arguments
 	return contractInput
 }
 
 // WithAsyncArguments provides the async arguments to be called for ContractCallInputBuilder
 func (contractInput *ContractCallInputBuilder) WithAsyncArguments(arguments *vmcommon.AsyncArguments) *ContractCallInputBuilder {
-	contractInput.ContractCallInput.VMInput.AsyncArguments = arguments
+	contractInput.AsyncArguments = arguments
 	return contractInput
 }
 
 // WithCallType provides the arguments to be called for ContractCallInputBuilder
 func (contractInput *ContractCallInputBuilder) WithCallType(callType vm.CallType) *ContractCallInputBuilder {
-	contractInput.ContractCallInput.VMInput.CallType = callType
+	contractInput.CallType = callType
 	return contractInput
 }
 
 // WithCurrentTxHash provides the CurrentTxHash for ContractCallInputBuilder
 func (contractInput *ContractCallInputBuilder) WithCurrentTxHash(txHash []byte) *ContractCallInputBuilder {
-	contractInput.ContractCallInput.CurrentTxHash = txHash
+	contractInput.CurrentTxHash = txHash
 	return contractInput
 }
 
 // WithPrevTxHash provides the PrevTxHash for ContractCallInputBuilder
 func (contractInput *ContractCallInputBuilder) WithPrevTxHash(txHash []byte) *ContractCallInputBuilder {
-	contractInput.ContractCallInput.PrevTxHash = txHash
+	contractInput.PrevTxHash = txHash
 	return contractInput
 }
 
@@ -366,7 +366,7 @@ func (contractInput *ContractCallInputBuilder) initESDTTransferIfNeeded() {
 func (contractInput *ContractCallInputBuilder) WithESDTValue(esdtValue *big.Int) *ContractCallInputBuilder {
 	contractInput.initESDTTransferIfNeeded()
 	i := contractInput.CurrentESDTTransferIndex
-	contractInput.ContractCallInput.ESDTTransfers[i].ESDTValue = esdtValue
+	contractInput.ESDTTransfers[i].ESDTValue = esdtValue
 	return contractInput
 }
 
@@ -374,7 +374,7 @@ func (contractInput *ContractCallInputBuilder) WithESDTValue(esdtValue *big.Int)
 func (contractInput *ContractCallInputBuilder) WithESDTTokenName(esdtTokenName []byte) *ContractCallInputBuilder {
 	contractInput.initESDTTransferIfNeeded()
 	i := contractInput.CurrentESDTTransferIndex
-	contractInput.ContractCallInput.ESDTTransfers[i].ESDTTokenName = esdtTokenName
+	contractInput.ESDTTransfers[i].ESDTTokenName = esdtTokenName
 	return contractInput
 }
 
@@ -404,37 +404,37 @@ func CreateTestContractCreateInputBuilder() *ContractCreateInputBuilder {
 
 // WithGasProvided provides the GasProvided for a ContractCreateInputBuilder
 func (contractInput *ContractCreateInputBuilder) WithGasProvided(gas uint64) *ContractCreateInputBuilder {
-	contractInput.ContractCreateInput.GasProvided = gas
+	contractInput.GasProvided = gas
 	return contractInput
 }
 
 // WithContractCode provides the ContractCode for a ContractCreateInputBuilder
 func (contractInput *ContractCreateInputBuilder) WithContractCode(code []byte) *ContractCreateInputBuilder {
-	contractInput.ContractCreateInput.ContractCode = code
+	contractInput.ContractCode = code
 	return contractInput
 }
 
 // WithContractCodeMetadata provides the ContractCodeMetadata for a ContractCreateInputBuilder
 func (contractInput *ContractCreateInputBuilder) WithContractCodeMetadata(codemetadata []byte) *ContractCreateInputBuilder {
-	contractInput.ContractCreateInput.ContractCodeMetadata = codemetadata
+	contractInput.ContractCodeMetadata = codemetadata
 	return contractInput
 }
 
 // WithCallerAddr provides the CallerAddr for a ContractCreateInputBuilder
 func (contractInput *ContractCreateInputBuilder) WithCallerAddr(address []byte) *ContractCreateInputBuilder {
-	contractInput.ContractCreateInput.CallerAddr = address
+	contractInput.CallerAddr = address
 	return contractInput
 }
 
 // WithCallValue provides the CallValue for a ContractCreateInputBuilder
 func (contractInput *ContractCreateInputBuilder) WithCallValue(callValue int64) *ContractCreateInputBuilder {
-	contractInput.ContractCreateInput.CallValue = big.NewInt(callValue)
+	contractInput.CallValue = big.NewInt(callValue)
 	return contractInput
 }
 
 // WithArguments provides the Arguments for a ContractCreateInputBuilder
 func (contractInput *ContractCreateInputBuilder) WithArguments(arguments ...[]byte) *ContractCreateInputBuilder {
-	contractInput.ContractCreateInput.Arguments = arguments
+	contractInput.Arguments = arguments
 	return contractInput
 }
 
