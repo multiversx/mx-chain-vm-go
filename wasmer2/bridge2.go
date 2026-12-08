@@ -24,7 +24,7 @@ type cUint8T C.uint8_t
 
 type cWasmerExecutorT C.vm_exec_executor_t
 type cWasmerInstanceT C.vm_exec_instance_t
-type cWasmerOpcodeCostT C.vm_exec_opcode_cost_t
+type cWasmerOperatorCostTableT C.vm_exec_operator_cost_table_t
 type cWasmerResultT C.vm_exec_result_t
 type cWasmerCompilationOptions C.vm_exec_compilation_options_t
 type cWasmerInstanceConfigT C.vm_exec_instance_config_t
@@ -47,16 +47,16 @@ func toCWasmerCompilationOptions(options executor.CompilationOptions) cWasmerCom
 }
 
 // toCWasmerInstanceConfig converts the scalar fields one by one, like toCWasmerCompilationOptions.
-// The opcode costs are copied as a whole: executor.OpcodeCost is generated with the
-// exact layout of vm_exec_opcode_cost_t, which TestOpcodeCost_LayoutMatchesC verifies.
+// The opcode costs are copied as a whole: executor.OperatorCostTable is generated with the
+// exact layout of vm_exec_operator_cost_table_t, which TestOperatorCostTable_LayoutMatchesC verifies.
 // It is passed separately, since the executor keeps its own copy of it.
 func toCWasmerInstanceConfig(
 	instanceConfig executor.InstanceConfig,
-	opcodeCost *executor.OpcodeCost,
+	operatorCostTable *executor.OperatorCostTable,
 ) cWasmerInstanceConfigT {
 	return cWasmerInstanceConfigT{
 		opcode_version:                C.uint32_t(instanceConfig.OpcodeVersion),
-		opcode_cost:                   *(*C.vm_exec_opcode_cost_t)(unsafe.Pointer(opcodeCost)),
+		operator_cost_table:           *(*C.vm_exec_operator_cost_table_t)(unsafe.Pointer(operatorCostTable)),
 		meter_locals_per_function:     C.bool(instanceConfig.MeterLocalsPerFunction),
 		unmetered_locals:              C.uint32_t(instanceConfig.UnmeteredLocals),
 		local_allocate_cost:           C.uint32_t(instanceConfig.LocalAllocateCost),

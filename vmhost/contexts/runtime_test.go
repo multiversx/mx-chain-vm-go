@@ -54,8 +54,8 @@ func testExecutorFactoryArgs(tb testing.TB, host vmhost.VMHost) executor.Executo
 	return executor.ExecutorFactoryArgs{
 		VMHooks: vmhooks.NewVMHooksImpl(host),
 		InstanceConfig: executor.InstanceConfig{
-			OpcodeVersion: executor.OpcodeVersionV1_1,
-			OpcodeCost:    executor.NewOpcodeCost(gasCostConfig.WASMOpcodeCost),
+			OpcodeVersion:     executor.OpcodeVersionV1_1,
+			OperatorCostTable: executor.NewOperatorCostTable(gasCostConfig.WASMOpcodeCost),
 		},
 	}
 }

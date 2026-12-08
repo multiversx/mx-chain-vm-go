@@ -387,7 +387,7 @@ func makeInstanceConfig(
 
 	instanceConfig := executor.InstanceConfig{
 		OpcodeVersion:      executor.OpcodeVersionV1_0,
-		OpcodeCost:         executor.NewOpcodeCost(gasCostConfig.WASMOpcodeCost),
+		OperatorCostTable:  executor.NewOperatorCostTable(gasCostConfig.WASMOpcodeCost),
 		UnmeteredLocals:    gasCostConfig.WASMOpcodeCost.LocalsUnmetered,
 		LocalAllocateCost:  gasCostConfig.WASMOpcodeCost.LocalAllocate,
 		MaxMemoryGrow:      gasCostConfig.WASMOpcodeCost.MaxMemoryGrow,

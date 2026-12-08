@@ -43,7 +43,7 @@ func LoadOpcodeNames() *OpcodeNames {
 // opcodes allowed in any version. Costs that are not charged per opcode (LocalAllocate) are fields
 // of the instance config instead.
 //
-// The result is the exact layout of the OpcodeCost structs on both sides of the FFI boundary,
+// The result is the exact layout of the OperatorCostTable structs on both sides of the FFI boundary,
 // so changing it requires rebuilding the executor.
 func (on *OpcodeNames) AllCostNames() []string {
 	var costNames []string

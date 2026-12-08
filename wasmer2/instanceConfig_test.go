@@ -10,16 +10,16 @@ import (
 
 var allOpcodeVersions = []executor.OpcodeVersion{executor.OpcodeVersionV1_0, executor.OpcodeVersionV1_1}
 
-func testOpcodeCost(t *testing.T) *executor.OpcodeCost {
+func testOperatorCostTable(t *testing.T) *executor.OperatorCostTable {
 	gasCostConfig, err := config.CreateGasConfig(config.MakeGasMapForTests())
 	require.Nil(t, err)
-	return executor.NewOpcodeCost(gasCostConfig.WASMOpcodeCost)
+	return executor.NewOperatorCostTable(gasCostConfig.WASMOpcodeCost)
 }
 
 func testInstanceConfig(t *testing.T, opcodeVersion executor.OpcodeVersion, disallowStartFunction bool) executor.InstanceConfig {
 	return executor.InstanceConfig{
 		OpcodeVersion:         opcodeVersion,
-		OpcodeCost:            testOpcodeCost(t),
+		OperatorCostTable:     testOperatorCostTable(t),
 		DisallowStartFunction: disallowStartFunction,
 	}
 }
@@ -38,7 +38,7 @@ func TestWasmer2Executor_SetInstanceConfig(t *testing.T) {
 	for _, version := range allOpcodeVersions {
 		for _, disallowStartFunction := range []bool{false, true} {
 			require.Nil(t, wasmerExecutor.SetInstanceConfig(testInstanceConfig(t, version, disallowStartFunction)))
-			require.NotNil(t, wasmerExecutor.opcodeCost)
+			require.NotNil(t, wasmerExecutor.operatorCostTable)
 		}
 	}
 }
@@ -75,12 +75,12 @@ func TestWasmer2Executor_NilOpcodeCostRejected(t *testing.T) {
 		defer wasmerExecutor.destroy()
 
 		err = wasmerExecutor.SetInstanceConfig(executor.InstanceConfig{OpcodeVersion: executor.OpcodeVersionV1_1})
-		require.ErrorIs(t, err, executor.ErrNilOpcodeCost)
+		require.ErrorIs(t, err, executor.ErrNilOperatorCostTable)
 	})
 
 	t.Run("CreateExecutor", func(t *testing.T) {
 		exec, err := ExecutorFactory().CreateExecutor(executor.ExecutorFactoryArgs{})
-		require.ErrorIs(t, err, executor.ErrNilOpcodeCost)
+		require.ErrorIs(t, err, executor.ErrNilOperatorCostTable)
 		require.Nil(t, exec)
 	})
 }

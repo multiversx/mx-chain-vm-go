@@ -17,8 +17,8 @@ func newInstanceFromWat(t *testing.T, wat string) executor.Instance {
 
 	exec, err := ExecutorFactory().CreateExecutor(executor.ExecutorFactoryArgs{
 		InstanceConfig: executor.InstanceConfig{
-			OpcodeVersion: executor.OpcodeVersionV1_1,
-			OpcodeCost:    executor.NewOpcodeCost(gasCostConfig.WASMOpcodeCost),
+			OpcodeVersion:     executor.OpcodeVersionV1_1,
+			OperatorCostTable: executor.NewOperatorCostTable(gasCostConfig.WASMOpcodeCost),
 		},
 	})
 	require.Nil(t, err)

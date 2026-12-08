@@ -19,7 +19,7 @@ type Wasmer2Executor struct {
 	vmHooksPtr     uintptr
 	vmHooksPtrPtr  unsafe.Pointer
 
-	opcodeCost *executor.OpcodeCost
+	operatorCostTable *executor.OperatorCostTable
 
 	// centralizedErrors is executor.InstanceConfig.CentralizedErrors, as last set: the executor
 	// then refuses empty code itself.
@@ -76,19 +76,19 @@ func (wasmerExecutor *Wasmer2Executor) destroy() {
 // the stack model,
 // for all instances created from now on.
 func (wasmerExecutor *Wasmer2Executor) SetInstanceConfig(instanceConfig executor.InstanceConfig) error {
-	if instanceConfig.OpcodeCost == nil {
+	if instanceConfig.OperatorCostTable == nil {
 		// Checked here rather than left to the copy below, which would panic inside
 		// cgo-locked code.
-		return executor.ErrNilOpcodeCost
+		return executor.ErrNilOperatorCostTable
 	}
 
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 
 	// keep a copy, so that later changes by the caller do not reach the executor
-	opcodeCost := *instanceConfig.OpcodeCost
-	wasmerExecutor.opcodeCost = &opcodeCost
-	cInstanceConfig := toCWasmerInstanceConfig(instanceConfig, wasmerExecutor.opcodeCost)
+	operatorCostTable := *instanceConfig.OperatorCostTable
+	wasmerExecutor.operatorCostTable = &operatorCostTable
+	cInstanceConfig := toCWasmerInstanceConfig(instanceConfig, wasmerExecutor.operatorCostTable)
 	var cError cWasmerErrorT
 	result := cWasmerExecutorSetInstanceConfig(wasmerExecutor.cgoExecutor, &cInstanceConfig, &cError)
 	if result != cWasmerOk {
