@@ -249,8 +249,8 @@ func TestVMHost_GasScheduleChangeKeepsTheConfiguredFlagState(t *testing.T) {
 }
 
 // Every executor rule of VMHardeningV1Flag is off without it (the legacy behaviour, e.g. no stack
-// tracking) and on with it. Text contracts, start functions and non-function imports are refused
-// either way.
+// tracking) and on with it. Text contracts, start functions, non-function imports and value types
+// other than i32 and i64 are refused either way.
 func TestMakeInstanceConfig_VMHardeningV1(t *testing.T) {
 	for _, hardening := range []bool{false, true} {
 		instanceConfig, err := makeInstanceConfig(hardening, config.MakeGasMapForTests())
@@ -264,7 +264,7 @@ func TestMakeInstanceConfig_VMHardeningV1(t *testing.T) {
 		require.Equal(t, expectedOpcodeVersion, instanceConfig.OpcodeVersion)
 		require.Equal(t, expectedStackModelVersion, instanceConfig.StackModelVersion)
 		require.True(t, instanceConfig.DisallowStartFunction)
-		require.Equal(t, hardening, instanceConfig.ValueTypeWhitelist)
+		require.True(t, instanceConfig.ValueTypeWhitelist)
 		require.True(t, instanceConfig.DisallowTextFormat)
 		require.Equal(t, hardening, instanceConfig.MeterLocalsPerFunction)
 		require.Equal(t, hardening, instanceConfig.CentralizedErrors)

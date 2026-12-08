@@ -14,10 +14,10 @@ deploy float_op direct:   status  9, message "invalid contract code"
 deploy float_op sync:     status 10, message "could not create wasmer instance: WebAssembly translation error: Error in middleware metering_middleware: Unsupported operator: F32Const { value: Ieee32(1065353216) }"
 deploy float_op async:    status 10, message "could not create wasmer instance: WebAssembly translation error: Error in middleware metering_middleware: Unsupported operator: F32Const { value: Ieee32(1065353216) }"
 deploy float_op fallible: status  1, message ""
-deploy float_param direct:   ok
-deploy float_param sync:     ok
-deploy float_param async:    ok
-deploy float_param fallible: ok
+deploy float_param direct:   status  9, message "invalid contract code"
+deploy float_param sync:     status 10, message "could not create wasmer instance: float types are not allowed in smart contracts"
+deploy float_param async:    status 10, message "could not create wasmer instance: float types are not allowed in smart contracts"
+deploy float_param fallible: status  1, message ""
 deploy import_global direct:   status  9, message "invalid contract code"
 deploy import_global sync:     status 10, message "could not create wasmer instance: only function imports are allowed in smart contracts"
 deploy import_global async:    status 10, message "could not create wasmer instance: only function imports are allowed in smart contracts"
@@ -90,10 +90,10 @@ deploy not_binary direct:   status  9, message "invalid contract code"
 deploy not_binary sync:     status 10, message "could not create wasmer instance: contract code is not a binary WebAssembly module (magic and version 1 expected)"
 deploy not_binary async:    status 10, message "could not create wasmer instance: contract code is not a binary WebAssembly module (magic and version 1 expected)"
 deploy not_binary fallible: status  1, message ""
-deploy ref_param direct:   ok
-deploy ref_param sync:     ok
-deploy ref_param async:    ok
-deploy ref_param fallible: ok
+deploy ref_param direct:   status  9, message "invalid contract code"
+deploy ref_param sync:     status 10, message "could not create wasmer instance: reference types in function signatures are not allowed in smart contracts"
+deploy ref_param async:    status 10, message "could not create wasmer instance: reference types in function signatures are not allowed in smart contracts"
+deploy ref_param fallible: status  1, message ""
 deploy start_function direct:   status  9, message "invalid contract code"
 deploy start_function sync:     status 10, message "could not create wasmer instance: start function is not allowed in smart contracts"
 deploy start_function async:    status 10, message "could not create wasmer instance: start function is not allowed in smart contracts"

@@ -43,7 +43,7 @@
         {
             "step": "scDeploy",
             "txId": "direct",
-            "comment": "deployed by a user: ok",
+            "comment": "deployed by a user: status 9: invalid contract code",
             "tx": {
                 "from": "address:owner",
                 "contractCode": "file:../../test-wasm/float_param.wasm",
@@ -52,8 +52,8 @@
             },
             "expect": {
                 "out": "*",
-                "status": "0",
-                "message": "*",
+                "status": "9",
+                "message": "str:invalid contract code",
                 "logs": "*",
                 "gas": "*",
                 "refund": "*"
@@ -62,7 +62,7 @@
         {
             "step": "scCall",
             "txId": "sync",
-            "comment": "deployed by a contract, in the transaction: ok",
+            "comment": "deployed by a contract, in the transaction: status 10: could not create wasmer instance: float types are not allowed in smart contracts",
             "tx": {
                 "from": "address:owner",
                 "to": "sc:recorder",
@@ -74,8 +74,8 @@
             },
             "expect": {
                 "out": "*",
-                "status": "0",
-                "message": "*",
+                "status": "10",
+                "message": "str:could not create wasmer instance: float types are not allowed in smart contracts",
                 "logs": "*",
                 "gas": "*",
                 "refund": "*"
@@ -84,7 +84,7 @@
         {
             "step": "scCall",
             "txId": "async",
-            "comment": "deployed by a contract, through an async call, whose callback stores the error: ok",
+            "comment": "deployed by a contract, through an async call, whose callback stores the error: status 10: could not create wasmer instance: float types are not allowed in smart contracts",
             "tx": {
                 "from": "address:owner",
                 "to": "sc:recorder",
@@ -110,8 +110,8 @@
                     "nonce": "*",
                     "balance": "*",
                     "storage": {
-                        "str:lastErrorCode": "",
-                        "str:lastErrorMessage": "",
+                        "str:lastErrorCode": "10",
+                        "str:lastErrorMessage": "str:could not create wasmer instance: float types are not allowed in smart contracts",
                         "str:outcomeCount": "1",
                         "+": ""
                     },
@@ -123,7 +123,7 @@
         {
             "step": "scCall",
             "txId": "fallible",
-            "comment": "deployed by a contract, through a fallible sync call, after which it stores the error code: ok",
+            "comment": "deployed by a contract, through a fallible sync call, after which it stores the error code: status 1: ",
             "tx": {
                 "from": "address:owner",
                 "to": "sc:recorder",
@@ -149,8 +149,8 @@
                     "nonce": "*",
                     "balance": "*",
                     "storage": {
-                        "str:lastErrorCode": "",
-                        "str:lastErrorMessage": "",
+                        "str:lastErrorCode": "1",
+                        "str:lastErrorMessage": "0x",
                         "str:outcomeCount": "2",
                         "+": ""
                     },

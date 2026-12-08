@@ -400,10 +400,11 @@ func makeInstanceConfig(
 		// such modules were always refused at instantiation (unknown import); now the prepass
 		// refuses them, in every epoch
 		DisallowNonFunctionImports: true,
+		// no contract with a value type other than i32 and i64 was ever deployed on chain
+		ValueTypeWhitelist: true,
 	}
 	if vmHardeningV1 {
 		instanceConfig.OpcodeVersion = executor.OpcodeVersionV1_1
-		instanceConfig.ValueTypeWhitelist = true
 		instanceConfig.MeterLocalsPerFunction = true
 		instanceConfig.StackModelVersion = executor.StackModelV1_0
 		instanceConfig.CentralizedErrors = true

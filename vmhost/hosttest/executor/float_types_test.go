@@ -5,11 +5,10 @@ import (
 	"testing"
 
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
-	"github.com/multiversx/mx-chain-vm-go/vmhost"
 )
 
-// f32 and f64 declared without any float opcode, one declaration per case and per type. With
-// VMHardeningV1Flag on, all of them must be refused. With it off they deploy, as before.
+// f32 and f64 declared without any float opcode, one declaration per case and per type. All of them
+// are refused, with or without VMHardeningV1Flag.
 var floatDeclarations = []struct {
 	name        string
 	declaration string
@@ -30,16 +29,11 @@ var floatDeclarations = []struct {
 	{name: "typed select", declaration: `(func (select (result %[1]s) (unreachable) (unreachable) (unreachable)) unreachable)`},
 }
 
-func TestDisallowFloatTypesActivation(t *testing.T) {
+func TestDisallowFloatTypes(t *testing.T) {
 	for _, floatType := range []string{"f32", "f64"} {
 		for _, tc := range floatDeclarations {
-			t.Run(floatType+", "+tc.name, func(t *testing.T) {
-				code := testcommon.WatToWasm(fmt.Sprintf(refSignatureWatTemplate, fmt.Sprintf(tc.declaration, floatType)))
-
-				deployWithFlag(t, code, vmhost.VMHardeningV1Flag, true, func(verify *testcommon.VMOutputVerifier) {
-					verify.ContractInvalid()
-				})
-			})
+			code := testcommon.WatToWasm(fmt.Sprintf(refSignatureWatTemplate, fmt.Sprintf(tc.declaration, floatType)))
+			deployRefusedWithAndWithoutFlag(t, floatType+", "+tc.name, code)
 		}
 	}
 }
