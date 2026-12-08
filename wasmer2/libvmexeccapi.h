@@ -40,6 +40,8 @@ enum vm_exec_error_code {
   VM_EXEC_ERROR_CODE_MEMORY_MINIMUM_OVER_MAXIMUM = 218,
   VM_EXEC_ERROR_CODE_COMPILATION_FAILED = 230,
   VM_EXEC_ERROR_CODE_COMPILATION = 231,
+  VM_EXEC_ERROR_CODE_CONTRACT_NOT_AVAILABLE = 240,
+  VM_EXEC_ERROR_CODE_NO_EXECUTOR = 241,
   VM_EXEC_ERROR_CODE_SETUP_INSTANCE_CONFIG_READ_LOCK = 301,
   VM_EXEC_ERROR_CODE_INSTANTIATION = 302,
   VM_EXEC_ERROR_CODE_NO_MEMORY = 303,
@@ -57,10 +59,14 @@ enum vm_exec_error_code {
   VM_EXEC_ERROR_CODE_CACHE_HEADER_CORRUPTED = 403,
   VM_EXEC_ERROR_CODE_CACHE_CONFIG_MISMATCH = 404,
   VM_EXEC_ERROR_CODE_CACHE_DESERIALIZE = 405,
+  VM_EXEC_ERROR_CODE_CACHE_ARTIFACT_EMPTY = 406,
+  VM_EXEC_ERROR_CODE_FROM_CACHE_NO_EXECUTOR = 407,
   VM_EXEC_ERROR_CODE_FUNCTION_NOT_FOUND = 501,
   VM_EXEC_ERROR_CODE_CALL_FAILED = 502,
   VM_EXEC_ERROR_CODE_UNKNOWN_BREAKPOINT_VALUE = 503,
   VM_EXEC_ERROR_CODE_MEMORY_GROW = 504,
+  VM_EXEC_ERROR_CODE_INSTANCE_DROPPED = 505,
+  VM_EXEC_ERROR_CODE_EARLY_EXIT_NOT_SUPPORTED = 506,
   VM_EXEC_ERROR_CODE_RUNTIME_GLOBAL_MISSING = 511,
   VM_EXEC_ERROR_CODE_RUNTIME_GLOBAL_INCOMPATIBLE_TYPE = 512,
   VM_EXEC_ERROR_CODE_RUNTIME_GLOBAL_NOT_I64 = 513,
@@ -69,6 +75,10 @@ enum vm_exec_error_code {
   VM_EXEC_ERROR_CODE_STACK_COUNTER_INCOMPATIBLE_TYPE = 522,
   VM_EXEC_ERROR_CODE_STACK_COUNTER_NOT_I64 = 523,
   VM_EXEC_ERROR_CODE_STACK_COUNTER_SET = 524,
+  VM_EXEC_ERROR_CODE_MEMORY_BAD_BOUNDS = 531,
+  VM_EXEC_ERROR_CODE_MEMORY_BAD_BOUNDS_LOWER = 532,
+  VM_EXEC_ERROR_CODE_MEMORY_BAD_BOUNDS_UPPER = 533,
+  VM_EXEC_ERROR_CODE_MEMORY_NEGATIVE_LENGTH = 534,
   VM_EXEC_ERROR_CODE_RESET_INSTANCE_CONFIG_READ_LOCK = 601,
   VM_EXEC_ERROR_CODE_INSTANCE_CONFIG_CHANGED = 602,
   VM_EXEC_ERROR_CODE_RESET_FAILED = 603,
@@ -404,13 +414,13 @@ typedef struct vm_exec_compilation_options_t {
 } vm_exec_compilation_options_t;
 
 /**
- * FFI-safe mirror of `OpcodeCost`.
+ * FFI-safe mirror of `OperatorCostTable`.
  *
- * This is a distinct type rather than a cast of `OpcodeCost` itself, so that
+ * This is a distinct type rather than a cast of `OperatorCostTable` itself, so that
  * the general-purpose struct is free to change shape without touching the C
  * ABI, and vice versa.
  */
-typedef struct vm_exec_opcode_cost_t {
+typedef struct vm_exec_operator_cost_table_t {
   uint32_t opcode_block;
   uint32_t opcode_br;
   uint32_t opcode_brif;
@@ -533,7 +543,7 @@ typedef struct vm_exec_opcode_cost_t {
   uint32_t opcode_typedselect;
   uint32_t opcode_unreachable;
   uint32_t opcode_unwind;
-} vm_exec_opcode_cost_t;
+} vm_exec_operator_cost_table_t;
 
 /**
  * FFI-safe mirror of `InstanceConfig`.
@@ -548,7 +558,7 @@ typedef struct vm_exec_opcode_cost_t {
  */
 typedef struct vm_exec_instance_config_t {
   uint32_t opcode_version;
-  struct vm_exec_opcode_cost_t opcode_cost;
+  struct vm_exec_operator_cost_table_t operator_cost_table;
   bool meter_locals_per_function;
   uint32_t unmetered_locals;
   uint32_t local_allocate_cost;

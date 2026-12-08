@@ -67,8 +67,8 @@ func newInstanceError(t *testing.T, wat string) error {
 
 	exec, err := ExecutorFactory().CreateExecutor(executor.ExecutorFactoryArgs{
 		InstanceConfig: executor.InstanceConfig{
-			OpcodeVersion: executor.OpcodeVersionV1_1,
-			OpcodeCost:    executor.NewOpcodeCost(gasCostConfig.WASMOpcodeCost),
+			OpcodeVersion:     executor.OpcodeVersionV1_1,
+			OperatorCostTable: executor.NewOperatorCostTable(gasCostConfig.WASMOpcodeCost),
 		},
 	})
 	require.Nil(t, err)
@@ -109,8 +109,8 @@ func TestNewInstance_EmptyBytecode(t *testing.T) {
 	require.Nil(t, err)
 	exec, err := ExecutorFactory().CreateExecutor(executor.ExecutorFactoryArgs{
 		InstanceConfig: executor.InstanceConfig{
-			OpcodeVersion: executor.OpcodeVersionV1_1,
-			OpcodeCost:    executor.NewOpcodeCost(gasCostConfig.WASMOpcodeCost),
+			OpcodeVersion:     executor.OpcodeVersionV1_1,
+			OperatorCostTable: executor.NewOperatorCostTable(gasCostConfig.WASMOpcodeCost),
 		},
 	})
 	require.Nil(t, err)
@@ -132,7 +132,7 @@ func TestNewInstance_EmptyBytecode_CentralizedErrors(t *testing.T) {
 	exec, err := ExecutorFactory().CreateExecutor(executor.ExecutorFactoryArgs{
 		InstanceConfig: executor.InstanceConfig{
 			OpcodeVersion:     executor.OpcodeVersionV1_1,
-			OpcodeCost:        executor.NewOpcodeCost(gasCostConfig.WASMOpcodeCost),
+			OperatorCostTable: executor.NewOperatorCostTable(gasCostConfig.WASMOpcodeCost),
 			CentralizedErrors: true,
 		},
 	})
@@ -156,7 +156,7 @@ func TestNewInstance_ShortMessages_CentralizedErrors(t *testing.T) {
 	exec, err := ExecutorFactory().CreateExecutor(executor.ExecutorFactoryArgs{
 		InstanceConfig: executor.InstanceConfig{
 			OpcodeVersion:     executor.OpcodeVersionV1_1,
-			OpcodeCost:        executor.NewOpcodeCost(gasCostConfig.WASMOpcodeCost),
+			OperatorCostTable: executor.NewOperatorCostTable(gasCostConfig.WASMOpcodeCost),
 			CentralizedErrors: true,
 		},
 	})

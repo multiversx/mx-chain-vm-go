@@ -53,8 +53,8 @@ func runClzCtz(t *testing.T, op string, live int) uint32 {
 
 	exec, err := ExecutorFactory().CreateExecutor(executor.ExecutorFactoryArgs{
 		InstanceConfig: executor.InstanceConfig{
-			OpcodeVersion: executor.OpcodeVersionV1_1,
-			OpcodeCost:    executor.NewOpcodeCost(gasCostConfig.WASMOpcodeCost),
+			OpcodeVersion:     executor.OpcodeVersionV1_1,
+			OperatorCostTable: executor.NewOperatorCostTable(gasCostConfig.WASMOpcodeCost),
 		},
 	})
 	require.Nil(t, err)

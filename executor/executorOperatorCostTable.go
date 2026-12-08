@@ -6,12 +6,12 @@
 
 package executor
 
-// OpcodeCost is the part of the gas schedule that the executor needs: the cost of each
+// OperatorCostTable is the part of the gas schedule that the executor needs: the cost of each
 // allowed opcode.
 //
-// The wasmer2 executor hands it to the C API as vm_exec_opcode_cost_t, so the two are
+// The wasmer2 executor hands it to the C API as vm_exec_operator_cost_table_t, so the two are
 // generated with the exact same layout.
-type OpcodeCost struct {
+type OperatorCostTable struct {
 	Block              uint32
 	Br                 uint32
 	BrIf               uint32
@@ -136,13 +136,13 @@ type OpcodeCost struct {
 	Unwind             uint32
 }
 
-// NewOpcodeCost extracts the opcode costs from the WASM opcode costs.
+// NewOperatorCostTable extracts the opcode costs from the WASM opcode costs.
 // A nil input yields nil, which the executor rejects.
-func NewOpcodeCost(wasmOps *WASMOpcodeCost) *OpcodeCost {
+func NewOperatorCostTable(wasmOps *WASMOpcodeCost) *OperatorCostTable {
 	if wasmOps == nil {
 		return nil
 	}
-	return &OpcodeCost{
+	return &OperatorCostTable{
 		Block:              wasmOps.Block,
 		Br:                 wasmOps.Br,
 		BrIf:               wasmOps.BrIf,

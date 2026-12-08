@@ -59,11 +59,11 @@ func TestToCWasmerCompilationOptions_CoversAllFields(t *testing.T) {
 		"field count mismatch between Go and C compilation options")
 }
 
-// executor.OpcodeCost is reinterpreted as vm_exec_opcode_cost_t via unsafe.Pointer, so
+// executor.OperatorCostTable is reinterpreted as vm_exec_operator_cost_table_t via unsafe.Pointer, so
 // the two must have identical layout: same fields, in the same order, at the same offsets.
-func TestOpcodeCost_LayoutMatchesC(t *testing.T) {
-	goType := reflect.TypeOf(executor.OpcodeCost{})
-	cType := reflect.TypeOf(cWasmerOpcodeCostT{})
+func TestOperatorCostTable_LayoutMatchesC(t *testing.T) {
+	goType := reflect.TypeOf(executor.OperatorCostTable{})
+	cType := reflect.TypeOf(cWasmerOperatorCostTableT{})
 	cFields := namedFields(cType)
 
 	require.Equal(t, goType.Size(), cType.Size(), "size mismatch between Go and C opcode cost")
@@ -78,13 +78,13 @@ func TestOpcodeCost_LayoutMatchesC(t *testing.T) {
 	}
 }
 
-// Every OpcodeCost field must be populated from executor.WASMOpcodeCost.
+// Every OperatorCostTable field must be populated from executor.WASMOpcodeCost.
 func TestNewOpcodeCost_CoversAllFields(t *testing.T) {
 	wasmOps := executor.WASMOpcodeCost{}
 	setAllFields(t, &wasmOps)
 
-	opcodeCost := executor.NewOpcodeCost(&wasmOps)
-	requireAllFieldsSet(t, reflect.ValueOf(*opcodeCost), "opcode cost")
+	operatorCostTable := executor.NewOperatorCostTable(&wasmOps)
+	requireAllFieldsSet(t, reflect.ValueOf(*operatorCostTable), "opcode cost")
 }
 
 // Every hook in vm_exec_vm_hook_c_func_pointers must be given a function pointer.
@@ -101,11 +101,11 @@ func TestPopulateCgoFunctionPointers_CoversAllFields(t *testing.T) {
 func TestToCWasmerInstanceConfig_CoversAllFields(t *testing.T) {
 	wasmOps := executor.WASMOpcodeCost{}
 	setAllFields(t, &wasmOps)
-	opcodeCost := executor.NewOpcodeCost(&wasmOps)
+	operatorCostTable := executor.NewOperatorCostTable(&wasmOps)
 
 	instanceConfig := executor.InstanceConfig{
 		OpcodeVersion:              executor.OpcodeVersionV1_1,
-		OpcodeCost:                 opcodeCost,
+		OperatorCostTable:          operatorCostTable,
 		MeterLocalsPerFunction:     true,
 		UnmeteredLocals:            1,
 		LocalAllocateCost:          4,
@@ -118,7 +118,7 @@ func TestToCWasmerInstanceConfig_CoversAllFields(t *testing.T) {
 		CentralizedErrors:          true,
 		DisallowNonFunctionImports: true,
 	}
-	cConfig := toCWasmerInstanceConfig(instanceConfig, opcodeCost)
+	cConfig := toCWasmerInstanceConfig(instanceConfig, operatorCostTable)
 	require.Equal(t, uint32(instanceConfig.OpcodeVersion), uint32(cConfig.opcode_version))
 	require.Equal(t, uint32(instanceConfig.StackModelVersion), uint32(cConfig.stack_model_version))
 	require.True(t, bool(cConfig.centralized_errors))
@@ -136,7 +136,7 @@ func TestToCWasmerInstanceConfig_CoversAllFields(t *testing.T) {
 	requireAllFieldsSet(t, cValue, "instance config")
 	require.Equal(t, reflect.TypeOf(executor.InstanceConfig{}).NumField(), len(namedFields(cValue.Type())),
 		"field count mismatch between Go and C instance config")
-	require.Equal(t, *(*cWasmerOpcodeCostT)(unsafe.Pointer(opcodeCost)), cWasmerOpcodeCostT(cConfig.opcode_cost),
+	require.Equal(t, *(*cWasmerOperatorCostTableT)(unsafe.Pointer(operatorCostTable)), cWasmerOperatorCostTableT(cConfig.operator_cost_table),
 		"opcode costs not copied verbatim")
 }
 
@@ -146,22 +146,22 @@ func TestToCWasmerInstanceConfig_CoversAllFields(t *testing.T) {
 // the two.
 func TestInstanceConfig_FFILayout(t *testing.T) {
 	var c cWasmerInstanceConfigT
-	opcodeCost := unsafe.Sizeof(c.opcode_cost)
-	require.Zero(t, opcodeCost%4)
+	operatorCostTable := unsafe.Sizeof(c.operator_cost_table)
+	require.Zero(t, operatorCostTable%4)
 	require.Equal(t, uintptr(0), unsafe.Offsetof(c.opcode_version))
-	require.Equal(t, uintptr(4), unsafe.Offsetof(c.opcode_cost))
-	require.Equal(t, opcodeCost+4, unsafe.Offsetof(c.meter_locals_per_function))
-	require.Equal(t, opcodeCost+8, unsafe.Offsetof(c.unmetered_locals))
-	require.Equal(t, opcodeCost+12, unsafe.Offsetof(c.local_allocate_cost))
-	require.Equal(t, opcodeCost+16, unsafe.Offsetof(c.max_memory_grow))
-	require.Equal(t, opcodeCost+20, unsafe.Offsetof(c.max_memory_grow_delta))
-	require.Equal(t, opcodeCost+24, unsafe.Offsetof(c.disallow_start_function))
-	require.Equal(t, opcodeCost+25, unsafe.Offsetof(c.value_type_whitelist))
-	require.Equal(t, opcodeCost+26, unsafe.Offsetof(c.disallow_text_format))
+	require.Equal(t, uintptr(4), unsafe.Offsetof(c.operator_cost_table))
+	require.Equal(t, operatorCostTable+4, unsafe.Offsetof(c.meter_locals_per_function))
+	require.Equal(t, operatorCostTable+8, unsafe.Offsetof(c.unmetered_locals))
+	require.Equal(t, operatorCostTable+12, unsafe.Offsetof(c.local_allocate_cost))
+	require.Equal(t, operatorCostTable+16, unsafe.Offsetof(c.max_memory_grow))
+	require.Equal(t, operatorCostTable+20, unsafe.Offsetof(c.max_memory_grow_delta))
+	require.Equal(t, operatorCostTable+24, unsafe.Offsetof(c.disallow_start_function))
+	require.Equal(t, operatorCostTable+25, unsafe.Offsetof(c.value_type_whitelist))
+	require.Equal(t, operatorCostTable+26, unsafe.Offsetof(c.disallow_text_format))
 	// 1 byte of padding
-	require.Equal(t, opcodeCost+28, unsafe.Offsetof(c.stack_model_version))
-	require.Equal(t, opcodeCost+32, unsafe.Offsetof(c.centralized_errors))
-	require.Equal(t, opcodeCost+33, unsafe.Offsetof(c.disallow_non_function_imports))
+	require.Equal(t, operatorCostTable+28, unsafe.Offsetof(c.stack_model_version))
+	require.Equal(t, operatorCostTable+32, unsafe.Offsetof(c.centralized_errors))
+	require.Equal(t, operatorCostTable+33, unsafe.Offsetof(c.disallow_non_function_imports))
 	// 2 bytes of padding
-	require.Equal(t, opcodeCost+36, unsafe.Sizeof(c))
+	require.Equal(t, operatorCostTable+36, unsafe.Sizeof(c))
 }
