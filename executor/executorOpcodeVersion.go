@@ -8,14 +8,12 @@ type OpcodeVersion uint32
 
 const (
 	// OpcodeVersionV1_0 is the original opcode set.
+	//
+	// It allows opcode RefFunc, which was then removed.
 	OpcodeVersionV1_0 OpcodeVersion = iota
 
-	// OpcodeVersionV1_1 is OpcodeVersionV1_0 without the following opcodes, which no
-	// contract built with the current SDK toolchain can emit:
-	//
-	//   - legacy exception handling: Catch, CatchAll, Delegate, Rethrow, Throw, Try, Unwind
-	//   - reference types: RefFunc, RefIsNull, RefNull, TypedSelect
-	//   - tail calls: ReturnCall, ReturnCallIndirect
+	// OpcodeVersionV1_1 is OpcodeVersionV1_0 without RefFunc, which no contract built with the
+	// current SDK toolchain can emit.
 	//
 	// It adds no new opcodes.
 	OpcodeVersionV1_1

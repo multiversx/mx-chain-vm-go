@@ -9,30 +9,22 @@ import (
 )
 
 // A contract given in WebAssembly text format (not binary), deployed as it is (`file:` passes the
-// bytes unchanged). With VMHardeningV1Flag it is refused.
+// bytes unchanged). It is refused, with or without VMHardeningV1Flag: no text contract was ever
+// deployed on chain.
 func TestWatTextContractDeploy(t *testing.T) {
-	ScenariosTest(t).
-		Folder("wat-text/scenarios/wat-text.scen.json").
-		Run().
-		CheckNoError()
-}
-
-// Without VMHardeningV1Flag (the legacy behaviour, as on chain before the flag): the text is
-// assembled and deployed, and its start function runs at instantiation (init returns 42), but its
-// write is gone in the next call (0), so what a contract sees depends on instance state that is
-// local to the node.
-func TestWatTextContractDeployLegacy(t *testing.T) {
-	isEnabled := func(flag core.EnableEpochFlag) bool {
-		return flag != vmhost.VMHardeningV1Flag
+	for _, hardening := range []bool{false, true} {
+		isEnabled := func(flag core.EnableEpochFlag) bool {
+			return hardening || flag != vmhost.VMHardeningV1Flag
+		}
+		ScenariosTest(t).
+			Folder("wat-text/scenarios/wat-text.scen.json").
+			WithEnableEpochsHandler(&worldmock.EnableEpochsHandlerStub{
+				IsFlagEnabledCalled: isEnabled,
+				IsFlagEnabledInEpochCalled: func(flag core.EnableEpochFlag, _ uint32) bool {
+					return isEnabled(flag)
+				},
+			}).
+			Run().
+			CheckNoError()
 	}
-	ScenariosTest(t).
-		Folder("wat-text/scenarios/wat-text-legacy.scen.json").
-		WithEnableEpochsHandler(&worldmock.EnableEpochsHandlerStub{
-			IsFlagEnabledCalled: isEnabled,
-			IsFlagEnabledInEpochCalled: func(flag core.EnableEpochFlag, _ uint32) bool {
-				return isEnabled(flag)
-			},
-		}).
-		Run().
-		CheckNoError()
 }

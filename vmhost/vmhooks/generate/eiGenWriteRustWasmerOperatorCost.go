@@ -11,7 +11,7 @@ func WriteRustWasmerOperatorCost(out *eiGenWriter) {
 	out.WriteString(`
 use crate::executor_interface::{InstanceConfig, OpcodeVersion, OperatorCost, OperatorCostTable};
 `)
-	writeOperatorCostBody(out, true)
+	writeOperatorCostBody(out)
 }
 
 // WriteRustWasmerExperimentalOperatorCost generates code for we_operator_cost.rs (Wasmer 7 executor)
@@ -22,12 +22,11 @@ use multiversx_chain_vm_executor::{
     InstanceConfig, OpcodeVersion, OperatorCost, OperatorCostTable,
 };
 `)
-	writeOperatorCostBody(out, false)
+	writeOperatorCostBody(out)
 }
 
 // writeOperatorCostBody writes everything after the crate-specific imports.
-// allowUnwind is false for Wasmer 7, whose wasmparser no longer has the Unwind operator.
-func writeOperatorCostBody(out *eiGenWriter, allowUnwind bool) {
+func writeOperatorCostBody(out *eiGenWriter) {
 	allowedOpcodes := LoadOpcodeNames()
 
 	out.WriteString(`use wasmer::wasmparser::Operator;
@@ -46,7 +45,7 @@ fn get_operator_cost_v1_0(op: &Operator, table: &OperatorCostTable) -> OperatorC
 `)
 
 	for _, opcodeName := range allowedOpcodes.AllowedV1_0 {
-		writeOperatorMatchArm(out, allowUnwind, opcodeName)
+		writeOperatorMatchArm(out, opcodeName)
 	}
 
 	out.WriteString(`        _ => OperatorCost::Illegal,
@@ -59,7 +58,7 @@ fn get_operator_cost_v1_1(op: &Operator, table: &OperatorCostTable) -> OperatorC
 `)
 
 	for _, opcodeName := range allowedOpcodes.AllowedV1_1 {
-		writeOperatorMatchArm(out, allowUnwind, opcodeName)
+		writeOperatorMatchArm(out, opcodeName)
 	}
 
 	out.WriteString(`        _ => OperatorCost::Illegal,
@@ -69,12 +68,7 @@ fn get_operator_cost_v1_1(op: &Operator, table: &OperatorCostTable) -> OperatorC
 }
 
 // writeOperatorMatchArm writes one line per operator, the match functions are rustfmt::skip-ed.
-func writeOperatorMatchArm(out *eiGenWriter, allowUnwind bool, opcodeName string) {
-	if !allowUnwind && opcodeName == "Unwind" {
-		out.WriteString("        // Operator::Unwind { .. } => OperatorCost::Base(table.opcode_unwind), // not in wasmparser since Wasmer 6\n")
-		return
-	}
-
+func writeOperatorMatchArm(out *eiGenWriter, opcodeName string) {
 	out.WriteString(fmt.Sprintf("        Operator::%s { .. } => OperatorCost::Base(table.opcode_%s),\n",
 		opcodeName, strings.ToLower(opcodeName)))
 }

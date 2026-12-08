@@ -1,10 +1,10 @@
 repo: https://github.com/multiversx/mx-vm-executor-rs
-branch: wasmer7
-commit: 44fcb1c752fcf60dc5823f245634db746b237e55
-commit-message: deleted the old error types: UnknownBreakpointValueError, ServiceError, ExecutorError
+branch: flag-cleanup
+commit: 64997af5abe021133ab3e420b5ea708aa2bc59a6
+commit-message: OpcodeVersion v1.0 trimmed to only additional RefFunc
 dirty: no
 wasmer-fork-commit: 7fb092d070b30b6428c20322120aace06f710445
 wasmer-fork-patch: 
-wasmer-fork-patch-commit: 44fcb1c752fcf60dc5823f245634db746b237e55
-wasmer-fork-patch-commit-message: deleted the old error types: UnknownBreakpointValueError, ServiceError, ExecutorError
+wasmer-fork-patch-commit: 64997af5abe021133ab3e420b5ea708aa2bc59a6
+wasmer-fork-patch-commit-message: OpcodeVersion v1.0 trimmed to only additional RefFunc
 wasmer-fork-patch-dirty: no

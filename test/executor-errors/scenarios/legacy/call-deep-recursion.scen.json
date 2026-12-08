@@ -49,7 +49,7 @@
         {
             "step": "scCall",
             "txId": "direct",
-            "comment": "called by a user: status 10: execution failed",
+            "comment": "called by a user: status 10: stack limit reached",
             "tx": {
                 "from": "address:owner",
                 "to": "sc:runtime",
@@ -60,7 +60,7 @@
             "expect": {
                 "out": "*",
                 "status": "10",
-                "message": "str:execution failed",
+                "message": "str:stack limit reached",
                 "logs": "*",
                 "gas": "*",
                 "refund": "*"
@@ -69,7 +69,7 @@
         {
             "step": "scCall",
             "txId": "async",
-            "comment": "called by a contract, through an async call, whose callback stores the error: status 10: execution failed",
+            "comment": "called by a contract, through an async call, whose callback stores the error: status 10: stack limit reached",
             "tx": {
                 "from": "address:owner",
                 "to": "sc:recorder",
@@ -97,7 +97,7 @@
                     "balance": "*",
                     "storage": {
                         "str:lastErrorCode": "10",
-                        "str:lastErrorMessage": "str:execution failed",
+                        "str:lastErrorMessage": "str:stack limit reached",
                         "str:outcomeCount": "1",
                         "+": ""
                     },

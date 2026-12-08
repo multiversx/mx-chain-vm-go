@@ -392,17 +392,21 @@ func makeInstanceConfig(
 		LocalAllocateCost:  gasCostConfig.WASMOpcodeCost.LocalAllocate,
 		MaxMemoryGrow:      gasCostConfig.WASMOpcodeCost.MaxMemoryGrow,
 		MaxMemoryGrowDelta: gasCostConfig.WASMOpcodeCost.MaxMemoryGrowDelta,
-		StackModelVersion:  executor.StackModelUnconstrained,
+		StackModelVersion:  executor.StackModelV1_0,
+		// no contract in text format or with a start function was ever deployed on chain, so they
+		// are refused in every epoch
+		DisallowTextFormat:    true,
+		DisallowStartFunction: true,
+		// such modules were always refused at instantiation (unknown import); now the prepass
+		// refuses them, in every epoch
+		DisallowNonFunctionImports: true,
+		// no contract with a value type other than i32 and i64 was ever deployed on chain
+		ValueTypeWhitelist: true,
+		CentralizedErrors:  true,
 	}
 	if vmHardeningV1 {
 		instanceConfig.OpcodeVersion = executor.OpcodeVersionV1_1
-		instanceConfig.DisallowStartFunction = true
-		instanceConfig.ValueTypeWhitelist = true
-		instanceConfig.DisallowTextFormat = true
 		instanceConfig.MeterLocalsPerFunction = true
-		instanceConfig.StackModelVersion = executor.StackModelV1_0
-		instanceConfig.CentralizedErrors = true
-		instanceConfig.DisallowNonFunctionImports = true
 	}
 
 	return instanceConfig, nil

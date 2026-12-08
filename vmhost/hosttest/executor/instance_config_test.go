@@ -43,18 +43,19 @@ func deployWithFlag(t *testing.T, code []byte, flag core.EnableEpochFlag, enable
 		})
 }
 
-// refTypesWat uses reference types, which the V1_0 opcode whitelist accepts and the V1_1 one drops.
+// refTypesWat uses ref.func, which the V1_0 opcode whitelist accepts and the V1_1 one drops.
 // Used to check that code cached under V1_0 is not run under V1_1.
 const refTypesWat = `(module
   (type $void (func))
   (memory $mem 2)
+  (elem declare func $init)
   (func $init (type $void))
-  (func $isNull (type $void)
-    (drop (ref.is_null (ref.null func)))
+  (func $refFunc (type $void)
+    (drop (ref.func $init))
   )
   (export "memory" (memory $mem))
   (export "init" (func $init))
-  (export "isNull" (func $isNull))
+  (export "refFunc" (func $refFunc))
 )
 `
 
@@ -72,23 +73,16 @@ func TestOpcodeV1_1Activation(t *testing.T) {
 // instanceConfigCase is a contract that runs while vmhost.VMHardeningV1Flag is off, and must be
 // refused once it is on.
 type instanceConfigCase struct {
-	name string
-	wat  string
-	// text stores the contract as the WebAssembly text itself, not assembled
-	text     bool
+	name     string
+	wat      string
 	function string
 }
 
 var instanceConfigCases = []instanceConfigCase{
-	{name: "opcode version", wat: refTypesWat, function: "isNull"},
-	{name: "start function", wat: startFunctionWat, function: "get"},
-	{name: "text format", wat: textFormatWat, text: true, function: "getMarker"},
+	{name: "opcode version", wat: refTypesWat, function: "refFunc"},
 }
 
 func (tc *instanceConfigCase) code() []byte {
-	if tc.text {
-		return []byte(tc.wat)
-	}
 	return testcommon.WatToWasm(tc.wat)
 }
 

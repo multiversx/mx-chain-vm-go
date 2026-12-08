@@ -16,9 +16,6 @@
 #   OperatorName block|loop|if|else|end|branch|call|call_indirect
 #                                   control flow and calls, handled by the calculator itself;
 #                                   `branch` ends the reachable part of the block
-#   OperatorName unsupported        allowed by the opcode cost tables but refused by the compiler's
-#                                   validator (exceptions and tail calls are off): a module that
-#                                   uses it gets no frame table
 #
 # MAX_WEIGHT is the budget of live frame weight for one instance. It is checked on the pool of codes
 # on chain: the largest need of a code without recursion is about 51K (see the sc-inspector report),
@@ -61,9 +58,6 @@ BrIf 1 0
 BrTable branch
 Call call
 CallIndirect call_indirect
-Catch unsupported
-CatchAll unsupported
-Delegate unsupported
 Drop 1 0
 Else else
 End end
@@ -165,15 +159,6 @@ MemoryGrow 1 1
 MemorySize 0 1
 Nop 0 0
 RefFunc 0 1
-RefIsNull 1 1
-RefNull 0 1
-Rethrow unsupported
 Return branch
-ReturnCall unsupported
-ReturnCallIndirect unsupported
 Select 3 1
-Throw unsupported
-Try unsupported
-TypedSelect 3 1
 Unreachable branch
-Unwind unsupported

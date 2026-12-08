@@ -38,7 +38,7 @@ var stackModelConstants = []string{
 // stackEffectEntry is one line of wasm_stack_effects.txt for an operator.
 type stackEffectEntry struct {
 	operator string
-	// kind is "fixed", "unsupported", or the name of a control kind.
+	// kind is "fixed" or the name of a control kind.
 	kind   string
 	pops   string
 	pushes string
@@ -82,8 +82,6 @@ func loadStackEffects(path string) *stackEffectsSpec {
 		switch {
 		case fields[0] == "const" && len(fields) == 3:
 			spec.constants[fields[1]] = fields[2]
-		case len(fields) == 2 && fields[1] == "unsupported":
-			spec.add(stackEffectEntry{operator: fields[0], kind: "unsupported"}, lineNumber)
 		case len(fields) == 2:
 			if _, ok := controlKinds[fields[1]]; !ok {
 				panic(fmt.Sprintf("%s:%d: unknown control kind '%s'", path, lineNumber, fields[1]))
@@ -230,8 +228,7 @@ use crate::executor_interface::{StackEffect, StackModelVersion};
 use wasmer::wasmparser::Operator;
 
 /// The stack effect of an operator, or ` + "`None`" + ` when it has none: an operator that is not
-/// allowed in any opcode version, or one that the validator refuses, or when stack tracking is
-/// disabled.
+/// allowed in any opcode version, or when stack tracking is disabled.
 pub(crate) fn stack_effect(version: StackModelVersion, op: &Operator) -> Option<StackEffect> {
     match version {
         StackModelVersion::Unconstrained => None,
@@ -250,8 +247,6 @@ fn stack_effect_%s(op: &Operator) -> Option<StackEffect> {
 `, version.suffix))
 		for _, entry := range specs[i].entries {
 			switch entry.kind {
-			case "unsupported":
-				continue
 			case "fixed":
 				out.WriteString(fmt.Sprintf(
 					"        Operator::%s { .. } => Some(StackEffect::Fixed { pops: %s, pushes: %s }),\n",

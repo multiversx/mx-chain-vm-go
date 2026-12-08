@@ -5,13 +5,11 @@ import (
 	"testing"
 
 	"github.com/multiversx/mx-chain-vm-go/testcommon"
-	"github.com/multiversx/mx-chain-vm-go/vmhost"
 )
 
 // v128 (SIMD) declared without any SIMD opcode: in a type, an import, a function, a global, a
-// local, or a block result. With VMHardeningV1Flag on, all of them must be refused. With it off, the
-// outcome depends on the compiler and the architecture (some panic on every architecture, an unused
-// type compiles on x86_64 only), so it is not asserted.
+// local, or a block result. All of them are refused, with or without VMHardeningV1Flag (the compiler
+// itself would panic on some, on every architecture, and compile an unused type on x86_64 only).
 var v128Cases = []struct {
 	name        string
 	declaration string
@@ -31,14 +29,9 @@ var v128Cases = []struct {
 	{name: "block result", declaration: `(func (block (result v128) unreachable) unreachable)`},
 }
 
-func TestDisallowV128Activation(t *testing.T) {
+func TestDisallowV128(t *testing.T) {
 	for _, tc := range v128Cases {
-		t.Run(tc.name, func(t *testing.T) {
-			code := testcommon.WatToWasm(fmt.Sprintf(refSignatureWatTemplate, tc.declaration))
-
-			deployWithFlag(t, code, vmhost.VMHardeningV1Flag, true, func(verify *testcommon.VMOutputVerifier) {
-				verify.ContractInvalid()
-			})
-		})
+		code := testcommon.WatToWasm(fmt.Sprintf(refSignatureWatTemplate, tc.declaration))
+		deployRefusedWithAndWithoutFlag(t, tc.name, code)
 	}
 }

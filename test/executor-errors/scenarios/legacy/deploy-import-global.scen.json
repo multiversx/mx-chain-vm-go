@@ -62,7 +62,7 @@
         {
             "step": "scCall",
             "txId": "sync",
-            "comment": "deployed by a contract, in the transaction: status 10: could not create wasmer instance: Error while importing \"env\".\"g\": unknown import. Expected Global(GlobalType { ty: I32, mutability: Const })",
+            "comment": "deployed by a contract, in the transaction: status 10: could not create wasmer instance: non-function import not allowed",
             "tx": {
                 "from": "address:owner",
                 "to": "sc:recorder",
@@ -75,7 +75,7 @@
             "expect": {
                 "out": "*",
                 "status": "10",
-                "message": "0x636f756c64206e6f7420637265617465207761736d657220696e7374616e63653a204572726f72207768696c6520696d706f7274696e672022656e76222e2267223a20756e6b6e6f776e20696d706f72742e20457870656374656420476c6f62616c28476c6f62616c54797065207b2074793a204933322c206d75746162696c6974793a20436f6e7374207d29",
+                "message": "str:could not create wasmer instance: non-function import not allowed",
                 "logs": "*",
                 "gas": "*",
                 "refund": "*"
@@ -84,7 +84,7 @@
         {
             "step": "scCall",
             "txId": "async",
-            "comment": "deployed by a contract, through an async call, whose callback stores the error: status 10: could not create wasmer instance: Error while importing \"env\".\"g\": unknown import. Expected Global(GlobalType { ty: I32, mutability: Const })",
+            "comment": "deployed by a contract, through an async call, whose callback stores the error: status 10: could not create wasmer instance: non-function import not allowed",
             "tx": {
                 "from": "address:owner",
                 "to": "sc:recorder",
@@ -111,7 +111,7 @@
                     "balance": "*",
                     "storage": {
                         "str:lastErrorCode": "10",
-                        "str:lastErrorMessage": "0x636f756c64206e6f7420637265617465207761736d657220696e7374616e63653a204572726f72207768696c6520696d706f7274696e672022656e76222e2267223a20756e6b6e6f776e20696d706f72742e20457870656374656420476c6f62616c28476c6f62616c54797065207b2074793a204933322c206d75746162696c6974793a20436f6e7374207d29",
+                        "str:lastErrorMessage": "str:could not create wasmer instance: non-function import not allowed",
                         "str:outcomeCount": "1",
                         "+": ""
                     },

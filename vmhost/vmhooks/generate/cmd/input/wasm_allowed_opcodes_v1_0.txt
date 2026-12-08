@@ -4,9 +4,6 @@ BrIf
 BrTable
 Call
 CallIndirect
-Catch
-CatchAll
-Delegate
 Drop
 Else
 End
@@ -108,15 +105,6 @@ MemoryGrow
 MemorySize
 Nop
 RefFunc
-RefIsNull
-RefNull
-Rethrow
 Return
-ReturnCall
-ReturnCallIndirect
 Select
-Throw
-Try
-TypedSelect
 Unreachable
-Unwind

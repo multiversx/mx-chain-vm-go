@@ -23,32 +23,27 @@ const recursiveInitWatTemplate = `(module
   (export "init" (func $init))
 )`
 
-// With VMHardeningV1Flag on, the estimated stack frames of the nested wasm calls of an instance are
-// limited (the executor traps before the native stack is in danger, the same on every platform).
-// With the flag off nothing is counted. The lightest frames a function can have allow about 2300
-// nested calls, so 1000 levels fit and 5000 do not.
-func TestStackModelV1Activation(t *testing.T) {
+// The estimated stack frames of the nested wasm calls of an instance are limited, with or without
+// VMHardeningV1Flag (the executor traps before the native stack is in danger, the same on every
+// platform). The lightest frames a function can have allow about 2300 nested calls, so 1000 levels
+// fit and 5000 do not.
+func TestStackModelV1(t *testing.T) {
 	const levelsUnderTheLimit = 1000
 	const levelsOverTheLimit = 5000
 
-	t.Run("flag off: no limit", func(t *testing.T) {
-		code := testcommon.WatToWasm(fmt.Sprintf(recursiveInitWatTemplate, levelsOverTheLimit))
-		deployWithFlag(t, code, vmhost.VMHardeningV1Flag, false, func(verify *testcommon.VMOutputVerifier) {
-			verify.Ok()
+	for _, flag := range []bool{false, true} {
+		t.Run(fmt.Sprintf("flag %v: under the limit", flag), func(t *testing.T) {
+			code := testcommon.WatToWasm(fmt.Sprintf(recursiveInitWatTemplate, levelsUnderTheLimit))
+			deployWithFlag(t, code, vmhost.VMHardeningV1Flag, flag, func(verify *testcommon.VMOutputVerifier) {
+				verify.Ok()
+			})
 		})
-	})
 
-	t.Run("flag on: under the limit", func(t *testing.T) {
-		code := testcommon.WatToWasm(fmt.Sprintf(recursiveInitWatTemplate, levelsUnderTheLimit))
-		deployWithFlag(t, code, vmhost.VMHardeningV1Flag, true, func(verify *testcommon.VMOutputVerifier) {
-			verify.Ok()
+		t.Run(fmt.Sprintf("flag %v: over the limit", flag), func(t *testing.T) {
+			code := testcommon.WatToWasm(fmt.Sprintf(recursiveInitWatTemplate, levelsOverTheLimit))
+			deployWithFlag(t, code, vmhost.VMHardeningV1Flag, flag, func(verify *testcommon.VMOutputVerifier) {
+				verify.ExecutionFailed().ReturnMessage(vmhost.ErrStackLimit.Error())
+			})
 		})
-	})
-
-	t.Run("flag on: over the limit", func(t *testing.T) {
-		code := testcommon.WatToWasm(fmt.Sprintf(recursiveInitWatTemplate, levelsOverTheLimit))
-		deployWithFlag(t, code, vmhost.VMHardeningV1Flag, true, func(verify *testcommon.VMOutputVerifier) {
-			verify.ExecutionFailed().ReturnMessage(vmhost.ErrStackLimit.Error())
-		})
-	})
+	}
 }

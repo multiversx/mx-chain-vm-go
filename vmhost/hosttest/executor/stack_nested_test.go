@@ -57,7 +57,7 @@ func callNested(
 	baseFrames int,
 	framesPerStep int,
 	topLevel byte,
-	stackModelOn bool,
+	hardening bool,
 	assert func(verify *testcommon.VMOutputVerifier),
 ) {
 	code := testcommon.WatToWasm(fmt.Sprintf(nestedStackWatTemplate, baseFrames, framesPerStep, int(topLevel)+1))
@@ -66,7 +66,7 @@ func callNested(
 			testcommon.CreateInstanceContract(testcommon.ParentAddress).
 				WithCode(code).
 				WithBalance(1000)).
-		WithEnableEpochsHandler(enableEpochsHandlerWithFlag(vmhost.VMHardeningV1Flag, &stackModelOn)).
+		WithEnableEpochsHandler(enableEpochsHandlerWithFlag(vmhost.VMHardeningV1Flag, &hardening)).
 		WithInput(testcommon.CreateTestContractCallInputBuilder().
 			WithRecipientAddr(testcommon.ParentAddress).
 			WithFunction("nest").
@@ -79,9 +79,10 @@ func callNested(
 }
 
 // Nested synchronous calls run on top of each other on the one native thread stack, and each
-// instance has its own frame weight budget. With the stack model on, nesting that stays inside every
-// budget runs to the end, and a nested instance that goes over its budget stops with the stack limit
-// before anything overflows: the call fails as a whole, like any other failed execution.
+// instance has its own frame weight budget, with or without VMHardeningV1Flag. Nesting that stays
+// inside every budget runs to the end, and a nested instance that goes over its budget stops with
+// the stack limit before anything overflows: the call fails as a whole, like any other failed
+// execution.
 func TestStackModelV1_NestedCalls(t *testing.T) {
 	// A frame of `recurse` weighs 80 + 2 params * 16 + 16 per operand value = 144: the budget of
 	// 262144 allows about 1800 of them per instance. Level d runs (top+1-d)*step frames.
@@ -101,9 +102,9 @@ func TestStackModelV1_NestedCalls(t *testing.T) {
 		})
 	})
 
-	t.Run("flag off: no limit", func(t *testing.T) {
+	t.Run("flag off: the same limit", func(t *testing.T) {
 		callNested(t, 0, 1000, 1, false, func(verify *testcommon.VMOutputVerifier) {
-			verify.Ok().ReturnData([]byte{1})
+			verify.ExecutionFailed().ReturnMessage(vmhost.ErrStackLimit.Error())
 		})
 	})
 
