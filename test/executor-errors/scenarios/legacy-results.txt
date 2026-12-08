@@ -1,7 +1,7 @@
-deploy deep_blocks direct:   ok
-deploy deep_blocks sync:     ok
-deploy deep_blocks async:    ok
-deploy deep_blocks fallible: ok
+deploy deep_blocks direct:   status  9, message "invalid contract code"
+deploy deep_blocks sync:     status 10, message "could not create wasmer instance: contract function is over the limits of the stack model: function 0: control depth 1025 is over the limit of 1024"
+deploy deep_blocks async:    status 10, message "could not create wasmer instance: contract function is over the limits of the stack model: function 0: control depth 1025 is over the limit of 1024"
+deploy deep_blocks fallible: status  1, message ""
 deploy empty direct:   status  9, message "invalid contract code"
 deploy empty sync:     status 10, message "account not found: 000000000000000005006465706c6f7965642d73796e635f5f5f5f5f5f5f5f5f"
 deploy empty async:    status 10, message "account not found: 000000000000000005006465706c6f7965642d73796e635f5f5f5f5f5f5f5f5f"
@@ -134,8 +134,8 @@ deploy validation_error direct:   status  9, message "invalid contract code"
 deploy validation_error sync:     status 10, message "could not create wasmer instance: Validation error: type mismatch: expected i32 but nothing on stack (at offset 52)"
 deploy validation_error async:    status 10, message "could not create wasmer instance: Validation error: type mismatch: expected i32 but nothing on stack (at offset 52)"
 deploy validation_error fallible: status  1, message ""
-call deep_recursion direct:   status 10, message "execution failed"
-call deep_recursion async:    status 10, message "execution failed"
+call deep_recursion direct:   status 10, message "stack limit reached"
+call deep_recursion async:    status 10, message "stack limit reached"
 call deep_recursion fallible: status  1, message ""
 call infinite_loop direct:   status  5, message "not enough gas"
 call infinite_loop async:    status  5, message "not enough gas"

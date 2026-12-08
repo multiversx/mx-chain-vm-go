@@ -232,13 +232,11 @@ func TestVMHost_GasScheduleChangeKeepsTheConfiguredFlagState(t *testing.T) {
 	host.GasScheduleChange(schedule)
 	require.False(t, host.vmHardeningV1)
 	require.Equal(t, executor.OpcodeVersionV1_0, exec.config.OpcodeVersion)
-	require.Equal(t, executor.StackModelUnconstrained, exec.config.StackModelVersion)
 
 	// the epoch is confirmed: now the flag state changes
 	host.EpochConfirmed(5, 0)
 	require.True(t, host.vmHardeningV1)
 	require.Equal(t, executor.OpcodeVersionV1_1, exec.config.OpcodeVersion)
-	require.Equal(t, executor.StackModelV1_0, exec.config.StackModelVersion)
 
 	// and later gas schedule changes keep it, whatever the handler's current view says
 	flags.current[vmhost.VMHardeningV1Flag] = false
@@ -248,21 +246,19 @@ func TestVMHost_GasScheduleChangeKeepsTheConfiguredFlagState(t *testing.T) {
 	require.Equal(t, 3, exec.calls)
 }
 
-// Every executor rule of VMHardeningV1Flag is off without it (the legacy behaviour, e.g. no stack
-// tracking) and on with it. Text contracts, start functions, non-function imports and value types
-// other than i32 and i64 are refused either way.
+// Every executor rule of VMHardeningV1Flag is off without it (the legacy behaviour) and on with it.
+// Text contracts, start functions, non-function imports and value types other than i32 and i64 are
+// refused either way, and stack model V1_0 applies either way.
 func TestMakeInstanceConfig_VMHardeningV1(t *testing.T) {
 	for _, hardening := range []bool{false, true} {
 		instanceConfig, err := makeInstanceConfig(hardening, config.MakeGasMapForTests())
 		require.Nil(t, err)
 		expectedOpcodeVersion := executor.OpcodeVersionV1_0
-		expectedStackModelVersion := executor.StackModelUnconstrained
 		if hardening {
 			expectedOpcodeVersion = executor.OpcodeVersionV1_1
-			expectedStackModelVersion = executor.StackModelV1_0
 		}
 		require.Equal(t, expectedOpcodeVersion, instanceConfig.OpcodeVersion)
-		require.Equal(t, expectedStackModelVersion, instanceConfig.StackModelVersion)
+		require.Equal(t, executor.StackModelV1_0, instanceConfig.StackModelVersion)
 		require.True(t, instanceConfig.DisallowStartFunction)
 		require.True(t, instanceConfig.ValueTypeWhitelist)
 		require.True(t, instanceConfig.DisallowTextFormat)

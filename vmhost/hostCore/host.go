@@ -392,7 +392,7 @@ func makeInstanceConfig(
 		LocalAllocateCost:  gasCostConfig.WASMOpcodeCost.LocalAllocate,
 		MaxMemoryGrow:      gasCostConfig.WASMOpcodeCost.MaxMemoryGrow,
 		MaxMemoryGrowDelta: gasCostConfig.WASMOpcodeCost.MaxMemoryGrowDelta,
-		StackModelVersion:  executor.StackModelUnconstrained,
+		StackModelVersion:  executor.StackModelV1_0,
 		// no contract in text format or with a start function was ever deployed on chain, so they
 		// are refused in every epoch
 		DisallowTextFormat:    true,
@@ -406,7 +406,6 @@ func makeInstanceConfig(
 	if vmHardeningV1 {
 		instanceConfig.OpcodeVersion = executor.OpcodeVersionV1_1
 		instanceConfig.MeterLocalsPerFunction = true
-		instanceConfig.StackModelVersion = executor.StackModelV1_0
 		instanceConfig.CentralizedErrors = true
 	}
 
