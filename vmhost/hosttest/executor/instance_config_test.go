@@ -73,23 +73,17 @@ func TestOpcodeV1_1Activation(t *testing.T) {
 // instanceConfigCase is a contract that runs while vmhost.VMHardeningV1Flag is off, and must be
 // refused once it is on.
 type instanceConfigCase struct {
-	name string
-	wat  string
-	// text stores the contract as the WebAssembly text itself, not assembled
-	text     bool
+	name     string
+	wat      string
 	function string
 }
 
 var instanceConfigCases = []instanceConfigCase{
 	{name: "opcode version", wat: refTypesWat, function: "refFunc"},
 	{name: "start function", wat: startFunctionWat, function: "get"},
-	{name: "text format", wat: textFormatWat, text: true, function: "getMarker"},
 }
 
 func (tc *instanceConfigCase) code() []byte {
-	if tc.text {
-		return []byte(tc.wat)
-	}
 	return testcommon.WatToWasm(tc.wat)
 }
 

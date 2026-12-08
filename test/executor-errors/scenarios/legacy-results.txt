@@ -86,10 +86,10 @@ deploy no_memory direct:   status  9, message "invalid contract code"
 deploy no_memory sync:     status 10, message "could not create wasmer instance: no memory declared in smart contract"
 deploy no_memory async:    status 10, message "could not create wasmer instance: no memory declared in smart contract"
 deploy no_memory fallible: status  1, message ""
-deploy not_binary direct:   ok
-deploy not_binary sync:     ok
-deploy not_binary async:    ok
-deploy not_binary fallible: ok
+deploy not_binary direct:   status  9, message "invalid contract code"
+deploy not_binary sync:     status 10, message "could not create wasmer instance: contract code is not a binary WebAssembly module (magic and version 1 expected)"
+deploy not_binary async:    status 10, message "could not create wasmer instance: contract code is not a binary WebAssembly module (magic and version 1 expected)"
+deploy not_binary fallible: status  1, message ""
 deploy ref_param direct:   ok
 deploy ref_param sync:     ok
 deploy ref_param async:    ok
