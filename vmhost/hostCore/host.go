@@ -397,6 +397,9 @@ func makeInstanceConfig(
 		// are refused in every epoch
 		DisallowTextFormat:    true,
 		DisallowStartFunction: true,
+		// such modules were always refused at instantiation (unknown import); now the prepass
+		// refuses them, in every epoch
+		DisallowNonFunctionImports: true,
 	}
 	if vmHardeningV1 {
 		instanceConfig.OpcodeVersion = executor.OpcodeVersionV1_1
@@ -404,7 +407,6 @@ func makeInstanceConfig(
 		instanceConfig.MeterLocalsPerFunction = true
 		instanceConfig.StackModelVersion = executor.StackModelV1_0
 		instanceConfig.CentralizedErrors = true
-		instanceConfig.DisallowNonFunctionImports = true
 	}
 
 	return instanceConfig, nil

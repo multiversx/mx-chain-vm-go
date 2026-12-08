@@ -19,12 +19,12 @@ deploy float_param sync:     ok
 deploy float_param async:    ok
 deploy float_param fallible: ok
 deploy import_global direct:   status  9, message "invalid contract code"
-deploy import_global sync:     status 10, message "could not create wasmer instance: Error while importing \"env\".\"g\": unknown import. Expected Global(GlobalType { ty: I32, mutability: Const })"
-deploy import_global async:    status 10, message "could not create wasmer instance: Error while importing \"env\".\"g\": unknown import. Expected Global(GlobalType { ty: I32, mutability: Const })"
+deploy import_global sync:     status 10, message "could not create wasmer instance: only function imports are allowed in smart contracts"
+deploy import_global async:    status 10, message "could not create wasmer instance: only function imports are allowed in smart contracts"
 deploy import_global fallible: status  1, message ""
 deploy import_memory direct:   status  9, message "invalid contract code"
-deploy import_memory sync:     status 10, message "could not create wasmer instance: Error while importing \"env\".\"memory\": unknown import. Expected Memory(MemoryType { minimum: 1 pages, maximum: None, shared: false })"
-deploy import_memory async:    status 10, message "could not create wasmer instance: Error while importing \"env\".\"memory\": unknown import. Expected Memory(MemoryType { minimum: 1 pages, maximum: None, shared: false })"
+deploy import_memory sync:     status 10, message "could not create wasmer instance: only function imports are allowed in smart contracts"
+deploy import_memory async:    status 10, message "could not create wasmer instance: only function imports are allowed in smart contracts"
 deploy import_memory fallible: status  1, message ""
 deploy import_table direct:   status  9, message "invalid contract code"
 deploy import_table sync:     status 10, message "invalid contract code: imported tables are not supported"
