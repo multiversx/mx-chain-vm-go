@@ -427,9 +427,6 @@ typedef struct vm_exec_operator_cost_table_t {
   uint32_t opcode_brtable;
   uint32_t opcode_call;
   uint32_t opcode_callindirect;
-  uint32_t opcode_catch;
-  uint32_t opcode_catchall;
-  uint32_t opcode_delegate;
   uint32_t opcode_drop;
   uint32_t opcode_else;
   uint32_t opcode_end;
@@ -531,18 +528,9 @@ typedef struct vm_exec_operator_cost_table_t {
   uint32_t opcode_memorysize;
   uint32_t opcode_nop;
   uint32_t opcode_reffunc;
-  uint32_t opcode_refisnull;
-  uint32_t opcode_refnull;
-  uint32_t opcode_rethrow;
   uint32_t opcode_return;
-  uint32_t opcode_returncall;
-  uint32_t opcode_returncallindirect;
   uint32_t opcode_select;
-  uint32_t opcode_throw;
-  uint32_t opcode_try;
-  uint32_t opcode_typedselect;
   uint32_t opcode_unreachable;
-  uint32_t opcode_unwind;
 } vm_exec_operator_cost_table_t;
 
 /**
