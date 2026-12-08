@@ -62,7 +62,7 @@
         {
             "step": "scCall",
             "txId": "sync",
-            "comment": "deployed by a contract, in the transaction: status 10: could not create wasmer instance: contract function is over the limits of the stack model: function 0: control depth 1025 is over the limit of 1024",
+            "comment": "deployed by a contract, in the transaction: status 10: could not create wasmer instance: function over stack limits",
             "tx": {
                 "from": "address:owner",
                 "to": "sc:recorder",
@@ -75,7 +75,7 @@
             "expect": {
                 "out": "*",
                 "status": "10",
-                "message": "str:could not create wasmer instance: contract function is over the limits of the stack model: function 0: control depth 1025 is over the limit of 1024",
+                "message": "str:could not create wasmer instance: function over stack limits",
                 "logs": "*",
                 "gas": "*",
                 "refund": "*"
@@ -84,7 +84,7 @@
         {
             "step": "scCall",
             "txId": "async",
-            "comment": "deployed by a contract, through an async call, whose callback stores the error: status 10: could not create wasmer instance: contract function is over the limits of the stack model: function 0: control depth 1025 is over the limit of 1024",
+            "comment": "deployed by a contract, through an async call, whose callback stores the error: status 10: could not create wasmer instance: function over stack limits",
             "tx": {
                 "from": "address:owner",
                 "to": "sc:recorder",
@@ -111,7 +111,7 @@
                     "balance": "*",
                     "storage": {
                         "str:lastErrorCode": "10",
-                        "str:lastErrorMessage": "str:could not create wasmer instance: contract function is over the limits of the stack model: function 0: control depth 1025 is over the limit of 1024",
+                        "str:lastErrorMessage": "str:could not create wasmer instance: function over stack limits",
                         "str:outcomeCount": "1",
                         "+": ""
                     },

@@ -402,11 +402,11 @@ func makeInstanceConfig(
 		DisallowNonFunctionImports: true,
 		// no contract with a value type other than i32 and i64 was ever deployed on chain
 		ValueTypeWhitelist: true,
+		CentralizedErrors:  true,
 	}
 	if vmHardeningV1 {
 		instanceConfig.OpcodeVersion = executor.OpcodeVersionV1_1
 		instanceConfig.MeterLocalsPerFunction = true
-		instanceConfig.CentralizedErrors = true
 	}
 
 	return instanceConfig, nil

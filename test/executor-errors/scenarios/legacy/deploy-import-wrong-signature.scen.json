@@ -62,7 +62,7 @@
         {
             "step": "scCall",
             "txId": "sync",
-            "comment": "deployed by a contract, in the transaction: status 10: could not create wasmer instance: Error while importing \"env\".\"getGasLeft\": incompatible import type. Expected Function(FunctionType { params: [I32], results: [] }) but received Function(FunctionType { params: [], results: [I64] })",
+            "comment": "deployed by a contract, in the transaction: status 10: could not create wasmer instance: import signature mismatch",
             "tx": {
                 "from": "address:owner",
                 "to": "sc:recorder",
@@ -75,7 +75,7 @@
             "expect": {
                 "out": "*",
                 "status": "10",
-                "message": "0x636f756c64206e6f7420637265617465207761736d657220696e7374616e63653a204572726f72207768696c6520696d706f7274696e672022656e76222e226765744761734c656674223a20696e636f6d70617469626c6520696d706f727420747970652e2045787065637465642046756e6374696f6e2846756e6374696f6e54797065207b20706172616d733a205b4933325d2c20726573756c74733a205b5d207d29206275742072656365697665642046756e6374696f6e2846756e6374696f6e54797065207b20706172616d733a205b5d2c20726573756c74733a205b4936345d207d29",
+                "message": "str:could not create wasmer instance: import signature mismatch",
                 "logs": "*",
                 "gas": "*",
                 "refund": "*"
@@ -84,7 +84,7 @@
         {
             "step": "scCall",
             "txId": "async",
-            "comment": "deployed by a contract, through an async call, whose callback stores the error: status 10: could not create wasmer instance: Error while importing \"env\".\"getGasLeft\": incompatible import type. Expected Function(FunctionType { params: [I32], results: [] }) but received Function(FunctionType { params: [], results: [I64] })",
+            "comment": "deployed by a contract, through an async call, whose callback stores the error: status 10: could not create wasmer instance: import signature mismatch",
             "tx": {
                 "from": "address:owner",
                 "to": "sc:recorder",
@@ -111,7 +111,7 @@
                     "balance": "*",
                     "storage": {
                         "str:lastErrorCode": "10",
-                        "str:lastErrorMessage": "0x636f756c64206e6f7420637265617465207761736d657220696e7374616e63653a204572726f72207768696c6520696d706f7274696e672022656e76222e226765744761734c656674223a20696e636f6d70617469626c6520696d706f727420747970652e2045787065637465642046756e6374696f6e2846756e6374696f6e54797065207b20706172616d733a205b4933325d2c20726573756c74733a205b5d207d29206275742072656365697665642046756e6374696f6e2846756e6374696f6e54797065207b20706172616d733a205b5d2c20726573756c74733a205b4936345d207d29",
+                        "str:lastErrorMessage": "str:could not create wasmer instance: import signature mismatch",
                         "str:outcomeCount": "1",
                         "+": ""
                     },
