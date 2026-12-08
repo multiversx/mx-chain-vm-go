@@ -94,10 +94,10 @@ deploy ref_param direct:   ok
 deploy ref_param sync:     ok
 deploy ref_param async:    ok
 deploy ref_param fallible: ok
-deploy start_function direct:   ok
-deploy start_function sync:     ok
-deploy start_function async:    ok
-deploy start_function fallible: ok
+deploy start_function direct:   status  9, message "invalid contract code"
+deploy start_function sync:     status 10, message "could not create wasmer instance: start function is not allowed in smart contracts"
+deploy start_function async:    status 10, message "could not create wasmer instance: start function is not allowed in smart contracts"
+deploy start_function fallible: status  1, message ""
 deploy table_externref direct:   status  9, message "invalid contract code"
 deploy table_externref sync:     status 10, message "invalid contract code: invalid table element type 0x6f"
 deploy table_externref async:    status 10, message "invalid contract code: invalid table element type 0x6f"

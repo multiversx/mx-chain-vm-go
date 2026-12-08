@@ -80,7 +80,6 @@ type instanceConfigCase struct {
 
 var instanceConfigCases = []instanceConfigCase{
 	{name: "opcode version", wat: refTypesWat, function: "refFunc"},
-	{name: "start function", wat: startFunctionWat, function: "get"},
 }
 
 func (tc *instanceConfigCase) code() []byte {
